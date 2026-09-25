@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Check, Circle, SquarePlus } from 'lucide-react'
+import type { RoadmapLessonAction } from '@/lib/plan-roadmap'
 
 interface UnitStatus {
   completed: boolean
@@ -19,8 +20,9 @@ interface Props {
   competency: number // 0–1, completion ratio
   status: UnitStatus
   onClick: () => void
-  /** When provided and status.active, an EMPEZAR CTA is rendered on the card */
+  /** When provided and status.active, a lesson CTA is rendered on the card. */
   onStartLesson?: () => void
+  lessonAction?: Exclude<RoadmapLessonAction, 'review'>
 }
 
 function StatusIcon({
@@ -79,6 +81,7 @@ export default function UnitCard({
   status,
   onClick,
   onStartLesson,
+  lessonAction = 'start',
 }: Props) {
   const t = useTranslations('plan')
   const tCommon = useTranslations('common')
@@ -166,14 +169,14 @@ export default function UnitCard({
         )}
       </button>
 
-      {/* EMPEZAR CTA — only shown on the active unit when a lesson is ready */}
+      {/* Lesson CTA — only shown on the active unit when a lesson is ready */}
       {status.active && onStartLesson && (
         <div className="border-fl-fg/30 flex justify-end border-t px-4 py-2.5">
           <button
             onClick={onStartLesson}
             className="bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            {tCommon('start')} →
+            {lessonAction === 'continue' ? t('resume') : tCommon('start')} →
           </button>
         </div>
       )}

@@ -9,6 +9,7 @@ import pytest
 from app.schemas.lessons import (
     ExerciseContent,
     FillBlankEvaluation,
+    FreeWriteCorrection,
     FreeWriteEvaluation,
     LessonContent,
     PronunciationEvaluation,
@@ -237,9 +238,10 @@ class TestEvaluateFreeWrite:
             ],
         )
 
+        mock_structured = AsyncMock(return_value=mock_eval)
         with patch(
             "app.services.lesson_generator.llm_adapter.structured_output",
-            AsyncMock(return_value=mock_eval),
+            mock_structured,
         ):
             result = await evaluate_free_write(
                 cefr_level="A1",
@@ -249,9 +251,108 @@ class TestEvaluateFreeWrite:
                 target_language="en-GB",
             )
 
-        assert result.score == 0.85
+        assert result.score == 0.95
         assert len(result.corrections) == 1
         assert result.corrections[0].corrected == "I go"
+        sent_prompt = mock_structured.await_args.args[0][0]["content"]
+        assert "1. use present simple" in sent_prompt
+        assert "2. at least 3 sentences" in sent_prompt
+        assert "Do not return a score" in sent_prompt
+
+    def test_style_only_corrections_do_not_reduce_score(self):
+        from app.services.lesson_generator import calculate_free_write_score
+
+        evaluation = FreeWriteEvaluation(
+            feedback="Clear answer.",
+            corrections=[
+                {
+                    "original": "Hello Nastya",
+                    "corrected": "Hello, Nastya",
+                    "explanation": "A comma is conventional in direct address.",
+                    "severity": "style",
+                }
+            ],
+        )
+
+        assert calculate_free_write_score(evaluation) == 1.0
+
+    @pytest.mark.asyncio
+    async def test_ignores_full_stop_added_at_answer_or_line_boundary(self):
+        from app.services.lesson_generator import evaluate_free_write
+
+        mock_eval = FreeWriteEvaluation(
+            feedback="Good answer.",
+            corrections=[
+                {
+                    "original": "My name is Dima",
+                    "corrected": "My name is Dima.",
+                    "explanation": "Add a full stop.",
+                    "severity": "style",
+                },
+                {
+                    "original": "She is developer",
+                    "corrected": "She is a developer",
+                    "explanation": "Use an article before a singular profession.",
+                    "severity": "minor",
+                },
+            ],
+        )
+
+        with patch(
+            "app.services.lesson_generator.llm_adapter.structured_output",
+            AsyncMock(return_value=mock_eval),
+        ) as mock_structured:
+            result = await evaluate_free_write(
+                cefr_level="A1",
+                prompt="Write three short sentences.",
+                criteria=[],
+                answer="My name is Dima\nShe is developer\nAre you a developer?",
+                target_language="en-GB",
+            )
+
+        assert result.score == 0.95
+        assert [correction.original for correction in result.corrections] == [
+            "She is developer"
+        ]
+        sent_prompt = mock_structured.await_args.args[0][0]["content"]
+        assert "only adds a terminal full stop" in sent_prompt
+
+    def test_keeps_full_stop_needed_between_sentences_on_same_line(self):
+        from app.services.lesson_generator import is_ignorable_terminal_full_stop
+
+        correction = FreeWriteCorrection(
+            original="I work here",
+            corrected="I work here.",
+            explanation="Separate the two sentences.",
+            severity="minor",
+        )
+
+        assert (
+            is_ignorable_terminal_full_stop(
+                correction,
+                "I work here I live nearby.",
+            )
+            is False
+        )
+
+    def test_requirements_and_language_issues_use_fixed_deductions(self):
+        from app.services.lesson_generator import calculate_free_write_score
+
+        evaluation = FreeWriteEvaluation(
+            feedback="One requirement is missing and one grammar error remains.",
+            task_fulfilled=False,
+            unmet_criteria=[1],
+            corrections=[
+                {
+                    "original": "What in your surname?",
+                    "corrected": "What is your surname?",
+                    "explanation": "The question needs the verb 'is'.",
+                    "severity": "minor",
+                }
+            ],
+        )
+
+        assert calculate_free_write_score(evaluation) == 0.65
 
 
 class TestEvaluatePronunciation:

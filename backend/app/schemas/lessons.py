@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Self
+from typing import Literal, Self
 
-from pydantic import BaseModel, field_serializer, field_validator, model_validator
+from pydantic import BaseModel, Field, field_serializer, field_validator, model_validator
 
 
 class ExerciseContent(BaseModel):
@@ -114,6 +114,7 @@ class FreeWriteCorrection(BaseModel):
     original: str
     corrected: str
     explanation: str = ""
+    severity: Literal["major", "minor", "style"] = "minor"
 
 
 class ExerciseAnswerResponse(BaseModel):
@@ -140,9 +141,13 @@ def _is_usable_correction(item: object) -> bool:
 
 
 class FreeWriteEvaluation(BaseModel):
-    score: float
+    # The evaluator describes the answer; lesson_generator computes the score
+    # deterministically and overwrites this compatibility default.
+    score: float = 1.0
     feedback: str
     corrections: list[FreeWriteCorrection]
+    task_fulfilled: bool = True
+    unmet_criteria: list[int] = Field(default_factory=list)
 
     @field_validator("corrections", mode="before")
     @classmethod

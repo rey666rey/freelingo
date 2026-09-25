@@ -1062,6 +1062,7 @@ async def test_answer_free_write_returns_and_persists_corrections(client, test_u
             "original": "mit auto",
             "corrected": "mit dem Auto",
             "explanation": "Dative article after 'mit'.",
+            "severity": "minor",
         }
     ]
 
@@ -1089,7 +1090,12 @@ def test_free_write_evaluation_drops_unusable_corrections():
     )
 
     assert [c.model_dump() for c in evaluation.corrections] == [
-        {"original": "mit auto", "corrected": "mit dem Auto", "explanation": ""}
+        {
+            "original": "mit auto",
+            "corrected": "mit dem Auto",
+            "explanation": "",
+            "severity": "minor",
+        }
     ]
 
 
@@ -1135,7 +1141,12 @@ async def test_answer_free_write_persists_only_usable_corrections(client, test_u
 
     assert response.status_code == 200
     assert response.json()["corrections"] == [
-        {"original": "mit auto", "corrected": "mit dem Auto", "explanation": ""}
+        {
+            "original": "mit auto",
+            "corrected": "mit dem Auto",
+            "explanation": "",
+            "severity": "minor",
+        }
     ]
 
     detail = await client.get(f"/api/lessons/{lesson.id}", headers=headers)
@@ -1144,7 +1155,7 @@ async def test_answer_free_write_persists_only_usable_corrections(client, test_u
 
 @pytest.mark.asyncio
 async def test_answer_free_write_no_criteria_in_options(client, test_user, db_session):
-    """Free-write without useful options uses default criteria."""
+    """Free-write without visible options does not receive hidden criteria."""
     user, headers = test_user
     lesson, exercise = await _create_lesson_with_exercise(
         db_session,
@@ -1167,9 +1178,9 @@ async def test_answer_free_write_no_criteria_in_options(client, test_user, db_se
         )
 
     assert response.status_code == 200
-    # Verify default criteria were used (grammar, spelling, coherence)
     call_args = mock_eval.call_args
     assert call_args is not None
+    assert call_args.kwargs["criteria"] == []
 
 
 @pytest.mark.asyncio

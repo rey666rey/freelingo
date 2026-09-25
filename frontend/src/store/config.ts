@@ -16,7 +16,8 @@ interface ConfigStore {
   stripeTrialDays: number
   freemiumTrialEnabled: boolean
   ttsProvider: string
-  openaiTtsVoice: string
+  ttsDefaultVoice: string
+  ttsVoices: string[]
   maintenanceMode: boolean
   priceMonthly: number
   priceYearly: number
@@ -32,7 +33,8 @@ export const useConfigStore = create<ConfigStore>((set, get) => ({
   stripeTrialDays: 7,
   freemiumTrialEnabled: true,
   ttsProvider: 'local',
-  openaiTtsVoice: 'nova',
+  ttsDefaultVoice: '',
+  ttsVoices: [],
   maintenanceMode: false,
   priceMonthly: 0.0,
   priceYearly: 0.0,
@@ -51,7 +53,8 @@ export const useConfigStore = create<ConfigStore>((set, get) => ({
         stripeTrialDays: data.stripe_trial_days ?? 7,
         freemiumTrialEnabled: data.freemium_trial_enabled ?? true,
         ttsProvider: data.tts_provider ?? 'local',
-        openaiTtsVoice: data.openai_tts_voice ?? 'nova',
+        ttsDefaultVoice: data.tts_default_voice ?? '',
+        ttsVoices: data.tts_voices ?? [],
         maintenanceMode: data.maintenance_mode ?? false,
         priceMonthly: data.price_monthly ?? 0.0,
         priceYearly: data.price_yearly ?? 0.0,

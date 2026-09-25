@@ -10,7 +10,8 @@ describe('useConfigStore', () => {
       stripeTrialDays: 7,
       freemiumTrialEnabled: true,
       ttsProvider: 'local',
-      openaiTtsVoice: 'nova',
+      ttsDefaultVoice: '',
+      ttsVoices: [],
       maintenanceMode: false,
       dashboardBanner: null,
       loaded: false,
@@ -31,6 +32,8 @@ describe('useConfigStore', () => {
           stripe_trial_days: 14,
           tts_provider: 'openai',
           openai_tts_voice: 'alloy',
+          tts_default_voice: 'alloy',
+          tts_voices: ['alloy', 'nova'],
           maintenance_mode: true,
           freemium_trial_enabled: false,
           dashboard_banner: {
@@ -49,7 +52,8 @@ describe('useConfigStore', () => {
     expect(useConfigStore.getState().stripeEnabled).toBe(true)
     expect(useConfigStore.getState().stripeTrialDays).toBe(14)
     expect(useConfigStore.getState().ttsProvider).toBe('openai')
-    expect(useConfigStore.getState().openaiTtsVoice).toBe('alloy')
+    expect(useConfigStore.getState().ttsDefaultVoice).toBe('alloy')
+    expect(useConfigStore.getState().ttsVoices).toEqual(['alloy', 'nova'])
     expect(useConfigStore.getState().maintenanceMode).toBe(true)
     expect(useConfigStore.getState().freemiumTrialEnabled).toBe(false)
     expect(useConfigStore.getState().dashboardBanner?.revision).toBe(3)
@@ -104,7 +108,8 @@ describe('useConfigStore', () => {
     expect(useConfigStore.getState().stripeEnabled).toBe(false)
     expect(useConfigStore.getState().stripeTrialDays).toBe(7)
     expect(useConfigStore.getState().ttsProvider).toBe('local')
-    expect(useConfigStore.getState().openaiTtsVoice).toBe('nova')
+    expect(useConfigStore.getState().ttsDefaultVoice).toBe('')
+    expect(useConfigStore.getState().ttsVoices).toEqual([])
     expect(useConfigStore.getState().maintenanceMode).toBe(false)
     expect(useConfigStore.getState().freemiumTrialEnabled).toBe(true)
     expect(useConfigStore.getState().dashboardBanner).toBeNull()

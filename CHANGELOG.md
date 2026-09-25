@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Transparent writing assessment**: free-write grading criteria are shown before submission and may
+  only restate requirements already present in the exercise question. Writing corrections distinguish
+  major, minor, and style issues, with style-only punctuation and naturalness suggestions carrying no
+  score penalty.
+- **Deterministic writing scores**: the language model identifies unmet visible requirements and issue
+  severity, while the backend applies fixed, CEFR-aware deductions instead of accepting an arbitrary
+  model-generated percentage.
+
+### Fixed
+
+- **Study-plan active module**: the roadmap now places its current-module state and lesson CTA on the
+  unit containing the actual next lesson instead of the stale persisted `current_unit`. Untouched units
+  show Start, while units with existing lesson or competency progress show Resume.
+- **Hidden writing rules**: free-write exercises without visible criteria no longer receive implicit
+  grammar, spelling, or coherence criteria during evaluation, and the evaluator is explicitly barred
+  from inventing length, format, vocabulary, or content requirements.
+- **Overzealous final-period corrections**: free-write grading no longer reports a correction that
+  only adds a full stop at the end of a short answer or line-separated response, while still catching
+  punctuation needed to separate same-line sentences or express grammatical meaning.
+
 ## [1.9.10] - 2026-09-15
 
 ### Added

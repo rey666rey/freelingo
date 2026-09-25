@@ -530,7 +530,10 @@ class LLMAdapter:
             )
             self.model = settings.OLLAMA_MODEL
         elif self.provider == "openai":
-            self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+            self.client = AsyncOpenAI(
+                api_key=settings.OPENAI_API_KEY,
+                base_url=settings.OPENAI_LLM_BASE_URL or None,
+            )
             self.model = settings.OPENAI_MODEL
         elif self.provider == "deepseek":
             self.client = AsyncOpenAI(

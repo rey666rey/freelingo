@@ -63,6 +63,19 @@ The lesson type selects explanation focus and exercise mix. Generated structures
 Pydantic. Separate builders cover invalid-exercise replacement, missing lesson/exercise native
 explanations, hints, fill-blank grading, free-write grading, and pronunciation grading.
 
+Every generated or regenerated free-write criterion must restate a requirement already present in the
+student-visible question. Criteria are part of the visible grading contract and must never introduce a
+hidden length, format, vocabulary, grammar, punctuation, or content rule.
+
+Free-write evaluation treats the exercise prompt and numbered visible criteria as the complete grading
+contract. The model reports whether the explicit task was fulfilled, one-based indices for unmet
+criteria, feedback, and corrections classified as `major`, `minor`, or `style`; it does not choose the
+score. Evaluation is CEFR-aware, may present punctuation or naturalness suggestions as `style`, and
+must not treat those suggestions as task failures or invent additional requirements. It must not
+mention or return a correction that only adds a terminal full stop at the end of the answer or a
+line-separated short response. Missing punctuation remains correctable when it separates multiple
+sentences on the same line or carries grammatical or semantic meaning, including question marks.
+
 Flashcard prompts generate target-language words/examples and native-language support. Comprehension
 prompts receive `length_guidance`; `word_count` is only a builder fallback used to construct guidance
 when an explicit language-aware value is absent.

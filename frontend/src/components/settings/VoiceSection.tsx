@@ -5,23 +5,13 @@ import { useTranslations } from 'next-intl'
 import { apiFetch } from '@/lib/api'
 import { useConfigStore } from '@/store/config'
 
-const OPENAI_VOICES = [
-  'alloy',
-  'ash',
-  'coral',
-  'echo',
-  'fable',
-  'nova',
-  'onyx',
-  'sage',
-  'shimmer',
-] as const
 const TTS_VOICE_STORAGE_KEY = 'tts_voice'
 
 export function VoiceSection({ title }: { title?: string } = {}) {
   const t = useTranslations('settings')
   const ttsProvider = useConfigStore((s) => s.ttsProvider)
-  const openaiTtsVoice = useConfigStore((s) => s.openaiTtsVoice)
+  const ttsDefaultVoice = useConfigStore((s) => s.ttsDefaultVoice)
+  const ttsVoices = useConfigStore((s) => s.ttsVoices)
 
   const [selectedVoice, setSelectedVoice] = useState<string>('')
   const [playingVoice, setPlayingVoice] = useState<string | null>(null)
@@ -29,16 +19,20 @@ export function VoiceSection({ title }: { title?: string } = {}) {
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {
-    if (ttsProvider !== 'openai') return
+    if (ttsProvider !== 'openai' && ttsProvider !== 'openrouter') return
     const stored =
       typeof window !== 'undefined'
         ? localStorage.getItem(TTS_VOICE_STORAGE_KEY)
         : null
-    const voices: readonly string[] = OPENAI_VOICES
-    setSelectedVoice(
-      stored && voices.includes(stored) ? stored : openaiTtsVoice || 'nova'
-    )
-  }, [ttsProvider, openaiTtsVoice])
+    const nextVoice =
+      stored && ttsVoices.includes(stored)
+        ? stored
+        : ttsDefaultVoice || ttsVoices[0] || ''
+    setSelectedVoice(nextVoice)
+    if (nextVoice && nextVoice !== stored) {
+      localStorage.setItem(TTS_VOICE_STORAGE_KEY, nextVoice)
+    }
+  }, [ttsProvider, ttsDefaultVoice, ttsVoices])
 
   // Cleanup audio on unmount
   useEffect(() => {
@@ -90,7 +84,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
     }
   }
 
-  if (ttsProvider !== 'openai') return null
+  if (ttsProvider !== 'openai' && ttsProvider !== 'openrouter') return null
 
   return (
     <div className="border-fl-border bg-fl-surface border p-6">
@@ -109,7 +103,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
           onChange={(e) => selectVoice(e.target.value)}
           className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 flex-1 appearance-none border px-4 py-3 font-mono text-sm tracking-widest uppercase transition-colors focus:outline-none"
         >
-          {OPENAI_VOICES.map((voice) => (
+          {ttsVoices.map((voice) => (
             <option key={voice} value={voice}>
               {voice}
             </option>
@@ -118,7 +112,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
         <button
           type="button"
           onClick={() => void togglePreview(selectedVoice)}
-          disabled={loadingVoice === selectedVoice}
+          disabled={!selectedVoice || loadingVoice === selectedVoice}
           className="text-fl-muted-3 hover:text-fl-fg border-fl-border hover:border-fl-border-2 border px-4 py-3 font-mono text-xs tracking-widest whitespace-nowrap uppercase transition-colors disabled:opacity-40"
         >
           {loadingVoice === selectedVoice

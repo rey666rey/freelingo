@@ -556,6 +556,10 @@ export default function LessonPage() {
     exercise?.exercise_type === 'multiple_choice' &&
     Array.isArray(exercise.options) &&
     exercise.options.length > 0
+  const freeWriteCriteria =
+    exercise?.exercise_type === 'free_write' && Array.isArray(exercise.options)
+      ? exercise.options.filter((criterion) => criterion.trim())
+      : []
   const targetLanguageCode = activeLanguage?.code ?? 'en-GB'
   const explanation = lesson?.content?.explanation as
     | Record<string, unknown>
@@ -894,6 +898,24 @@ export default function LessonPage() {
               >
                 {exercise.question}
               </TargetLanguageText>
+              {freeWriteCriteria.length > 0 && (
+                <div className="border-fl-border bg-fl-bg border px-4 py-3">
+                  <p className="text-fl-label text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+                    {t('criteria')}
+                  </p>
+                  <ul className="text-fl-muted-1 list-disc space-y-1 pl-5">
+                    {freeWriteCriteria.map((criterion) => (
+                      <TargetLanguageText
+                        as="li"
+                        key={criterion}
+                        languageCode={targetLanguageCode}
+                      >
+                        {criterion}
+                      </TargetLanguageText>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {regenerateError && (
                 <p className="text-fl-error font-mono text-xs">
                   {regenerateError}
@@ -1135,6 +1157,15 @@ export default function LessonPage() {
                       <ul className="space-y-3">
                         {exerciseCorrections.map((correction, index) => (
                           <li key={index}>
+                            <p className="text-fl-label text-fl-muted-3 mb-1 font-mono tracking-widest uppercase">
+                              {t(
+                                correction.severity === 'major'
+                                  ? 'severityMajor'
+                                  : correction.severity === 'style'
+                                    ? 'severityStyle'
+                                    : 'severityMinor'
+                              )}
+                            </p>
                             <p
                               className={getTargetLanguageTextClass(
                                 targetLanguageCode

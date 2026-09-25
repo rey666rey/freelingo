@@ -107,16 +107,19 @@ const CORRECTIONS = [
     original: 'abenteuer',
     corrected: 'Abenteuer',
     explanation: 'Nouns are capitalized in German.',
+    severity: 'style' as const,
   },
   {
     original: 'mit auto',
     corrected: 'mit dem Auto',
     explanation: "Dative article after 'mit'.",
+    severity: 'minor' as const,
   },
   {
     original: 'Deutschalnd',
     corrected: 'Deutschland',
     explanation: 'Spelling of the country name.',
+    severity: 'major' as const,
   },
 ]
 
@@ -205,6 +208,9 @@ describe('LessonPage free-write corrections', () => {
     })
     const { container } = render(<LessonPage />)
 
+    expect(await screen.findByText('criteria')).toBeInTheDocument()
+    expect(screen.getByText('grammar')).toBeInTheDocument()
+
     await submitFreeWriteAnswer()
 
     await waitFor(() =>
@@ -242,6 +248,9 @@ describe('LessonPage free-write corrections', () => {
     expect(items[2].querySelector('del')?.textContent).toBe('Deutschalnd')
     expect(items[2].querySelector('ins')?.textContent).toBe('Deutschland')
     expect(items[2].textContent).toContain('Spelling of the country name.')
+    expect(screen.getByText('severityStyle')).toBeInTheDocument()
+    expect(screen.getByText('severityMinor')).toBeInTheDocument()
+    expect(screen.getByText('severityMajor')).toBeInTheDocument()
     for (const item of items) {
       expect(item.querySelector('del')).toHaveClass('text-fl-error-fg')
       expect(item.querySelector('ins')).toHaveClass('text-fl-success')

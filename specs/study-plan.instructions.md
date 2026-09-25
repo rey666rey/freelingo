@@ -36,8 +36,9 @@ The UI offers duration presets 4, 8, 12, and 16 weeks and derives 5, 5, 4, and 3
 request schemas accept integers and do not enforce those closed sets.
 
 `current_unit` is not advanced by current production flows and normally remains the first unit for the
-life of a plan. Frontend uses it for active-unit presentation, so it must not be treated as reliable
-progress-derived state elsewhere.
+life of a plan. The plan roadmap derives its active unit from the next incomplete `/today` lesson and
+does not mark a unit as current when no actionable lesson is returned. Other consumers must not treat
+the persisted field as reliable progress-derived state.
 
 ## Deterministic generation
 
@@ -102,7 +103,9 @@ plan. It does not generate content, auto-advance, or mutate completion.
 
 A lesson row is unique by `(study_plan_id, week_number, day_number, title)`. Exercises belong to the
 lesson and persist question, options, correct/user answer, score, feedback, explanation, optional
-free-write corrections, and answer timestamp.
+free-write corrections, and answer timestamp. Free-write correction JSON includes original and
+corrected text, an explanation, and `major`, `minor`, or `style` severity. Older correction JSON
+without severity remains readable as `minor`.
 
 Generated lesson content stores richer structures including target-language explanation, optional
 native explanation, exercise native explanation/hint, vocabulary support, grammar references, and unit
@@ -133,7 +136,16 @@ best-effort after the database transaction succeeds.
 
 Multiple-choice answers are deterministic. Fill-blank can use normalized/LLM evaluation.
 Free-write and pronunciation use LLM-backed evaluation with unavailable fallbacks defined by the
-Lesson/API contracts. Usable free-write corrections persist for reload and review.
+Lesson/API contracts. Free-write options are visible grading criteria and may only restate requirements
+already present in the question; exercises without visible criteria receive no hidden defaults. The LLM
+identifies unmet explicit requirements and classifies corrections, while the backend calculates the
+score deterministically: overall task failure deducts 0.30, each unmet criterion deducts 0.20 up to
+0.40, and the larger requirement deduction applies; major corrections deduct 0.20 each up to 0.40,
+minor corrections deduct 0.05 each up to 0.15, and style corrections do not deduct. The score is
+clamped to 0-1 and rounded to two decimals. Before scoring or persistence, the backend removes a
+correction that only adds a terminal full stop at the end of the answer or a line-separated short
+response. It retains missing punctuation needed to separate same-line sentences or convey grammatical
+meaning. Usable corrections persist for reload and review.
 
 One unanswered technically invalid exercise can be regenerated in place. Regeneration must preserve
 exercise type and synchronize the relational row with `lesson.content.exercises`.
@@ -154,7 +166,9 @@ can show Assessment after a server error and must not be interpreted as a backen
 
 My Plan combines scheduled slots from `generated_plan` with persisted `/lessons`, `/today`, and
 `/pending-lessons` metadata. Current generated lessons can start, passed incomplete lessons can resume,
-completed lessons open read-only review, and ungenerated future slots have no action.
+completed lessons open read-only review, and ungenerated future slots have no action. The roadmap CTA
+belongs to the unit containing the next incomplete `/today` lesson. It says Start for an untouched unit
+and Resume when that unit has competency progress, a completed lesson, or a pending lesson.
 
 The lesson page disables answer/regeneration/completion controls for completed lessons. After first
 completion it refreshes `/today`, can show day-complete state, refreshes freemium status, and may trigger

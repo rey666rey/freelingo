@@ -375,10 +375,13 @@ async def answer_exercise(
 
     if exercise.exercise_type == "free_write":
         prompt = exercise.question
-        # Bug 4: use exercise-specific criteria from options if available
-        criteria = [opt for opt in (exercise.options or []) if isinstance(opt, str) and opt.strip()]
-        if not criteria:
-            criteria = ["grammar", "spelling", "coherence"]
+        # Free-write options are visible grading criteria. Do not add hidden
+        # defaults that the learner could not see before submitting.
+        criteria = [
+            option
+            for option in (exercise.options or [])
+            if isinstance(option, str) and option.strip()
+        ]
         try:
             eval_result = await evaluate_free_write(
                 cefr_level=lesson.cefr_level,

@@ -1,6 +1,6 @@
 from inspect import Parameter, signature
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
@@ -178,6 +178,30 @@ async def test_openai_stt_forwards_required_language(monkeypatch) -> None:
     filename, audio_file, mime_type = kwargs["file"]
     assert filename == "recording.wav"
     assert audio_file.read() == b"wav-bytes"
+
+
+@pytest.mark.asyncio
+async def test_openrouter_stt_uses_custom_endpoint(monkeypatch) -> None:
+    create = AsyncMock(return_value=SimpleNamespace(text=" Привет, hello. "))
+    client = SimpleNamespace(
+        audio=SimpleNamespace(transcriptions=SimpleNamespace(create=create))
+    )
+    client_factory = Mock(return_value=client)
+    monkeypatch.setattr("app.services.stt_service.openai.AsyncOpenAI", client_factory)
+    service = OpenAISTTService(
+        api_key="test-key",
+        model="openai/whisper-large-v3-turbo",
+        base_url="https://openrouter.ai/api/v1",
+    )
+
+    text = await service.transcribe(b"audio", language="ru")
+
+    assert text == "Привет, hello."
+    client_factory.assert_called_once_with(
+        api_key="test-key",
+        base_url="https://openrouter.ai/api/v1",
+    )
+    assert create.await_args.kwargs["language"] == "ru"
     assert mime_type == "audio/wav"
 
     language_parameter = signature(OpenAISTTService.transcribe).parameters["language"]

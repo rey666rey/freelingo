@@ -12,6 +12,11 @@ import UnitDrawer from '@/components/plan/UnitDrawer'
 import LevelTestBanner from '@/components/plan/LevelTestBanner'
 import NoPlanBanner from '@/components/plan/NoPlanBanner'
 import type { CEFRLevel } from '@/data/grammar'
+import {
+  getRoadmapCurrentUnitId,
+  getUnitRoadmapAction,
+  type RoadmapLessonAction,
+} from '@/lib/plan-roadmap'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -38,8 +43,6 @@ interface TodayLesson {
   is_completed?: boolean
 }
 
-type LessonAction = 'start' | 'continue' | 'review'
-
 interface Lesson {
   id: number | null
   title: string
@@ -48,7 +51,7 @@ interface Lesson {
   day: number
   unit_id?: string
   completed?: boolean
-  action?: LessonAction
+  action?: RoadmapLessonAction
 }
 
 interface StudyPlan {
@@ -125,6 +128,7 @@ export default function PlanPage() {
   const [competencies, setCompetencies] = useState<CompetencyMap>({})
   const [activeDrawer, setActiveDrawer] = useState<CurriculumUnit | null>(null)
   const [activeLessonId, setActiveLessonId] = useState<number | null>(null)
+  const [activeUnitId, setActiveUnitId] = useState<string | null>(null)
   const [pendingLessons, setPendingLessons] = useState<PendingLesson[]>([])
   const [lessonStates, setLessonStates] = useState<
     Record<string, Pick<Lesson, 'id' | 'completed' | 'action'>>
@@ -134,6 +138,8 @@ export default function PlanPage() {
   const loadPlan = useCallback(async () => {
     setLoading(true)
     setError('')
+    setActiveLessonId(null)
+    setActiveUnitId(null)
     try {
       const [planRes, compRes, todayRes, pendingRes, lessonsRes] =
         await Promise.all([
@@ -209,12 +215,19 @@ export default function PlanPage() {
           (l) => l.id != null && !l.is_completed
         )
         setActiveLessonId(nextLesson?.id ?? null)
+        setActiveUnitId(getRoadmapCurrentUnitId(todayData.lessons))
         for (const lesson of todayData.lessons) {
           if (lesson.id == null) continue
-          states[lessonKey(lesson.week, lesson.day, lesson.title)] = {
+          const key = lessonKey(lesson.week, lesson.day, lesson.title)
+          const pendingAction = states[key]?.action
+          states[key] = {
             id: lesson.id,
             completed: lesson.is_completed ?? false,
-            action: lesson.is_completed ? 'review' : 'start',
+            action: lesson.is_completed
+              ? 'review'
+              : pendingAction === 'continue'
+                ? 'continue'
+                : 'start',
           }
         }
       }
@@ -254,7 +267,7 @@ export default function PlanPage() {
     ...lessonStates[lessonKey(lesson.week, lesson.day, lesson.title)],
   }))
   const byUnit = lessonsByUnit(allLessons)
-  const currentUnitId = plan.current_unit
+  const currentUnitId = activeUnitId
 
   const allUnitsCompleted =
     units.length > 0 && units.every((u) => (competencies[u.id] ?? 0) >= 0.8)
@@ -322,6 +335,7 @@ export default function PlanPage() {
           const isCompleted =
             unitComp >= 0.8 ||
             (completedLessons > 0 && completedLessons === unitLessons.length)
+          const lessonAction = getUnitRoadmapAction(unitLessons, unitComp)
 
           // A unit is locked if its prerequisite is not completed
           const prereqUnit = unit.prerequisite_unit
@@ -351,6 +365,7 @@ export default function PlanPage() {
                   ? () => router.push(`/lesson/${activeLessonId}`)
                   : undefined
               }
+              lessonAction={lessonAction}
             />
           )
         })}

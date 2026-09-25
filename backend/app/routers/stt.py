@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.app_logger import get_logger
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.core.limiter import limiter
@@ -46,8 +47,10 @@ async def speech_to_text(
 
     language = get_iso639(plan.target_language)
     audio_bytes = await audio.read()
-    if len(audio_bytes) > 50 * 1024 * 1024:  # 50 MB
-        raise HTTPException(status_code=413, detail="Audio file too large (max 50 MB)")
+    max_audio_bytes = 25_000_000 if settings.STT_PROVIDER == "openrouter" else 50 * 1024 * 1024
+    if len(audio_bytes) > max_audio_bytes:
+        max_audio_mb = 25 if settings.STT_PROVIDER == "openrouter" else 50
+        raise HTTPException(status_code=413, detail=f"Audio file too large (max {max_audio_mb} MB)")
 
     logger.info(
         "stt_request",

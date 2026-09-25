@@ -6,6 +6,7 @@ from app.data.curriculum import get_curriculum
 from app.schemas.lessons import (
     ExerciseContent,
     FillBlankEvaluation,
+    FreeWriteCorrection,
     FreeWriteEvaluation,
     LessonContent,
     PronunciationEvaluation,
@@ -35,6 +36,7 @@ PREVIOUS_LESSON_TRAPS = 2
 PREVIOUS_LESSON_FOCUS_CHARS = 140
 PREVIOUS_LESSON_TEXT_CHARS = 120
 UNIT_VOCABULARY_LIMIT = 40
+TERMINAL_FULL_STOPS = (".", "\u3002", "\uff0e", "\u06d4", "\u0964")
 
 
 def _compact(value: Any, limit: int) -> str:
@@ -267,12 +269,17 @@ async def evaluate_free_write(
         get_native_language_name(native_language) if native_language else "English"
     )
     language_prompt_overlay = get_language_prompt_overlay(target_language)
+    numbered_criteria = (
+        "\n".join(f"{index}. {criterion}" for index, criterion in enumerate(criteria, start=1))
+        if criteria
+        else "(none; evaluate only the explicit exercise prompt)"
+    )
     eval_prompt = build_free_write_eval_prompt(
         cefr_level=cefr_level,
         target_language_name=target_language_name,
         native_language_name=native_language_name,
         prompt=prompt,
-        criteria=", ".join(criteria),
+        criteria=numbered_criteria,
         answer=answer,
         language_prompt_overlay=language_prompt_overlay,
     )
@@ -281,7 +288,80 @@ async def evaluate_free_write(
         [{"role": "system", "content": eval_prompt}],
         FreeWriteEvaluation,
     )
-    return result
+    corrections = [
+        correction
+        for correction in result.corrections
+        if not is_ignorable_terminal_full_stop(correction, answer)
+    ]
+    result = result.model_copy(update={"corrections": corrections})
+    valid_unmet_criteria = sorted(
+        {
+            criterion
+            for criterion in result.unmet_criteria
+            if 1 <= criterion <= len(criteria)
+        }
+    )
+    score = calculate_free_write_score(
+        result,
+        unmet_criteria_count=len(valid_unmet_criteria),
+    )
+    return result.model_copy(
+        update={"score": score, "unmet_criteria": valid_unmet_criteria}
+    )
+
+
+def is_ignorable_terminal_full_stop(
+    correction: FreeWriteCorrection,
+    answer: str,
+) -> bool:
+    """Return whether a correction only adds a full stop at a clear text boundary.
+
+    A final full stop is optional for a standalone short answer or a line-separated
+    practice response. Missing punctuation that would merge text on the same line is
+    retained, as are question marks, exclamation marks, and non-punctuation edits.
+    """
+    original = correction.original.strip()
+    corrected = correction.corrected.strip()
+    adds_only_full_stop = any(
+        corrected == f"{original}{mark}" for mark in TERMINAL_FULL_STOPS
+    )
+    if not original or not adds_only_full_stop:
+        return False
+
+    for match in re.finditer(re.escape(original), answer):
+        remaining = answer[match.end() :]
+        if re.match(r"[ \t]*(?:\r?\n|\r|$)", remaining):
+            return True
+    return False
+
+
+def calculate_free_write_score(
+    evaluation: FreeWriteEvaluation,
+    *,
+    unmet_criteria_count: int | None = None,
+) -> float:
+    """Calculate a stable score from explicit requirements and issue severity.
+
+    Style-only suggestions never reduce the score. Requirement deductions use the
+    larger of the overall task and criterion penalties so the same missing
+    requirement cannot be counted twice.
+    """
+    if unmet_criteria_count is None:
+        unmet_criteria_count = len(set(evaluation.unmet_criteria))
+
+    task_penalty = 0.3 if not evaluation.task_fulfilled else 0.0
+    criteria_penalty = min(0.4, 0.2 * unmet_criteria_count)
+    requirement_penalty = max(task_penalty, criteria_penalty)
+
+    major_count = sum(1 for item in evaluation.corrections if item.severity == "major")
+    minor_count = sum(1 for item in evaluation.corrections if item.severity == "minor")
+    major_penalty = min(0.4, 0.2 * major_count)
+    minor_penalty = min(0.15, 0.05 * minor_count)
+
+    return round(
+        max(0.0, 1.0 - requirement_penalty - major_penalty - minor_penalty),
+        2,
+    )
 
 
 async def evaluate_pronunciation(

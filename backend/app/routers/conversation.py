@@ -38,6 +38,7 @@ from app.services.llm_adapter import llm_adapter
 from app.services.memory_service import get_user_memories
 from app.services.quota_service import check_all_quotas
 from app.services.subscription_service import is_subscribed
+from app.services.tts_service import OPENAI_TTS_VOICES, OPENROUTER_GROK_VOICES
 from app.utils.db import db_session
 from app.utils.redis import redis_client as _redis_client
 
@@ -204,21 +205,11 @@ async def conversation_ws(
         client_conversation_id_raw = auth_msg.get(
             "conversation_id"
         )  # optional: reserved for future API use
-        if settings.TTS_PROVIDER == "openai":
-            _VALID_VOICES = frozenset(
-                {
-                    "alloy",
-                    "ash",
-                    "coral",
-                    "echo",
-                    "fable",
-                    "nova",
-                    "onyx",
-                    "sage",
-                    "shimmer",
-                }
-            )
-            if voice_pref not in _VALID_VOICES:
+        if settings.TTS_PROVIDER == "openrouter":
+            if voice_pref not in OPENROUTER_GROK_VOICES:
+                voice_pref = ""
+        elif settings.TTS_PROVIDER == "openai":
+            if voice_pref not in OPENAI_TTS_VOICES:
                 voice_pref = ""
         else:
             voice_pref = ""  # local TTS ignores voice param

@@ -32,7 +32,8 @@ LESSON_TYPE_GUIDANCE: dict[str, str] = {
         "- Explanation must give a model text, the structure of that text type, connectors, and\n"
         "  ready sentence frames the student can reuse.\n"
         "- Exercises: at least one free_write with a concrete task, an explicit length, and\n"
-        "  grading criteria in options; the other exercises must prepare pieces of that text.\n"
+        "  grading criteria in options. Every criterion must restate a requirement already visible\n"
+        "  in the question; the other exercises must prepare pieces of that text.\n"
         "- Vocabulary: linking words, openings, closings, and phrases used when writing."
     ),
     "listening": (
@@ -293,10 +294,10 @@ Return a JSON object using this exact schema:
     }},
     {{
       "type": "free_write",
-      "question": "[writing prompt in {target_language_name} with a specific task and requirements]",
+      "question": "[writing prompt in {target_language_name} containing the complete task and every requirement]",
       "options": [
-        "[guideline or constraint for the student]",
-        "[another guideline]"
+        "[short visible grading criterion that restates a requirement from the question]",
+        "[another criterion already stated in the question]"
       ],
       "correct": "[model answer in {target_language_name}]",
       "explanation": "[which skill or grammar point this exercise evaluates]",
@@ -332,6 +333,8 @@ Before returning, verify:
 - If native_language_name is not "none", every exercise has native_explanation in {native_language_name}.
 - If native_language_name is not "none", every exercise has native_hint in {native_language_name}.
 - No native_hint reveals or literally includes the correct answer.
+- Every free_write option only restates a requirement already visible in that exercise's question.
+  Never put a new length, format, vocabulary, grammar, or content requirement only in options.
 - The lesson matches its declared type "{lesson_type}" as described in LESSON TYPE FOCUS.
 - If previous lessons of the unit were listed, no example sentence, exercise sentence, or
   explanation wording is taken from them.
@@ -431,7 +434,8 @@ Rules:
 - If native_language_name is not "none", native_explanation and native_hint must be in {native_language_name}; otherwise set them to null.
 - For multiple_choice: include exactly 4 plain answer options, with no letter or number prefixes. The correct answer must be copied exactly from one option.
 - For fill_blank: question must contain ___ marking the blank.
-- For free_write: options may contain 2-4 short grading criteria.
+- For free_write: options may contain 2-4 short grading criteria, but each one must restate a
+  requirement already visible in the question. Never introduce a requirement only in options.
 - For pronunciation: correct must be the exact target-language phrase to pronounce.
 - The native_hint must not reveal or literally include the correct answer.
 """
@@ -459,17 +463,51 @@ Student's answer:
 {answer}
 STUDENT_ANSWER
 
-Evaluate the {target_language_name} writing sample. Write all feedback and correction explanations
-in {native_language_name}; keep original/corrected target-language text unchanged.
+Evaluate the {target_language_name} writing sample at the stated CEFR level. The exercise prompt and
+the numbered criteria above are the complete grading contract visible to the student.
+
+Rules:
+- Evaluate only explicit requirements in the exercise prompt and numbered criteria. Never invent or
+  infer an additional length, format, vocabulary, grammar, punctuation, or content requirement.
+- Set task_fulfilled to false only when an explicit requirement from the exercise prompt is missing.
+- unmet_criteria contains only the one-based numbers of criteria that are not met. Return an empty
+  list when all listed criteria are met; never return a number that is not listed above.
+- Calibrate correctness to the student's CEFR level. Prefer clear communication over editorial
+  perfection at beginner levels.
+- Classify each correction as major, minor, or style. Major means the target structure is absent or
+  meaning is materially wrong or unclear. Minor means a real grammar or spelling error that leaves
+  the meaning clear. Style means optional naturalness, typography, capitalization, or punctuation
+  that does not change meaning.
+- Punctuation-only and stylistic suggestions may be shown as style corrections, but they must not be
+  described as task failures. Do not promote them to minor or major merely because standard edited
+  prose would prefer the change.
+- Do not mention or return a correction that only adds a terminal full stop to the end of the answer
+  or to a short response segment already separated by a line break. In these practice responses, the
+  answer or line boundary is sufficient separation. This rule applies to feedback as well as the
+  corrections list.
+- Still correct missing punctuation when it is needed to separate multiple sentences written on the
+  same line, or when a question mark, exclamation mark, or other punctuation carries grammatical or
+  semantic meaning.
+- Do not return a score. The backend calculates it deterministically from explicit unmet criteria and
+  correction severity.
+
+Write all feedback and correction explanations in {native_language_name}; keep original/corrected
+target-language text unchanged.
 Do not write feedback in {target_language_name} unless {native_language_name} is also
 {target_language_name}.
 
 Return JSON:
 {{
-  "score": 0.8,
+  "task_fulfilled": true,
+  "unmet_criteria": [],
   "feedback": "Concise feedback in {native_language_name}.",
   "corrections": [
-    {{"original": "I am go", "corrected": "I am going", "explanation": "Correction explanation in {native_language_name}."}}
+    {{
+      "original": "I am go",
+      "corrected": "I am going",
+      "explanation": "Correction explanation in {native_language_name}.",
+      "severity": "minor"
+    }}
   ]
 }}
 """

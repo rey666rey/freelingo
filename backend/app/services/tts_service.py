@@ -7,6 +7,9 @@ from app.core.app_logger import get_logger
 
 logger = get_logger(__name__)
 
+OPENAI_TTS_VOICES = ("alloy", "ash", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer")
+OPENROUTER_GROK_VOICES = ("eve", "ara", "rex", "sal", "leo")
+
 
 class KokoroTTSService:
     def __init__(self, base_url: str, voice: str) -> None:
@@ -47,12 +50,18 @@ class OpenAITTSService:
         voice: str,
         speed: float = 1.0,
         timeout: float | None = None,
+        base_url: str | None = None,
+        allowed_voices: frozenset[str] | None = None,
     ) -> None:
-        self._client = openai.AsyncOpenAI(api_key=api_key)
+        client_kwargs = {"api_key": api_key}
+        if base_url is not None:
+            client_kwargs["base_url"] = base_url
+        self._client = openai.AsyncOpenAI(**client_kwargs)
         self.model = model
         self.voice = voice
         self.speed = speed
         self.timeout = timeout
+        self.allowed_voices = allowed_voices
 
     async def health(self) -> None:
         """Raise if OpenAI TTS is unreachable (lightweight models list call)."""
@@ -69,6 +78,8 @@ class OpenAITTSService:
             return b""
 
         req_voice = (voice or self.voice).strip()
+        if self.allowed_voices is not None and req_voice not in self.allowed_voices:
+            req_voice = self.voice
         input_len = len(text)
         start_t = time.perf_counter()
         logger.info(

@@ -16,6 +16,7 @@ from app.core.database import get_db
 from app.core.deps import MAINTENANCE_KEY, get_redis
 from app.core.limiter import limiter
 from app.models.dashboard_banner import DashboardBanner
+from app.services.tts_service import OPENAI_TTS_VOICES, OPENROUTER_GROK_VOICES
 
 router = APIRouter(tags=["config"])
 
@@ -42,12 +43,24 @@ async def get_config(
             "translations": banner.translations,
         }
 
+    if settings.TTS_PROVIDER == "openrouter":
+        tts_default_voice = settings.OPENROUTER_TTS_VOICE
+        tts_voices = list(OPENROUTER_GROK_VOICES)
+    elif settings.TTS_PROVIDER == "openai":
+        tts_default_voice = settings.OPENAI_TTS_VOICE
+        tts_voices = list(OPENAI_TTS_VOICES)
+    else:
+        tts_default_voice = ""
+        tts_voices = []
+
     return {
         "stripe_enabled": settings.STRIPE_ENABLED,
         "stripe_trial_days": settings.STRIPE_TRIAL_DAYS,
         "freemium_trial_enabled": settings.FREEMIUM_TRIAL_ENABLED,
         "tts_provider": settings.TTS_PROVIDER,
         "openai_tts_voice": settings.OPENAI_TTS_VOICE,
+        "tts_default_voice": tts_default_voice,
+        "tts_voices": tts_voices,
         "maintenance_mode": maintenance_mode,
         "price_monthly": settings.PRICE_MONTHLY,
         "price_yearly": settings.PRICE_YEARLY,

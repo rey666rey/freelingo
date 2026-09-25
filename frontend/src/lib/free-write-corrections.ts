@@ -2,6 +2,7 @@ export interface FreeWriteCorrection {
   original: string
   corrected: string
   explanation: string
+  severity?: 'major' | 'minor' | 'style'
 }
 
 export type AnswerSegment =

@@ -54,7 +54,11 @@ constraints. It:
 - summarizes bounded prior-unit content to reduce repetition;
 - generates/caches missing native explanations and hints;
 - regenerates one unanswered technically invalid exercise in place;
-- evaluates free-write and pronunciation answers, including usable correction objects.
+- evaluates free-write and pronunciation answers, including usable correction objects;
+- filters free-write unmet-criterion indices to the visible criteria and computes the final writing
+  score from explicit task completion plus major/minor/style correction severity;
+- removes free-write corrections that only add a terminal full stop at an answer or line boundary,
+  while preserving punctuation needed between same-line sentences or for grammatical meaning.
 
 Persisted plan ownership supplied by routers determines language. Detailed lifecycle and compatibility
 behavior belongs to `study-plan.instructions.md`.

@@ -52,7 +52,7 @@ from app.routers import (
 from app.routers import config as config_router
 from app.routers import health as health_router
 from app.services.stt_service import OpenAISTTService, WhisperSTTService
-from app.services.tts_service import KokoroTTSService, OpenAITTSService
+from app.services.tts_service import OPENROUTER_GROK_VOICES, KokoroTTSService, OpenAITTSService
 
 
 def _run_migrations() -> None:
@@ -79,7 +79,19 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
     # Ensure the TTS preview cache directory exists on startup
     os.makedirs(_TTS_PREVIEWS_DIR, exist_ok=True)
 
-    if settings.TTS_PROVIDER == "openai":
+    if settings.TTS_PROVIDER == "openrouter":
+        if not settings.OPENROUTER_API_KEY:
+            raise ValueError("TTS_PROVIDER=openrouter requires OPENROUTER_API_KEY to be set")
+        if settings.OPENROUTER_TTS_VOICE not in OPENROUTER_GROK_VOICES:
+            raise ValueError("OPENROUTER_TTS_VOICE must be a supported Grok voice")
+        app.state.tts_service = OpenAITTSService(
+            api_key=settings.OPENROUTER_API_KEY,
+            model=settings.OPENROUTER_TTS_MODEL,
+            voice=settings.OPENROUTER_TTS_VOICE,
+            base_url=settings.OPENROUTER_BASE_URL,
+            allowed_voices=frozenset(OPENROUTER_GROK_VOICES),
+        )
+    elif settings.TTS_PROVIDER == "openai":
         if not settings.OPENAI_API_KEY:
             raise ValueError("TTS_PROVIDER=openai requires OPENAI_API_KEY to be set")
         app.state.tts_service = OpenAITTSService(
@@ -91,7 +103,15 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
     else:
         app.state.tts_service = KokoroTTSService(settings.TTS_BASE_URL, settings.TTS_VOICE)
 
-    if settings.STT_PROVIDER == "openai":
+    if settings.STT_PROVIDER == "openrouter":
+        if not settings.OPENROUTER_API_KEY:
+            raise ValueError("STT_PROVIDER=openrouter requires OPENROUTER_API_KEY to be set")
+        app.state.stt_service = OpenAISTTService(
+            api_key=settings.OPENROUTER_API_KEY,
+            model=settings.OPENROUTER_STT_MODEL,
+            base_url=settings.OPENROUTER_BASE_URL,
+        )
+    elif settings.STT_PROVIDER == "openai":
         if not settings.OPENAI_API_KEY:
             raise ValueError("STT_PROVIDER=openai requires OPENAI_API_KEY to be set")
         app.state.stt_service = OpenAISTTService(

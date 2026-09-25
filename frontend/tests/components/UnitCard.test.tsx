@@ -53,6 +53,7 @@ function renderUnitCard(
     status: Partial<UnitStatus>
     onClick: () => void
     onStartLesson: () => void
+    lessonAction: 'start' | 'continue'
   }> = {}
 ) {
   const props = {
@@ -64,6 +65,7 @@ function renderUnitCard(
     status: { ...defaultStatus, ...overrides.status },
     onClick: overrides.onClick ?? vi.fn(),
     onStartLesson: overrides.onStartLesson,
+    lessonAction: overrides.lessonAction,
   }
   const result = render(<UnitCard {...props} />)
   return { ...result, props }
@@ -210,6 +212,17 @@ describe('UnitCard', () => {
     renderUnitCard({ status: { active: true }, onStartLesson })
     fireEvent.click(screen.getByText(/start/))
     expect(onStartLesson).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows resume button when the active unit has already started', () => {
+    renderUnitCard({
+      status: { active: true },
+      onStartLesson: vi.fn(),
+      lessonAction: 'continue',
+    })
+
+    expect(screen.getByText(/resume/)).toBeInTheDocument()
+    expect(screen.queryByText(/start/)).toBeNull()
   })
 
   it('does not show start button when active but onStartLesson is not provided', () => {

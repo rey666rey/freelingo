@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Private-server CI/CD**: pushes to `main` now run backend and frontend checks before deploying the
+  exact commit to the private Docker Compose server through a command-restricted, project-specific SSH
+  key with pinned host verification, fast-forward-only Git updates, serialized deployments, and
+  backend/frontend health checks.
+
 ### Changed
 
 - **Transparent writing assessment**: free-write grading criteria are shown before submission and may

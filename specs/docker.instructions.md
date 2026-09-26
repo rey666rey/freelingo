@@ -1,6 +1,6 @@
 ---
-description: "Current production and development Compose topology, images, persistence, environment propagation, and container startup behavior."
-applyTo: "docker-compose*.yml, .env.example, .env.dev, backend/Dockerfile, frontend/Dockerfile*, .github/workflows/docker-publish*.yml"
+description: "Current production and development Compose topology, images, persistence, CI deployment, environment propagation, and container startup behavior."
+applyTo: "docker-compose*.yml, .env.example, .env.dev, backend/Dockerfile, frontend/Dockerfile*, deploy/github-actions-deploy.sh, .github/workflows/*.yml"
 ---
 
 # Docker Runtime
@@ -21,6 +21,11 @@ applyTo: "docker-compose*.yml, .env.example, .env.dev, backend/Dockerfile, front
 Ollama is not a Compose service. The default configuration expects it on the host through
 `host.docker.internal:11434`. The backend service declares the Linux host-gateway mapping.
 
+`docker-compose.server.yml` is the private production-server stack. It builds backend and frontend
+from the checked-out source, exposes them only on loopback ports `7446` and `3000`, stores PostgreSQL
+and Redis in named volumes, and bind-mounts private avatar/audio/preview directories below
+`server-data/`.
+
 ## Development topology
 
 `docker-compose.dev.yml` defines PostgreSQL, Redis, a locally built backend with source mount and
@@ -39,18 +44,42 @@ Backend images use Python 3.14 and pip 26.2.1 with `requirements.txt` plus `cons
 Frontend production/development images use Node 25, explicitly install npm 11, and use the committed
 lockfile through `npm ci`. Production uses Next.js standalone output.
 
-Push workflows for `main` and `develop` build and publish separate Linux `amd64` and `arm64` image
-names with `latest` and short-SHA tags. They publish images only; they do not deploy to a VPS.
+Pushes to `develop` build and publish Linux `amd64` and `arm64` development images with `latest` and
+short-SHA tags. The production multi-architecture image workflow is manual. Both workflows publish
+under the current repository owner rather than a hard-coded namespace.
+
+## CI and private deployment
+
+`.github/workflows/ci-deploy.yml` runs backend pytest and frontend lint, TypeScript, and Vitest for
+every push to `main` and for manual dispatches. The production deploy job requires both CI jobs to
+pass and uses a concurrency group that never cancels an in-progress deployment.
+
+The deploy job pins the server host key and authenticates with a repository-specific private key held
+only in GitHub Actions secrets. Its matching `authorized_keys` entry forces
+`deploy/github-actions-deploy.sh` and disables interactive access and forwarding.
+
+The server script:
+
+- holds an exclusive deployment lock;
+- requires branch `main`, the expected private `origin`, and a clean working tree;
+- fetches `origin/main` and accepts only a fast-forward;
+- rebuilds and starts `docker-compose.server.yml` without touching the ignored `.env` file or
+  persistent data;
+- verifies the backend health endpoint and frontend HTTP response before reporting success.
 
 ## Persistence
 
-The Compose files use bind mounts below `DATA_PATH`; they do not declare named volumes.
+The general production Compose file uses bind mounts below `DATA_PATH`. The private server stack uses
+named volumes for PostgreSQL and Redis plus ignored `server-data/` bind mounts for application media.
 
 - PostgreSQL: `${DATA_PATH}/postgres`.
 - Redis: `${DATA_PATH}/redis`.
 - Avatars: `${DATA_PATH}/avatars`.
 - Generated audio: `${DATA_PATH}/audio`.
 - TTS previews: `${DATA_PATH}/tts_previews`.
+
+Private server equivalents are `postgres_data`, `redis_data`, and the
+`server-data/{avatars,audio,tts_previews}` directories.
 
 Avatar and media access remains controlled by backend endpoints; a host mount does not make files
 public.
@@ -100,6 +129,8 @@ recognition-language, and provider HTTP contracts belong to `services.instructio
 - Keep provider API keys and `CHANGE_ME_*` secrets out of version control.
 - Keep backend/frontend runtime and package-manager versions aligned with their PR/publish workflows
   when intentionally upgrading them.
+- Keep the GitHub Actions SSH key restricted to the committed deployment script. Rotate the key by
+  replacing both the repository secret and its single server `authorized_keys` entry.
 
 ## Related specifications
 

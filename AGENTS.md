@@ -70,7 +70,11 @@ Use the narrowest relevant spec first:
 - If a test fails, stop, report the failure, and ask before changing code or tests.
 - Backend CI and images use Python 3.14 and pip 26.2.1. Keep `requirements.txt`, `constraints.txt`, Docker, CI, and cache inputs aligned.
 - Frontend CI and Dockerfiles use Node 25 and explicitly install npm 11. Generate `package-lock.json` with npm 11 and keep `@types/node` on major 25.
-- `develop` and `main` publish Linux `amd64` and `arm64` images from the same backend/frontend Dockerfile paths.
+- Pushes to `main` run backend/frontend CI and deploy the private server only after both jobs pass.
+- The production deploy key is restricted to `deploy/github-actions-deploy.sh`; do not broaden it to an
+  interactive shell or store deployment secrets in tracked files.
+- `develop` publishes Linux `amd64` and `arm64` images automatically. Production multi-architecture
+  image publication is an explicit manual workflow using the same backend/frontend Dockerfile paths.
 
 ## Code conventions
 

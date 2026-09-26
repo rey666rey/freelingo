@@ -63,6 +63,20 @@ that forwards WebSocket requests under `/ws/` to the backend.
 For development details, see [DEVELOPMENT.md](DEVELOPMENT.md). Current behavior and operating rules
 are documented in [specs/](specs/).
 
+## Automatic production deployment
+
+Pushes to `main` run the backend test suite plus frontend lint, type checking, and unit tests in
+GitHub Actions. Production deployment begins only after both CI jobs pass.
+
+The deploy job connects with a repository-specific SSH key and invokes only
+`deploy/github-actions-deploy.sh`. The matching server key is restricted to that command, with shell,
+PTY, agent forwarding, and port forwarding disabled. The script refuses dirty, unexpected, or
+non-fast-forward server state, updates `/home/rey/freelingo` from `origin/main`, rebuilds
+`docker-compose.server.yml`, and checks both backend and frontend health.
+
+The workflow requires repository secrets named `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, and
+`DEPLOY_KNOWN_HOSTS`. Runtime credentials remain only in the server's ignored `.env` file.
+
 ## Keeping the upstream connection
 
 The intended remotes are:

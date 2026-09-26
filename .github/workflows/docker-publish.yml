@@ -1,15 +1,12 @@
 name: Build and publish Docker images
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 env:
   REGISTRY: ghcr.io
-  BACKEND_IMAGE: ghcr.io/artcc/freelingo-backend
-  FRONTEND_IMAGE: ghcr.io/artcc/freelingo-frontend
+  BACKEND_IMAGE: ghcr.io/${{ github.repository_owner }}/freelingo-backend
+  FRONTEND_IMAGE: ghcr.io/${{ github.repository_owner }}/freelingo-frontend
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:

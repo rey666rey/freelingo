@@ -21,10 +21,11 @@ applyTo: "docker-compose*.yml, .env.example, .env.dev, backend/Dockerfile, front
 Ollama is not a Compose service. The default configuration expects it on the host through
 `host.docker.internal:11434`. The backend service declares the Linux host-gateway mapping.
 
-`docker-compose.server.yml` is the private production-server stack. It builds backend and frontend
-from the checked-out source, exposes them only on loopback ports `7446` and `3000`, stores PostgreSQL
-and Redis in named volumes, and bind-mounts private avatar/audio/preview directories below
-`server-data/`.
+`docker-compose.server.yml` is the private production-server stack. It requires the
+`FREELINGO_IMAGE_TAG` environment variable and pulls commit-addressed backend and frontend images from
+the repository owner's private GHCR namespace. It exposes them only on loopback ports `7446` and
+`3000`, stores PostgreSQL and Redis in named volumes, and bind-mounts private avatar/audio/preview
+directories below `server-data/`.
 
 ## Development topology
 
@@ -45,26 +46,34 @@ Frontend production/development images use Node 25, explicitly install npm 11, a
 lockfile through `npm ci`. Production uses Next.js standalone output.
 
 Pushes to `develop` build and publish Linux `amd64` and `arm64` development images with `latest` and
-short-SHA tags. The production multi-architecture image workflow is manual. Both workflows publish
-under the current repository owner rather than a hard-coded namespace.
+short-SHA tags. The production multi-architecture image workflow is manual. The main CI/deploy
+workflow additionally publishes Linux `amd64` production images under immutable full-commit tags for
+the private server. All workflows publish under the current repository owner rather than an upstream
+namespace.
 
 ## CI and private deployment
 
 `.github/workflows/ci-deploy.yml` runs backend pytest and frontend lint, TypeScript, and Vitest for
 every push to `main` and for manual dispatches. The production deploy job requires both CI jobs to
-pass and uses a concurrency group that never cancels an in-progress deployment.
+pass, then builds the backend and frontend production images in parallel on GitHub-hosted runners.
+Deployment requires both image jobs to succeed and uses a concurrency group that never cancels an
+in-progress workflow.
 
 The deploy job pins the server host key and authenticates with a repository-specific private key held
 only in GitHub Actions secrets. Its matching `authorized_keys` entry forces
-`deploy/github-actions-deploy.sh` and disables interactive access and forwarding.
+`deploy/github-actions-deploy.sh` and disables interactive access and forwarding. The workflow passes
+the requested commit and GitHub actor as a validated SSH original command, and sends the job's
+short-lived `GITHUB_TOKEN` through stdin. The token is never a repository secret or command argument.
 
 The server script:
 
 - holds an exclusive deployment lock;
 - requires branch `main`, the expected private `origin`, and a clean working tree;
-- fetches `origin/main` and accepts only a fast-forward;
-- rebuilds and starts `docker-compose.server.yml` without touching the ignored `.env` file or
-  persistent data;
+- fetches `origin/main`, verifies that the requested commit belongs to it, and accepts only a
+  fast-forward to that exact commit;
+- authenticates to GHCR with an ephemeral Docker config, pulls both commit-addressed application
+  images, deletes the temporary config on exit, and starts Compose with local builds disabled;
+- leaves the ignored `.env` file and persistent data untouched;
 - verifies the backend health endpoint and frontend HTTP response before reporting success.
 
 ## Persistence

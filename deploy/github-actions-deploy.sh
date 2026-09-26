@@ -5,6 +5,24 @@ readonly project_dir=/home/rey/freelingo
 readonly compose_file=docker-compose.server.yml
 readonly expected_origin=git@github.com:rey666rey/freelingo.git
 readonly lock_file=/home/rey/.cache/freelingo-deploy.lock
+readonly registry=ghcr.io
+
+read -r action target_commit github_actor extra <<<"${SSH_ORIGINAL_COMMAND:-}"
+
+if [[ "$action" != "deploy" || ! "$target_commit" =~ ^[0-9a-f]{40}$ || -n "$extra" ]]; then
+    echo "Invalid deployment command" >&2
+    exit 1
+fi
+
+if [[ ! "$github_actor" =~ ^[A-Za-z0-9][A-Za-z0-9_\[\]-]{0,63}$ ]]; then
+    echo "Invalid GitHub actor" >&2
+    exit 1
+fi
+
+if ! IFS= read -r ghcr_token || [[ -z "$ghcr_token" ]]; then
+    echo "Missing short-lived GHCR token" >&2
+    exit 1
+fi
 
 mkdir -p "$(dirname "$lock_file")"
 exec 9>"$lock_file"
@@ -36,17 +54,42 @@ echo "Fetching origin/main"
 git fetch --no-tags --prune origin main
 
 readonly current_commit="$(git rev-parse HEAD)"
-readonly target_commit="$(git rev-parse origin/main)"
+
+if ! git cat-file -e "$target_commit^{commit}"; then
+    echo "Requested deployment commit is unavailable" >&2
+    exit 1
+fi
+
+if ! git merge-base --is-ancestor "$target_commit" origin/main; then
+    echo "Requested deployment commit is not on origin/main" >&2
+    exit 1
+fi
 
 if ! git merge-base --is-ancestor "$current_commit" "$target_commit"; then
     echo "Refusing a non-fast-forward deployment" >&2
     exit 1
 fi
 
-git merge --ff-only origin/main
+git merge --ff-only "$target_commit"
 
-echo "Building and starting FreeLingo at $target_commit"
-docker compose -f "$compose_file" up -d --build --remove-orphans
+readonly auth_dir="$(mktemp -d /home/rey/.cache/freelingo-ghcr.XXXXXX)"
+
+cleanup() {
+    rm -rf -- "$auth_dir"
+}
+
+trap cleanup EXIT
+export DOCKER_CONFIG="$auth_dir"
+export FREELINGO_IMAGE_TAG="$target_commit"
+
+printf '%s\n' "$ghcr_token" | docker login "$registry" --username "$github_actor" --password-stdin >/dev/null
+unset ghcr_token
+
+echo "Pulling prebuilt FreeLingo images for $target_commit"
+docker compose -f "$compose_file" pull backend frontend
+
+echo "Starting FreeLingo at $target_commit"
+docker compose -f "$compose_file" up -d --no-build --remove-orphans
 
 wait_for_url() {
     local name="$1"

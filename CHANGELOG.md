@@ -12,7 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Private-server CI/CD**: pushes to `main` now run backend and frontend checks before deploying the
   exact commit to the private Docker Compose server through a command-restricted, project-specific SSH
   key with pinned host verification, fast-forward-only Git updates, serialized deployments, and
-  backend/frontend health checks.
+  backend/frontend health checks. Backend and frontend images are built in parallel on GitHub-hosted
+  runners, published privately to GHCR under immutable commit tags, and pulled by the server with a
+  short-lived workflow token instead of consuming production resources for local builds.
 
 ### Changed
 

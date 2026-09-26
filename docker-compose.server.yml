@@ -29,7 +29,7 @@ services:
       retries: 5
 
   backend:
-    build: ./backend
+    image: ghcr.io/rey666rey/freelingo-backend:${FREELINGO_IMAGE_TAG:?FREELINGO_IMAGE_TAG is required}
     restart: unless-stopped
     command: >
       sh -c "cd /tmp && PYTHONPATH=/app alembic -c /app/alembic.ini upgrade head &&
@@ -51,9 +51,7 @@ services:
         condition: service_healthy
 
   frontend:
-    build:
-      context: .
-      dockerfile: frontend/Dockerfile
+    image: ghcr.io/rey666rey/freelingo-frontend:${FREELINGO_IMAGE_TAG:?FREELINGO_IMAGE_TAG is required}
     restart: unless-stopped
     environment:
       BACKEND_URL: http://backend:8000

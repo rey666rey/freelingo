@@ -66,16 +66,21 @@ are documented in [specs/](specs/).
 ## Automatic production deployment
 
 Pushes to `main` run the backend test suite plus frontend lint, type checking, and unit tests in
-GitHub Actions. Production deployment begins only after both CI jobs pass.
+GitHub Actions. After both CI jobs pass, GitHub Actions builds Linux `amd64` backend and frontend
+images, publishes them privately to GHCR under immutable full-commit tags, and begins production
+deployment only after both image builds succeed.
 
 The deploy job connects with a repository-specific SSH key and invokes only
 `deploy/github-actions-deploy.sh`. The matching server key is restricted to that command, with shell,
 PTY, agent forwarding, and port forwarding disabled. The script refuses dirty, unexpected, or
-non-fast-forward server state, updates `/home/rey/freelingo` from `origin/main`, rebuilds
-`docker-compose.server.yml`, and checks both backend and frontend health.
+non-fast-forward server state, updates `/home/rey/freelingo` to the requested `main` commit, pulls its
+prebuilt images, starts `docker-compose.server.yml` with local builds disabled, and checks both backend
+and frontend health. GHCR access uses the workflow's short-lived `GITHUB_TOKEN`, delivered through SSH
+stdin and kept only in a temporary Docker configuration for the duration of the pull.
 
 The workflow requires repository secrets named `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, and
-`DEPLOY_KNOWN_HOSTS`. Runtime credentials remain only in the server's ignored `.env` file.
+`DEPLOY_KNOWN_HOSTS`; no persistent registry token is required. Runtime credentials remain only in the
+server's ignored `.env` file.
 
 ## Keeping the upstream connection
 

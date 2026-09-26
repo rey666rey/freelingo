@@ -254,7 +254,7 @@ describe('LessonPage free-write corrections', () => {
     for (const item of items) {
       expect(item.querySelector('del')).toHaveClass('text-fl-error-fg')
       expect(item.querySelector('ins')).toHaveClass('text-fl-success')
-      expect(item.querySelector('p')).toHaveClass('text-base')
+      expect(item.querySelector('p')).toHaveClass('text-fl-label')
       expect(item.querySelector('p')).not.toHaveClass('text-sm')
       expect(item.querySelector('p:last-child')).toHaveClass('text-sm')
     }

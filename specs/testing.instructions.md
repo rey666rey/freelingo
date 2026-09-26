@@ -1,6 +1,6 @@
 ---
 description: "Current backend/frontend validation strategy, isolation rules, CI boundaries, commands, and failure handling."
-applyTo: "backend/tests/**, backend/pyproject.toml, frontend/tests/**, frontend/vitest.config.ts, frontend/package.json, scripts/{format,pre-push}.sh, .github/workflows/pr-develop-checks.yml"
+applyTo: "backend/tests/**, backend/pyproject.toml, frontend/tests/**, frontend/vitest.config.ts, frontend/package.json, scripts/{format,pre-push}.sh, .github/workflows/{pr-develop-checks,ci-deploy}.yml"
 ---
 
 # Testing
@@ -79,7 +79,9 @@ CI does not autoformat or modify the worktree.
 ## CI
 
 `.github/workflows/pr-develop-checks.yml` runs quality checks for pull requests targeting `develop`.
-Pushes to `develop` and `main` trigger image-publication workflows, not this quality workflow.
+`.github/workflows/ci-deploy.yml` runs the same backend/frontend quality boundary for pushes to `main`
+and manual dispatches, then permits the production deploy job only after both CI jobs pass. Pushes to
+`develop` continue to publish development images; production image publication is manual.
 
 Backend CI uses Python 3.14, pip 26.2.1, pinned requirements/constraints, SQLite tests, and configured
 coverage enforcement. Frontend CI uses Node 25, installs npm 11, runs `npm ci`, then lint, typecheck,

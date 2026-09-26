@@ -351,7 +351,7 @@ def test_lesson_evaluation_prompts_delimit_dynamic_data() -> None:
     assert "Write all feedback in Spanish" in fill_blank
     assert "<<<EXERCISE_PROMPT" in free_write
     assert "<<<CRITERIA" in free_write
-    assert "Write all feedback and correction explanations\nin Spanish" in free_write
+    assert "Write all feedback and correction explanations in Spanish" in free_write
     assert "Write all feedback in\nSpanish" in pronunciation
     assert "Evaluate the French writing sample" in free_write
     assert "<<<TARGET_PHRASE" in pronunciation

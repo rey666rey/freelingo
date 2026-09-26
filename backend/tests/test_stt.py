@@ -202,6 +202,9 @@ async def test_openrouter_stt_uses_custom_endpoint(monkeypatch) -> None:
         base_url="https://openrouter.ai/api/v1",
     )
     assert create.await_args.kwargs["language"] == "ru"
+    filename, audio_file, mime_type = create.await_args.kwargs["file"]
+    assert filename == "audio.wav"
+    assert audio_file.read() == b"audio"
     assert mime_type == "audio/wav"
 
     language_parameter = signature(OpenAISTTService.transcribe).parameters["language"]

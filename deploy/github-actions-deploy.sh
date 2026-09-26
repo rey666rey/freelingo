@@ -14,7 +14,7 @@ if [[ "$action" != "deploy" || ! "$target_commit" =~ ^[0-9a-f]{40}$ || -n "$extr
     exit 1
 fi
 
-if [[ ! "$github_actor" =~ ^[A-Za-z0-9][A-Za-z0-9_\[\]-]{0,63}$ ]]; then
+if [[ ! "$github_actor" =~ ^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$ ]]; then
     echo "Invalid GitHub actor" >&2
     exit 1
 fi

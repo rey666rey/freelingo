@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Writing error practice**: each scored major or minor free-write correction now offers focused
+  practice with a genuinely new example. A successful example permanently restores part of the
+  deducted score once per correction, up to 98%, while failed attempts remain retryable and no extra
+  XP is awarded.
 - **Audible listening lessons**: listening lessons now render dialogue as readable speaker turns and
   include playback, with legacy inline transcripts recognized automatically.
 - **XP milestones**: Progress now explains how XP is earned and shows visible milestones at 100, 500,

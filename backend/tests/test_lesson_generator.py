@@ -13,6 +13,7 @@ from app.schemas.lessons import (
     FreeWriteEvaluation,
     LessonContent,
     PronunciationEvaluation,
+    RemediationEvaluation,
 )
 
 
@@ -258,6 +259,39 @@ class TestEvaluateFreeWrite:
         assert "1. use present simple" in sent_prompt
         assert "2. at least 3 sentences" in sent_prompt
         assert "Do not return a score" in sent_prompt
+
+    @pytest.mark.asyncio
+    async def test_evaluates_one_free_write_remediation_focus(self):
+        from app.services.lesson_generator import evaluate_free_write_remediation
+
+        mock_result = RemediationEvaluation(
+            is_correct=True,
+            feedback="Der Dativartikel ist korrekt.",
+        )
+        mock_structured = AsyncMock(return_value=mock_result)
+        with patch(
+            "app.services.lesson_generator.llm_adapter.structured_output",
+            mock_structured,
+        ):
+            result = await evaluate_free_write_remediation(
+                cefr_level="A2",
+                exercise_prompt="Describe your trip.",
+                original_answer="Ich fahre mit Bus.",
+                correction=FreeWriteCorrection(
+                    original="mit Bus",
+                    corrected="mit dem Bus",
+                    explanation="Use the dative article after mit.",
+                    severity="minor",
+                ),
+                practice_answer="Ich gehe mit dem Freund.",
+                target_language="de-DE",
+                native_language="ru",
+            )
+
+        assert result.is_correct is True
+        sent_prompt = mock_structured.await_args.args[0][0]["content"]
+        assert "Ich gehe mit dem Freund." in sent_prompt
+        assert "Evaluate only whether" in sent_prompt
 
     def test_style_only_corrections_do_not_reduce_score(self):
         from app.services.lesson_generator import calculate_free_write_score

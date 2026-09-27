@@ -115,6 +115,11 @@ class FreeWriteCorrection(BaseModel):
     corrected: str
     explanation: str = ""
     severity: Literal["major", "minor", "style"] = "minor"
+    remediated: bool = False
+    remediation_answer: str | None = None
+    remediation_feedback: str | None = None
+    remediation_score_recovery: float = 0.0
+    remediated_at: str | None = None
 
 
 class ExerciseAnswerResponse(BaseModel):
@@ -123,6 +128,32 @@ class ExerciseAnswerResponse(BaseModel):
     feedback: str
     correct_answer: str
     corrections: list[FreeWriteCorrection] | None = None
+
+
+class RemediationRequest(BaseModel):
+    correction_index: int = Field(ge=0)
+    answer: str = Field(min_length=1, max_length=5000)
+
+    @field_validator("answer")
+    @classmethod
+    def answer_must_not_be_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("answer must not be blank")
+        return value
+
+
+class RemediationEvaluation(BaseModel):
+    is_correct: bool
+    feedback: str
+    suggested_answer: str | None = None
+
+
+class RemediationResponse(RemediationEvaluation):
+    correction_index: int
+    previous_score: float
+    new_score: float
+    score_recovery: float
+    xp_earned: int = 0
 
 
 def _is_usable_correction(item: object) -> bool:

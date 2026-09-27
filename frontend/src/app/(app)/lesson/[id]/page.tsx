@@ -72,6 +72,17 @@ interface LessonVocabularyItem {
   reading?: string | null
 }
 
+interface RemediationResult {
+  is_correct: boolean
+  feedback: string
+  suggested_answer: string | null
+  correction_index: number
+  previous_score: number
+  new_score: number
+  score_recovery: number
+  xp_earned: number
+}
+
 function getLessonUnitId(lesson: LessonData | null): string | null {
   const unitId = lesson?.content?.unit_id
   return typeof unitId === 'string' && unitId ? unitId : null
@@ -122,6 +133,14 @@ export default function LessonPage() {
   const [reviewPromptOpen, setReviewPromptOpen] = useState(false)
   const [progressDayAtStart, setProgressDayAtStart] = useState(-1)
   const [grammarTopics, setGrammarTopics] = useState<GrammarTopic[]>([])
+  const [remediationCorrectionIndex, setRemediationCorrectionIndex] = useState<
+    number | null
+  >(null)
+  const [remediationAnswer, setRemediationAnswer] = useState('')
+  const [remediationResult, setRemediationResult] =
+    useState<RemediationResult | null>(null)
+  const [remediationLoading, setRemediationLoading] = useState(false)
+  const [remediationError, setRemediationError] = useState(false)
 
   useEffect(() => {
     getGrammarTopics(activeLanguage?.code ?? 'en-GB')
@@ -316,6 +335,13 @@ export default function LessonPage() {
     dismissTooltip()
   }, [currentExercise, activeQuestion, dismissTooltip])
 
+  useEffect(() => {
+    setRemediationCorrectionIndex(null)
+    setRemediationAnswer('')
+    setRemediationResult(null)
+    setRemediationError(false)
+  }, [currentExercise, activeQuestion])
+
   async function submitAnswer(overrideAnswer?: string) {
     if (isReview) return
     const finalAnswer = overrideAnswer ?? answer
@@ -349,6 +375,71 @@ export default function LessonPage() {
       setSubmitError(true)
     } finally {
       setEvaluating(false)
+    }
+  }
+
+  function startRemediation(correctionIndex: number) {
+    setRemediationCorrectionIndex(correctionIndex)
+    setRemediationAnswer('')
+    setRemediationResult(null)
+    setRemediationError(false)
+  }
+
+  async function submitRemediation() {
+    const exercise = exercises[currentExercise]
+    if (
+      !exercise ||
+      remediationCorrectionIndex === null ||
+      !remediationAnswer.trim() ||
+      remediationLoading
+    ) {
+      return
+    }
+
+    setRemediationLoading(true)
+    setRemediationError(false)
+    try {
+      const res = await apiFetch(
+        `/api/lessons/exercises/${exercise.id}/remediation`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            correction_index: remediationCorrectionIndex,
+            answer: remediationAnswer.trim(),
+          }),
+        }
+      )
+      if (!res.ok) {
+        setRemediationError(true)
+        return
+      }
+
+      const result = (await res.json()) as RemediationResult
+      setRemediationResult(result)
+      if (result.is_correct) {
+        setExercises((prev) =>
+          prev.map((item) => {
+            if (item.id !== exercise.id) return item
+            const corrections = [...(item.corrections ?? [])]
+            const correction = corrections[result.correction_index]
+            if (correction) {
+              corrections[result.correction_index] = {
+                ...correction,
+                remediated: true,
+                remediation_answer: remediationAnswer.trim(),
+                remediation_feedback: result.feedback,
+                remediation_score_recovery: result.score_recovery,
+              }
+            }
+            return { ...item, score: result.new_score, corrections }
+          })
+        )
+      }
+    } catch {
+      setRemediationError(true)
+    } finally {
+      setRemediationLoading(false)
     }
   }
 
@@ -543,8 +634,20 @@ export default function LessonPage() {
   const exercise = exercises[currentExercise]
   const isEvaluated = exercise?.score !== null
   const isAnswerCorrect = (exercise?.score ?? 0) >= 1
-  const exerciseCorrections = (exercise?.corrections ?? []).filter(
-    (c) => c.original && c.corrected
+  const exerciseCorrectionEntries = (exercise?.corrections ?? [])
+    .map((correction, index) => ({ correction, index }))
+    .filter(({ correction }) => correction.original && correction.corrected)
+  const exerciseCorrections = exerciseCorrectionEntries.map(
+    ({ correction }) => correction
+  )
+  const remediationRecovery = exerciseCorrections.reduce(
+    (total, correction) =>
+      total + (correction.remediation_score_recovery ?? 0),
+    0
+  )
+  const originalExerciseScore = Math.max(
+    0,
+    (exercise?.score ?? 0) - remediationRecovery
   )
   // Amber only when the evaluator returned corrections with a partial score.
   // The LLM-unavailable fallback (score 0.5, no corrections) stays red/✕.
@@ -1252,37 +1355,163 @@ export default function LessonPage() {
                         {t('corrections')}
                       </p>
                       <ul className="space-y-3">
-                        {exerciseCorrections.map((correction, index) => (
-                          <li key={index}>
-                            <p className="text-fl-label text-fl-muted-3 mb-1 font-mono tracking-widest uppercase">
-                              {t(
-                                correction.severity === 'major'
-                                  ? 'severityMajor'
-                                  : correction.severity === 'style'
-                                    ? 'severityStyle'
-                                    : 'severityMinor'
-                              )}
-                            </p>
-                            <p
-                              className={getTargetLanguageTextClass(
-                                targetLanguageCode
-                              )}
-                            >
-                              <del className="text-fl-error-fg decoration-fl-error-fg/70 line-through">
-                                {correction.original}
-                              </del>
-                              <span className="text-fl-muted-3"> → </span>
-                              <ins className="text-fl-success decoration-fl-success/70 font-semibold">
-                                {correction.corrected}
-                              </ins>
-                            </p>
-                            {correction.explanation && (
-                              <p className="text-fl-muted-2 mt-1 text-sm">
-                                {correction.explanation}
+                        {exerciseCorrectionEntries.map(
+                          ({ correction, index: correctionIndex }) => (
+                            <li key={correctionIndex} className="space-y-2">
+                              <p className="text-fl-label text-fl-muted-3 mb-1 font-mono tracking-widest uppercase">
+                                {t(
+                                  correction.severity === 'major'
+                                    ? 'severityMajor'
+                                    : correction.severity === 'style'
+                                      ? 'severityStyle'
+                                      : 'severityMinor'
+                                )}
                               </p>
-                            )}
-                          </li>
-                        ))}
+                              <p
+                                className={getTargetLanguageTextClass(
+                                  targetLanguageCode
+                                )}
+                              >
+                                <del className="text-fl-error-fg decoration-fl-error-fg/70 line-through">
+                                  {correction.original}
+                                </del>
+                                <span className="text-fl-muted-3"> → </span>
+                                <ins className="text-fl-success decoration-fl-success/70 font-semibold">
+                                  {correction.corrected}
+                                </ins>
+                              </p>
+                              {correction.explanation && (
+                                <div>
+                                  <p className="text-fl-muted-2 mt-1 text-sm">
+                                    {correction.explanation}
+                                  </p>
+                                </div>
+                              )}
+                              {correction.remediated ? (
+                              <div className="border-fl-success/40 bg-fl-success/5 mt-3 border px-3 py-3">
+                                <p className="text-fl-success font-mono text-xs font-bold tracking-wider uppercase">
+                                  {t('remediationCompleted')}
+                                </p>
+                                {correction.remediation_answer && (
+                                  <TargetLanguageText
+                                    as="p"
+                                    languageCode={targetLanguageCode}
+                                    className="text-fl-fg mt-2"
+                                  >
+                                    {correction.remediation_answer}
+                                  </TargetLanguageText>
+                                )}
+                                {correction.remediation_feedback && (
+                                  <p className="text-fl-muted-2 mt-1 text-sm">
+                                    {correction.remediation_feedback}
+                                  </p>
+                                )}
+                                <p className="text-fl-success mt-2 font-mono text-xs">
+                                  {t('remediationScoreRecovered', {
+                                    points: Math.round(
+                                      (correction.remediation_score_recovery ??
+                                        0) * 100
+                                    ),
+                                  })}
+                                </p>
+                              </div>
+                              ) : correction.severity !== 'style' &&
+                                !isReview ? (
+                              remediationCorrectionIndex === correctionIndex ? (
+                                <div className="border-fl-border bg-fl-bg mt-3 space-y-3 border p-3">
+                                  <div>
+                                    <p className="text-fl-fg font-mono text-xs font-bold tracking-wider uppercase">
+                                      {t('remediationTitle')}
+                                    </p>
+                                    <p className="text-fl-muted-2 mt-1 text-sm">
+                                      {t('remediationPrompt')}
+                                    </p>
+                                  </div>
+                                  <textarea
+                                    className={cn(
+                                      getTargetLanguageTextClass(
+                                        targetLanguageCode
+                                      ),
+                                      'bg-fl-surface border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 min-h-[76px] w-full resize-y border px-3 py-2 focus:outline-none'
+                                    )}
+                                    value={remediationAnswer}
+                                    onChange={(event) => {
+                                      setRemediationAnswer(event.target.value)
+                                      setRemediationResult(null)
+                                      setRemediationError(false)
+                                    }}
+                                    placeholder={t('remediationPlaceholder')}
+                                    disabled={
+                                      remediationLoading ||
+                                      remediationResult?.is_correct
+                                    }
+                                  />
+                                  {remediationResult && (
+                                    <div
+                                      className={cn(
+                                        'border px-3 py-2 text-sm',
+                                        remediationResult.is_correct
+                                          ? 'border-fl-success/40 text-fl-success'
+                                          : 'border-fl-error-fg/40 text-fl-error-fg'
+                                      )}
+                                    >
+                                      <p className="font-semibold">
+                                        {t(
+                                          remediationResult.is_correct
+                                            ? 'remediationCorrect'
+                                            : 'remediationIncorrect'
+                                        )}
+                                      </p>
+                                      <p className="mt-1">
+                                        {remediationResult.feedback}
+                                      </p>
+                                      {remediationResult.suggested_answer && (
+                                        <p className="mt-1">
+                                          {t('remediationSuggested')}:{' '}
+                                          {remediationResult.suggested_answer}
+                                        </p>
+                                      )}
+                                    </div>
+                                  )}
+                                  {remediationError && (
+                                    <p className="text-fl-error-fg text-sm">
+                                      {t('remediationError')}
+                                    </p>
+                                  )}
+                                  {!remediationResult?.is_correct && (
+                                    <button
+                                      type="button"
+                                      onClick={submitRemediation}
+                                      disabled={
+                                        remediationLoading ||
+                                        !remediationAnswer.trim()
+                                      }
+                                      className="bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-xs font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+                                    >
+                                      {remediationLoading
+                                        ? tCommon('checking')
+                                        : t('remediationSubmit')}
+                                    </button>
+                                  )}
+                                  <p className="text-fl-muted-3 font-mono text-xs">
+                                    {t('remediationNoXp')}
+                                  </p>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    startRemediation(correctionIndex)
+                                  }
+                                  className="border-fl-border text-fl-muted-1 hover:border-fl-border-2 hover:text-fl-fg mt-3 border px-3 py-2 font-mono text-xs tracking-widest uppercase transition-colors"
+                                >
+                                  {t('remediationAction')}
+                                </button>
+                              )
+                              ) : null}
+                            </li>
+                          )
+                        )}
                       </ul>
                     </div>
                   )}
@@ -1344,7 +1573,7 @@ export default function LessonPage() {
                     {!isReview && (
                       <span className="text-fl-success font-mono text-xs font-bold">
                         {t('xpEarned', {
-                          xp: (exercise.score ?? 0) >= 0.5 ? 5 : 1,
+                          xp: originalExerciseScore >= 0.5 ? 5 : 1,
                         })}
                       </span>
                     )}

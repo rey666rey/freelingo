@@ -10,6 +10,7 @@ from app.schemas.lessons import (
     FreeWriteEvaluation,
     LessonContent,
     PronunciationEvaluation,
+    RemediationEvaluation,
 )
 from app.services.language_helpers import get_language_name, get_native_language_name
 from app.services.llm_adapter import llm_adapter
@@ -18,6 +19,7 @@ from app.services.prompts.common import get_language_prompt_overlay
 from app.services.prompts.lesson import (
     build_fill_blank_eval_prompt,
     build_free_write_eval_prompt,
+    build_free_write_remediation_prompt,
     build_lesson_generation_prompt,
     build_pronunciation_eval_prompt,
     build_regenerate_exercise_prompt,
@@ -307,6 +309,39 @@ async def evaluate_free_write(
     )
     return result.model_copy(
         update={"score": score, "unmet_criteria": valid_unmet_criteria}
+    )
+
+
+async def evaluate_free_write_remediation(
+    *,
+    cefr_level: str,
+    exercise_prompt: str,
+    original_answer: str,
+    correction: FreeWriteCorrection,
+    practice_answer: str,
+    target_language: str = "en-GB",
+    native_language: str | None = None,
+) -> RemediationEvaluation:
+    """Check one new example against one persisted correction for partial score recovery."""
+    target_language_name = get_language_name(target_language)
+    native_language_name = (
+        get_native_language_name(native_language) if native_language else "English"
+    )
+    prompt = build_free_write_remediation_prompt(
+        cefr_level=cefr_level,
+        target_language_name=target_language_name,
+        native_language_name=native_language_name,
+        exercise_prompt=exercise_prompt,
+        original_answer=original_answer,
+        correction_original=correction.original,
+        correction_corrected=correction.corrected,
+        correction_explanation=correction.explanation,
+        practice_answer=practice_answer,
+        language_prompt_overlay=get_language_prompt_overlay(target_language),
+    )
+    return await llm_adapter.structured_output(
+        [{"role": "system", "content": prompt}],
+        RemediationEvaluation,
     )
 
 

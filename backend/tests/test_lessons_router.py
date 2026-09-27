@@ -6,6 +6,7 @@ cross-user isolation, and full lesson lifecycle.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -18,6 +19,7 @@ from app.schemas.lessons import (
     NativeExerciseHintResponse,
     NativeExplanationResponse,
     PronunciationEvaluation,
+    RemediationEvaluation,
 )
 from app.services.llm_adapter import LLMError, LLMTimeoutError, LLMUnavailableError
 
@@ -1151,6 +1153,116 @@ async def test_answer_free_write_persists_only_usable_corrections(client, test_u
 
     detail = await client.get(f"/api/lessons/{lesson.id}", headers=headers)
     assert detail.json()["exercises"][0]["corrections"] == response.json()["corrections"]
+
+
+@pytest.mark.asyncio
+async def test_free_write_remediation_recovers_partial_score_once(
+    client, test_user, db_session
+):
+    """A successful new example persists and restores only part of the deduction."""
+    user, headers = test_user
+    lesson, exercise = await _create_lesson_with_exercise(
+        db_session,
+        user.id,
+        exercise_type="free_write",
+        question="Describe your last trip.",
+        options=["grammar"],
+        correct_answer="Sample answer.",
+        user_answer="Ich bin mit auto gefahren.",
+        score=0.7,
+        feedback="Check the article.",
+        corrections=[
+            {
+                "original": "mit auto",
+                "corrected": "mit dem Auto",
+                "explanation": "Use the dative article after mit.",
+                "severity": "major",
+            }
+        ],
+        answered_at=datetime.now(UTC).replace(tzinfo=None),
+    )
+    mock_eval = AsyncMock(
+        return_value=RemediationEvaluation(
+            is_correct=True,
+            feedback="Correct use of the dative article.",
+        )
+    )
+
+    with patch("app.routers.lessons.evaluate_free_write_remediation", mock_eval):
+        response = await client.post(
+            f"/api/lessons/exercises/{exercise.id}/remediation",
+            headers=headers,
+            json={"correction_index": 0, "answer": "Ich fahre mit dem Bus."},
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["previous_score"] == 0.7
+    assert data["new_score"] == 0.8
+    assert data["score_recovery"] == 0.1
+    assert data["xp_earned"] == 0
+
+    detail = await client.get(f"/api/lessons/{lesson.id}", headers=headers)
+    saved = detail.json()["exercises"][0]
+    assert saved["score"] == 0.8
+    assert saved["corrections"][0]["remediated"] is True
+    assert saved["corrections"][0]["remediation_answer"] == "Ich fahre mit dem Bus."
+
+    repeated = await client.post(
+        f"/api/lessons/exercises/{exercise.id}/remediation",
+        headers=headers,
+        json={"correction_index": 0, "answer": "Ich gehe mit dem Freund."},
+    )
+    assert repeated.status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_failed_free_write_remediation_does_not_change_score(
+    client, test_user, db_session
+):
+    """An unsuccessful practice answer can be retried and is not persisted."""
+    user, headers = test_user
+    _, exercise = await _create_lesson_with_exercise(
+        db_session,
+        user.id,
+        exercise_type="free_write",
+        question="Describe your last trip.",
+        options=["grammar"],
+        correct_answer="Sample answer.",
+        user_answer="Ich bin mit auto gefahren.",
+        score=0.8,
+        feedback="Check the article.",
+        corrections=[
+            {
+                "original": "mit auto",
+                "corrected": "mit dem Auto",
+                "explanation": "Use the dative article after mit.",
+                "severity": "minor",
+            }
+        ],
+        answered_at=datetime.now(UTC).replace(tzinfo=None),
+    )
+    mock_eval = AsyncMock(
+        return_value=RemediationEvaluation(
+            is_correct=False,
+            feedback="The article is still missing.",
+            suggested_answer="Ich fahre mit dem Zug.",
+        )
+    )
+
+    with patch("app.routers.lessons.evaluate_free_write_remediation", mock_eval):
+        response = await client.post(
+            f"/api/lessons/exercises/{exercise.id}/remediation",
+            headers=headers,
+            json={"correction_index": 0, "answer": "Ich fahre mit Zug."},
+        )
+
+    assert response.status_code == 200
+    assert response.json()["new_score"] == 0.8
+    assert response.json()["score_recovery"] == 0
+    await db_session.refresh(exercise)
+    assert exercise.score == 0.8
+    assert exercise.corrections[0].get("remediated") is None
 
 
 @pytest.mark.asyncio

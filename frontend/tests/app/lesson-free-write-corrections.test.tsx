@@ -166,12 +166,16 @@ function lessonDetail(overrides: {
 
 function mockApi(
   detail: ReturnType<typeof lessonDetail>,
-  answerResult?: Record<string, unknown>
+  answerResult?: Record<string, unknown>,
+  remediationResult?: Record<string, unknown>
 ) {
   mocks.apiFetch.mockImplementation((url: string) => {
     if (url === '/api/lessons/1') return Promise.resolve(jsonResponse(detail))
     if (url === '/api/lessons/exercises/10/answer') {
       return Promise.resolve(jsonResponse(answerResult ?? {}))
+    }
+    if (url === '/api/lessons/exercises/10/remediation') {
+      return Promise.resolve(jsonResponse(remediationResult ?? {}))
     }
     return Promise.resolve(new Response(null, { status: 404 }))
   })
@@ -326,5 +330,56 @@ describe('LessonPage free-write corrections', () => {
     await screen.findByText('Good.')
     expect(scoreBadge('incorrect')).toHaveClass('text-fl-error-fg')
     expect(screen.queryByText('corrections')).toBeNull()
+  })
+
+  it('lets the learner practise a correction and updates the score without another answer submission', async () => {
+    mockApi(
+      lessonDetail({
+        exercise: {
+          user_answer: ANSWER,
+          score: 0.8,
+          feedback: 'Good.',
+          corrections: CORRECTIONS,
+        },
+      }),
+      undefined,
+      {
+        is_correct: true,
+        feedback: 'Correct use of the dative article.',
+        suggested_answer: null,
+        correction_index: 1,
+        previous_score: 0.8,
+        new_score: 0.83,
+        score_recovery: 0.03,
+        xp_earned: 0,
+      }
+    )
+    render(<LessonPage />)
+
+    const actions = await screen.findAllByRole('button', {
+      name: 'remediationAction',
+    })
+    expect(actions).toHaveLength(2)
+    fireEvent.click(actions[0])
+    fireEvent.change(screen.getByPlaceholderText('remediationPlaceholder'), {
+      target: { value: 'Ich fahre mit dem Bus.' },
+    })
+    fireEvent.click(
+      screen.getByRole('button', { name: 'remediationSubmit' })
+    )
+
+    await screen.findByText('remediationCompleted')
+    expect(screen.getByText('Correct use of the dative article.')).toBeInTheDocument()
+    expect(screen.getByText('83%')).toBeInTheDocument()
+    expect(mocks.apiFetch).toHaveBeenCalledWith(
+      '/api/lessons/exercises/10/remediation',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          correction_index: 1,
+          answer: 'Ich fahre mit dem Bus.',
+        }),
+      })
+    )
   })
 })

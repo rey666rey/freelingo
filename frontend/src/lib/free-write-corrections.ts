@@ -3,6 +3,11 @@ export interface FreeWriteCorrection {
   corrected: string
   explanation: string
   severity?: 'major' | 'minor' | 'style'
+  remediated?: boolean
+  remediation_answer?: string | null
+  remediation_feedback?: string | null
+  remediation_score_recovery?: number
+  remediated_at?: string | null
 }
 
 export type AnswerSegment =

@@ -104,8 +104,10 @@ plan. It does not generate content, auto-advance, or mutate completion.
 A lesson row is unique by `(study_plan_id, week_number, day_number, title)`. Exercises belong to the
 lesson and persist question, options, correct/user answer, score, feedback, explanation, optional
 free-write corrections, and answer timestamp. Free-write correction JSON includes original and
-corrected text, an explanation, and `major`, `minor`, or `style` severity. Older correction JSON
-without severity remains readable as `minor`.
+corrected text, an explanation, and `major`, `minor`, or `style` severity. A successfully practised
+major or minor correction additionally stores the new example, focused feedback, recovered score,
+and completion time in that correction JSON. Older correction JSON without severity remains readable
+as `minor`.
 
 Generated lesson content stores richer structures including target-language explanation, optional
 native explanation, exercise native explanation/hint, vocabulary support, grammar references, and unit
@@ -122,7 +124,9 @@ inline dialogue when structured turns are absent.
 
 1. `/today` materializes the current slot as lesson and exercise rows.
 2. `GET /api/lessons/{id}` verifies ownership and returns detail.
-3. The frontend submits answers through `/api/lessons/exercises/{id}/answer`.
+3. The frontend submits answers through `/api/lessons/exercises/{id}/answer`. Before completing the
+   lesson, it may submit a new example for one major or minor writing correction through
+   `/api/lessons/exercises/{id}/remediation`.
 4. Optional native explanation/hint and invalid-exercise regeneration endpoints update generated JSON
    and, for regeneration, the existing exercise row.
 5. `POST /api/lessons/{id}/complete` locks the lesson and atomically persists first completion,
@@ -150,6 +154,14 @@ clamped to 0-1 and rounded to two decimals. Before scoring or persistence, the b
 correction that only adds a terminal full stop at the end of the answer or a line-separated short
 response. It retains missing punctuation needed to separate same-line sentences or convey grammatical
 meaning. Usable corrections persist for reload and review.
+
+Each major or minor free-write correction can be practised once successfully before lesson completion.
+The learner supplies a genuinely new example, and the evaluator checks only the selected correction.
+A successful example restores 0.10 for a major correction or 0.03 for a minor correction, capped at a
+final exercise score of 0.98. It updates the persisted exercise score and skill estimate but does not
+count another exercise or award XP. Failed examples are not persisted and can be retried. Style
+suggestions are not practisable because they never deducted points. Completed-lesson review shows
+persisted remediation results but cannot start new remediation.
 
 Listening lessons render their dialogue as separate speaker turns and provide audio playback. The
 audio player sends only utterance text to TTS, never speaker labels, and alternates available female

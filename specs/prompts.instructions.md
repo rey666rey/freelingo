@@ -61,7 +61,8 @@ transcript of prior content.
 
 The lesson type selects explanation focus and exercise mix. Generated structures are validated through
 Pydantic. Separate builders cover invalid-exercise replacement, missing lesson/exercise native
-explanations, hints, fill-blank grading, free-write grading, and pronunciation grading.
+explanations, hints, fill-blank grading, free-write grading, focused free-write remediation, and
+pronunciation grading.
 
 Lesson explanations require two to four short paragraphs separated by blank lines. Listening lessons
 must put a 5-8-turn, exactly two-speaker dialogue in structured `explanation.dialogue`, with alternating
@@ -82,6 +83,13 @@ must not treat those suggestions as task failures or invent additional requireme
 mention or return a correction that only adds a terminal full stop at the end of the answer or a
 line-separated short response. Missing punctuation remains correctable when it separates multiple
 sentences on the same line or carries grammatical or semantic meaning, including question marks.
+
+Focused free-write remediation receives the original exercise and answer, exactly one persisted
+correction, and the learner's new example as delimited data. It evaluates only whether the new example
+demonstrates the selected correction, accepts a short complete and level-appropriate sentence, ignores
+unrelated style and terminal-full-stop preferences, and never re-grades the original task or invents
+new requirements. It returns a boolean result, native-language feedback, and a suggested corrected
+example only after failure; score recovery remains deterministic backend logic.
 
 Flashcard prompts generate target-language words/examples and native-language support. Comprehension
 prompts receive `length_guidance`; `word_count` is only a builder fallback used to construct guidance

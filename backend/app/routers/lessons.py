@@ -28,11 +28,14 @@ from app.schemas.lessons import (
     NativeExerciseExplanationResponse,
     NativeExerciseHintResponse,
     NativeExplanationResponse,
+    RemediationRequest,
+    RemediationResponse,
 )
 from app.services.language_helpers import get_language_name, get_native_language_name
 from app.services.lesson_generator import (
     evaluate_fill_blank,
     evaluate_free_write,
+    evaluate_free_write_remediation,
     evaluate_pronunciation,
     hint_reveals_answer,
     regenerate_exercise,
@@ -208,7 +211,11 @@ async def _get_exercise_index(exercise: Exercise, lesson: Lesson, db: AsyncSessi
     return exercise_index
 
 
-@router.get("/{lesson_id}", response_model=LessonDetailResponse)
+@router.get(
+    "/{lesson_id}",
+    response_model=LessonDetailResponse,
+    response_model_exclude_defaults=True,
+)
 @limiter.limit("60/minute")
 async def get_lesson(
     request: Request,
@@ -345,7 +352,11 @@ async def complete_lesson(
     return lesson
 
 
-@router.post("/exercises/{exercise_id}/answer", response_model=ExerciseAnswerResponse)
+@router.post(
+    "/exercises/{exercise_id}/answer",
+    response_model=ExerciseAnswerResponse,
+    response_model_exclude_defaults=True,
+)
 @limiter.limit("20/minute")
 async def answer_exercise(
     request: Request,
@@ -514,6 +525,128 @@ async def answer_exercise(
         feedback=exercise.feedback,
         correct_answer=exercise.correct_answer,
         corrections=exercise.corrections,
+    )
+
+
+@router.post(
+    "/exercises/{exercise_id}/remediation",
+    response_model=RemediationResponse,
+)
+@limiter.limit("10/minute")
+async def practise_free_write_correction(
+    request: Request,
+    exercise_id: int,
+    data: RemediationRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> RemediationResponse:
+    """Evaluate a new example against one persisted free-write correction."""
+    exercise = await db.get(Exercise, exercise_id)
+    if exercise is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exercise not found")
+
+    lesson = await _get_lesson_for_user(exercise.lesson_id, current_user.id, db)
+    if (
+        exercise.exercise_type != "free_write"
+        or exercise.answered_at is None
+        or lesson.is_completed
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="remediation_not_available",
+        )
+
+    corrections = exercise.corrections or []
+    if data.correction_index >= len(corrections):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="invalid_correction_index",
+        )
+    try:
+        correction = FreeWriteCorrection.model_validate(corrections[data.correction_index])
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="remediation_not_available",
+        ) from exc
+    if correction.severity == "style":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="correction_not_practisable",
+        )
+    if correction.remediated:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="correction_already_remediated",
+        )
+
+    plan = await db.get(StudyPlan, lesson.study_plan_id)
+    if plan is None:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Study plan not found for lesson",
+        )
+
+    try:
+        result = await evaluate_free_write_remediation(
+            cefr_level=lesson.cefr_level,
+            exercise_prompt=exercise.question,
+            original_answer=exercise.user_answer or "",
+            correction=correction,
+            practice_answer=data.answer.strip(),
+            target_language=plan.target_language,
+            native_language=current_user.native_language,
+        )
+    except (LLMTimeoutError, LLMUnavailableError, LLMError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="remediation_unavailable",
+        ) from exc
+
+    previous_score = float(exercise.score or 0.0)
+    new_score = previous_score
+    score_recovery = 0.0
+    if result.is_correct:
+        score_recovery = 0.1 if correction.severity == "major" else 0.03
+        new_score = round(max(previous_score, min(0.98, previous_score + score_recovery)), 2)
+        score_recovery = round(new_score - previous_score, 2)
+
+        updated_correction = correction.model_copy(
+            update={
+                "remediated": True,
+                "remediation_answer": data.answer.strip(),
+                "remediation_feedback": result.feedback,
+                "remediation_score_recovery": score_recovery,
+                "remediated_at": datetime.now(UTC).isoformat(),
+            }
+        )
+        updated_corrections = [
+            dict(item) if isinstance(item, dict) else item for item in corrections
+        ]
+        updated_corrections[data.correction_index] = updated_correction.model_dump()
+        exercise.corrections = updated_corrections
+        exercise.score = new_score
+
+        # Remediation updates the skill estimate but does not count another exercise or award XP.
+        await update_daily_progress(
+            db,
+            current_user.id,
+            skill=lesson.lesson_type,
+            skill_score=new_score,
+            study_plan_id=lesson.study_plan_id,
+            commit=False,
+        )
+        await db.commit()
+        await db.refresh(exercise)
+
+    return RemediationResponse(
+        correction_index=data.correction_index,
+        is_correct=result.is_correct,
+        feedback=result.feedback,
+        suggested_answer=result.suggested_answer,
+        previous_score=previous_score,
+        new_score=new_score,
+        score_recovery=score_recovery,
     )
 
 

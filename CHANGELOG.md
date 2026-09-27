@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Simplified learner navigation**: FAQ, community Feedback, and Contact controls are hidden from the
+  authenticated desktop and mobile menus. The dormant page/component implementations remain in the
+  codebase, direct `/faq` and `/feedback` visits return to Dashboard, and administrator Feedback
+  moderation remains available.
 - **Readable lesson explanations**: generated explanations use short logical paragraphs, while dense
   existing target-language and native-language lesson text is split for display without requiring
   regeneration.

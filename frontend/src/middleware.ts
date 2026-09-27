@@ -25,6 +25,10 @@ const PROTECTED_ROUTES = [
   '/vocabulary',
 ]
 
+// Keep dormant authenticated screens in the codebase without exposing them in
+// the learner-facing application. Remove a route from this list to restore it.
+const HIDDEN_APP_ROUTES = ['/faq', '/feedback']
+
 function detectLocale(req: NextRequest): Locale {
   // 1. Cookie already set — respect user choice
   const cookie = req.cookies.get('NEXT_LOCALE')?.value
@@ -60,6 +64,15 @@ export function middleware(req: NextRequest) {
   // This is needed because request.ts reads incoming request headers/cookies;
   // a cookie set only on the response is not visible on that same request cycle.
   const locale = detectLocale(req)
+
+  const isHiddenAppRoute = HIDDEN_APP_ROUTES.some(
+    (route) =>
+      req.nextUrl.pathname === route ||
+      req.nextUrl.pathname.startsWith(`${route}/`)
+  )
+  if (isHiddenAppRoute) {
+    return NextResponse.redirect(new URL('/dashboard', req.url))
+  }
 
   const hasRefreshToken = req.cookies.has('refresh_token')
   const isProtected = PROTECTED_ROUTES.some((r) =>

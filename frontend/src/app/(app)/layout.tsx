@@ -10,7 +10,6 @@ import { apiFetch } from '@/lib/api'
 import { mapUser } from '@/lib/mappers'
 import { useLogout } from '@/hooks/useLogout'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { ContactFormModal } from '@/components/ui/contact-form-modal'
 import { LoadingBar } from '@/components/ui/loading-bar'
 import { PageLoading } from '@/components/ui/page-loading'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
@@ -40,11 +39,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: '/phrasebook', label: tNav('phrasebook') },
   ]
 
-  const bottomNavItems = [
-    { href: '/settings', label: tNav('settings') },
-    { href: '/faq', label: tNav('faq') },
-    { href: '/feedback', label: tNav('feedback') },
-  ]
+  const bottomNavItems = [{ href: '/settings', label: tNav('settings') }]
 
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
@@ -58,9 +53,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [logoutConfirm, setLogoutConfirm] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [resourcesOpen, setResourcesOpen] = useState(false)
-  const [contactOpen, setContactOpen] = useState(false)
   const [resendSent, setResendSent] = useState(false)
-  const [feedbackUnreadCount, setFeedbackUnreadCount] = useState(0)
 
   const PREMIUM_HREFS = new Set([
     '/chat',
@@ -166,30 +159,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     stripeEnabled,
   ])
 
-  useEffect(() => {
-    if (initializing) return
-
-    async function loadFeedbackUnreadCount() {
-      try {
-        const res = await apiFetch('/api/feedback/unread-summary')
-        if (!res.ok) return
-        const data = await res.json()
-        setFeedbackUnreadCount(data.unread_count ?? 0)
-      } catch {
-        setFeedbackUnreadCount(0)
-      }
-    }
-
-    loadFeedbackUnreadCount()
-    window.addEventListener('freelingo:feedback-read', loadFeedbackUnreadCount)
-    return () => {
-      window.removeEventListener(
-        'freelingo:feedback-read',
-        loadFeedbackUnreadCount
-      )
-    }
-  }, [initializing])
-
   if (initializing) {
     return (
       <PageLoading
@@ -199,13 +168,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       />
     )
   }
-
-  const feedbackBadgeText =
-    feedbackUnreadCount > 99
-      ? '99+'
-      : feedbackUnreadCount > 0
-        ? String(feedbackUnreadCount)
-        : ''
 
   return (
     <div className="bg-fl-bg flex min-h-screen md:h-screen md:overflow-hidden">
@@ -308,11 +270,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     ●
                   </span>
                   {item.label}
-                  {item.href === '/feedback' && feedbackBadgeText && (
-                    <span className="text-fl-label ml-auto flex h-6 w-6 shrink-0 -translate-y-0.5 items-center justify-center rounded-full bg-red-600 leading-none font-bold tracking-normal text-white">
-                      {feedbackBadgeText}
-                    </span>
-                  )}
                 </Link>
               )
             })}
@@ -381,12 +338,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
             v1.9.10
           </p>
-          <button
-            onClick={() => setContactOpen(true)}
-            className="text-fl-muted-2 hover:text-fl-fg mb-1 w-full text-left font-mono text-xs tracking-widest uppercase transition-colors"
-          >
-            {tNav('contact')}
-          </button>
           <button
             onClick={() => setLogoutConfirm(true)}
             className="text-fl-muted-2 hover:text-fl-fg w-full text-left font-mono text-xs tracking-widest uppercase transition-colors"
@@ -505,11 +456,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     ●
                   </span>
                   {item.label}
-                  {item.href === '/feedback' && feedbackBadgeText && (
-                    <span className="text-fl-label ml-auto flex h-6 w-6 shrink-0 -translate-y-0.5 items-center justify-center rounded-full bg-red-600 leading-none font-bold tracking-normal text-white">
-                      {feedbackBadgeText}
-                    </span>
-                  )}
                 </Link>
               )
             })}
@@ -578,15 +524,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <button
                 onClick={() => {
                   setMobileMenuOpen(false)
-                  setContactOpen(true)
-                }}
-                className="text-fl-muted-2 hover:text-fl-fg mb-1 block font-mono text-xs tracking-widest uppercase transition-colors"
-              >
-                {tNav('contact')}
-              </button>
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false)
                   setLogoutConfirm(true)
                 }}
                 className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
@@ -624,11 +561,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </main>
 
       <LoadingBar />
-
-      <ContactFormModal
-        open={contactOpen}
-        onClose={() => setContactOpen(false)}
-      />
 
       <ConfirmDialog
         open={logoutConfirm}

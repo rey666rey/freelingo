@@ -192,6 +192,11 @@ checking non-success responses.
 Feedback UI and status/read labels are translated in all supported interface locales. The `ADMIN`
 marker and vote HTML tooltip remain fixed labels.
 
+The learner-facing Feedback board is currently dormant. Its page implementation and backend API
+remain available in the repository, but the authenticated shell does not link to it or request its
+unread summary, and direct `/feedback` navigation redirects to Dashboard. Administrator feedback
+moderation remains visible and available under `/admin/feedback`.
+
 ## Related specifications
 
 - `api-endpoints.instructions.md` — endpoint inventory.

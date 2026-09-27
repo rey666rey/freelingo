@@ -89,7 +89,9 @@ generated lesson in the background.
 
 The app layout resolves the session, loads the current profile, enforces onboarding completion,
 provides desktop/mobile navigation, initializes language/config state, and owns global notices,
-loading, theme, contact, Settings, logout, and admin navigation.
+loading, theme, Settings, logout, and admin navigation. Learner-facing FAQ, community Feedback, and
+Contact controls are dormant: their implementation remains in the repository, but they are absent
+from desktop/mobile navigation and `/faq` plus `/feedback` redirect to Dashboard.
 
 Frontend route guards and visibility flags do not grant access. Any protected action must still rely on
 backend authorization.

@@ -32,6 +32,28 @@ describe('middleware', () => {
   })
 
   describe('route protection', () => {
+    it.each(['/faq', '/feedback'])(
+      'redirects hidden learner route %s to /dashboard',
+      (path) => {
+        const req = createRequest(path, {
+          cookies: { refresh_token: 'valid-token' },
+        })
+        const res = middleware(req)
+
+        expect(res.status).toBe(307)
+        expect(res.headers.get('location')).toContain('/dashboard')
+      }
+    )
+
+    it('keeps the admin feedback route available', () => {
+      const req = createRequest('/admin/feedback', {
+        cookies: { refresh_token: 'valid-token' },
+      })
+      const res = middleware(req)
+
+      expect(res.status).toBe(200)
+    })
+
     it('redirects to /login for protected routes without refresh_token', () => {
       const req = createRequest('/dashboard')
       const res = middleware(req)

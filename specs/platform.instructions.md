@@ -101,8 +101,9 @@ On initial authenticated render, the shell obtains an access token when needed, 
 profile, redirects invalid sessions to login, and enforces onboarding completion.
 
 The shell owns desktop/mobile navigation, active-language switching, private user/avatar presentation,
-email-verification notice, global loading indication, contact, Settings, logout, and conditional admin
-navigation.
+email-verification notice, global loading indication, Settings, logout, and conditional admin
+navigation. Learner FAQ, Feedback, and Contact entries are currently hidden without deleting their
+page, component, API, or administrative implementations.
 
 Client state is split across auth, config, freemium, language, loading, progress, and theme stores.
 The loading store uses a request counter and completion state; API calls through `apiFetch` participate

@@ -47,6 +47,8 @@ interface StudyPlan {
 
 type CompetencyStatus = 'mastered' | 'in-progress' | 'not-started'
 
+const XP_MILESTONES = [100, 500, 1000, 2500]
+
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 function getCompetencyStatus(
@@ -238,6 +240,7 @@ export default function ProgressPage() {
       s.words.filter((w) => masteredWordSet.has(w.word.toLowerCase())).length,
     0
   )
+  const totalXp = summary?.total_xp ?? 0
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 p-6">
@@ -279,6 +282,50 @@ export default function ProgressPage() {
           </div>
         )}
       </div>
+
+      {summary && (
+        <section className="border-fl-border bg-fl-surface border">
+          <div className="border-fl-border border-b px-6 py-4">
+            <p className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
+              {t('xpMilestones')}
+            </p>
+            <p className="text-fl-muted-2 mt-2 max-w-2xl text-sm leading-relaxed">
+              {t('xpExplanation')}
+            </p>
+            <p className="text-fl-muted-3 mt-1 text-xs leading-relaxed">
+              {t('xpSources')}
+            </p>
+          </div>
+          <div className="divide-fl-border grid grid-cols-2 divide-x sm:grid-cols-4">
+            {XP_MILESTONES.map((milestone) => {
+              const unlocked = totalXp >= milestone
+              return (
+                <div
+                  key={milestone}
+                  className={`px-4 py-5 text-center ${
+                    unlocked ? 'bg-fl-accent/5' : 'opacity-60'
+                  }`}
+                >
+                  <p
+                    className={`font-mono text-base font-bold ${
+                      unlocked ? 'text-fl-accent' : 'text-fl-muted-3'
+                    }`}
+                  >
+                    {unlocked ? '◆' : '◇'} {milestone.toLocaleString()} XP
+                  </p>
+                  <p className="text-fl-label text-fl-muted-3 mt-2 font-mono tracking-widest uppercase">
+                    {unlocked
+                      ? t('xpUnlocked')
+                      : t('xpRemaining', {
+                          xp: (milestone - totalXp).toLocaleString(),
+                        })}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Grammar Competencies */}
       {levelUnits.length > 0 && (

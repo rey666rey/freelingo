@@ -664,6 +664,8 @@
     "label": "Lesson",
     "submitAnswer": "Submit Answer",
     "lessonDone": "Good work. Lesson completed.",
+    "xpEarned": "+{xp} XP earned",
+    "viewXpProgress": "View XP and milestones",
     "exerciseSummary": "Exercises assessed: {completed} of {total}",
     "score": "Score",
     "showNativeExplanation": "Show in",
@@ -779,7 +781,12 @@
     "noActivePlanDesc": "Complete the assessment to start tracking your skills.",
     "vocabularyHeader": "{level} Vocabulary",
     "currentLevelOnly": "Current level only",
-    "allLevels": "All levels"
+    "allLevels": "All levels",
+    "xpMilestones": "XP milestones",
+    "xpExplanation": "XP is your activity score for the current language plan. It makes regular practice visible and unlocks the milestones below.",
+    "xpSources": "Lesson: 20 XP · correct exercise: 5 XP · attempt: 1 XP · reviewed flashcard: 2 XP · Listening and Reading: 10 XP per correct answer.",
+    "xpUnlocked": "Unlocked",
+    "xpRemaining": "{xp} XP to go"
   },
   "grammar": {
     "title": "Grammar Reference",

@@ -37,8 +37,9 @@ LESSON_TYPE_GUIDANCE: dict[str, str] = {
         "- Vocabulary: linking words, openings, closings, and phrases used when writing."
     ),
     "listening": (
-        "- Teach spoken language: base the lesson on a short dialogue or monologue transcript of\n"
-        "  5-8 turns placed at the start of the explanation.\n"
+        "- Teach spoken language: base the lesson on a short two-person dialogue of 5-8 turns.\n"
+        "- Put the dialogue in explanation.dialogue as structured turns. Do not repeat the\n"
+        "  dialogue inside explanation.text.\n"
         "- Explanation must cover how the forms sound in speech: contractions, weak or dropped\n"
         "  sounds, linking, stress, and typical spoken fillers.\n"
         "- Exercises: at least one pronunciation exercise on a phrase from the transcript, plus\n"
@@ -193,6 +194,11 @@ STRICT CONSTRAINTS:
     explanation, the exercise mix, and the vocabulary of this lesson.
 11. If an ALREADY GENERATED LESSONS block is present, this lesson must not repeat its
     example sentences, its explanation angle, or its exercise situations.
+12. Write explanation.text as 2-4 short logical paragraphs separated by blank lines. Never return
+    one dense wall of text. Put dialogue in the structured explanation.dialogue array instead of
+    embedding speaker labels inside prose.
+13. For listening lessons, explanation.dialogue must contain 5-8 alternating turns from exactly
+    two speakers. For every other lesson type, explanation.dialogue must be an empty array.
 
 ━━━ CRITICAL RULE FOR fill_blank EXERCISES ━━━
 The "question" field MUST contain the gapped sentence with ___ marking the blank.
@@ -248,7 +254,11 @@ Return a JSON object using this exact schema:
   "cefr_level": "{cefr_level}",
   "unit_id": "{unit_id}",
   "explanation": {{
-    "text": "[clear grammatical/vocabulary explanation in {target_language_name}]",
+    "text": "[2-4 short paragraphs separated by blank lines in {target_language_name}; do not duplicate dialogue here]",
+    "dialogue": [
+      {{"speaker": "[speaker name]", "voice": "female", "text": "[first turn in {target_language_name}]"}},
+      {{"speaker": "[speaker name]", "voice": "male", "text": "[reply in {target_language_name}]"}}
+    ],
     "key_points": [
       "[first key takeaway in {target_language_name}]",
       "[second key takeaway]"
@@ -258,7 +268,7 @@ Return a JSON object using this exact schema:
     ]
   }},
   "native_explanation": {{
-    "text": "[same explanation translated into {native_language_name}]",
+    "text": "[same short paragraphs translated into {native_language_name}]",
     "key_points": [
       "[first key takeaway in {native_language_name}]",
       "[second key takeaway]"

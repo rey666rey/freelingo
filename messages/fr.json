@@ -664,6 +664,8 @@
     "label": "Leçon",
     "submitAnswer": "Soumettre la réponse",
     "lessonDone": "Beau travail. Leçon terminée.",
+    "xpEarned": "+{xp} XP gagnés",
+    "viewXpProgress": "Voir les XP et les paliers",
     "exerciseSummary": "Exercices évalués : {completed} sur {total}",
     "score": "Score",
     "showNativeExplanation": "Voir en",
@@ -779,7 +781,12 @@
     "noActivePlanDesc": "Faites l'évaluation pour commencer à suivre vos compétences.",
     "vocabularyHeader": "Vocabulaire {level}",
     "currentLevelOnly": "Niveau actuel uniquement",
-    "allLevels": "Tous les niveaux"
+    "allLevels": "Tous les niveaux",
+    "xpMilestones": "Paliers de XP",
+    "xpExplanation": "Les XP représentent votre activité dans le programme de langue actuel. Ils rendent la pratique régulière visible et débloquent les paliers ci-dessous.",
+    "xpSources": "Leçon : 20 XP · exercice correct : 5 XP · essai : 1 XP · carte révisée : 2 XP · écoute et lecture : 10 XP par bonne réponse.",
+    "xpUnlocked": "Débloqué",
+    "xpRemaining": "Encore {xp} XP"
   },
   "grammar": {
     "title": "Grammaire",

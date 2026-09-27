@@ -66,9 +66,13 @@ The service:
 2. Builds a language-aware prompt with level-specific length guidance.
 3. Requests structured output through `llm_adapter.structured_output()`.
 4. Synthesizes the generated text with the configured TTS service and optional requested voice.
+   Dialogue and interview prompts require exactly two labelled speakers. The service removes labels,
+   assigns the speakers different female and male provider voices, synthesizes their utterances, and
+   joins the MP3 chunks in turn order. Other types use one narrator voice.
 5. Inserts the exercise to obtain its database ID.
 6. Writes the MP3 as `{AUDIO_STORAGE_PATH}/listening/{exercise_id}.mp3`.
-7. Stores the path and commits the exercise.
+7. Writes an empty `{exercise_id}.multivoice` marker for multi-voice audio, stores the path, and commits
+   the exercise.
 
 Types currently used are `monologue`, `announcement`, `voicemail`, `dialogue`, `story`, `podcast`,
 `interview`, and `news`, with the available subset selected by CEFR level.
@@ -132,6 +136,9 @@ maintenance access. They derive level, language, and plan from persisted server 
 - Requires the exercise language to match the active plan language.
 - Reconstructs the path from configured storage and the integer exercise ID rather than trusting
   `audio_path` from the database.
+- For a dialogue or interview without the multi-voice marker, lazily replaces legacy single-voice
+  audio with the current two-voice synthesis before serving it. If the transcript does not contain at
+  least two recognized labelled speakers, the existing audio remains unchanged.
 - Returns `audio/mpeg` with `Accept-Ranges: bytes`.
 - Returns `404 exercise_not_found` for an absent or different-language exercise.
 - Returns `404 audio_not_found` when the MP3 is missing.

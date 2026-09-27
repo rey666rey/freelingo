@@ -664,6 +664,8 @@
     "label": "Les",
     "submitAnswer": "Antwoord versturen",
     "lessonDone": "Goed gedaan. Les voltooid.",
+    "xpEarned": "+{xp} XP verdiend",
+    "viewXpProgress": "Bekijk XP en mijlpalen",
     "exerciseSummary": "Beoordeelde oefeningen: {completed} van {total}",
     "score": "Score",
     "showNativeExplanation": "Toon in",
@@ -779,7 +781,12 @@
     "noActivePlanDesc": "Voltooi de beoordeling om je vaardigheden bij te houden.",
     "vocabularyHeader": "{level} woordenschat",
     "currentLevelOnly": "Alleen huidig niveau",
-    "allLevels": "Alle niveaus"
+    "allLevels": "Alle niveaus",
+    "xpMilestones": "XP-mijlpalen",
+    "xpExplanation": "XP is je activiteitsscore voor het huidige taalplan. Het maakt regelmatig oefenen zichtbaar en ontgrendelt de mijlpalen hieronder.",
+    "xpSources": "Les: 20 XP · juiste oefening: 5 XP · poging: 1 XP · herhaalde kaart: 2 XP · luisteren en lezen: 10 XP per juist antwoord.",
+    "xpUnlocked": "Ontgrendeld",
+    "xpRemaining": "Nog {xp} XP"
   },
   "grammar": {
     "title": "Grammaticareferentie",

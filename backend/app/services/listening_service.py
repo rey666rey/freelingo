@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import random
+import re
+from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy import func, select
@@ -52,6 +55,85 @@ _TYPE_DESCRIPTIONS: dict[str, str] = {
     "interview": "a structured interview or Q&A between a host and a guest",
     "news": "a short news broadcast or report segment",
 }
+
+_DIALOGUE_TYPES = frozenset({"dialogue", "interview"})
+_FEMALE_VOICES = ("eve", "ara", "nova", "coral", "shimmer", "sage", "af_heart")
+_MALE_VOICES = ("leo", "rex", "sal", "onyx", "echo", "ash", "fable", "am_michael")
+_SPEAKER_RE = re.compile(r"(?<!\S)(?P<speaker>[^\W\d_][\w'’.-]{0,30}):\s*", re.UNICODE)
+
+
+@dataclass(frozen=True)
+class DialogueTurn:
+    speaker: str
+    text: str
+
+
+def parse_dialogue_turns(text: str) -> list[DialogueTurn]:
+    """Extract labelled dialogue turns without including speaker names in spoken text."""
+    matches = list(_SPEAKER_RE.finditer(text))
+    if len(matches) < 2:
+        return []
+
+    turns: list[DialogueTurn] = []
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        turn_text = text[match.end() : end].strip()
+        if turn_text:
+            turns.append(DialogueTurn(speaker=match.group("speaker"), text=turn_text))
+
+    return turns if len({turn.speaker for turn in turns}) >= 2 else []
+
+
+def _voice_gender(voice: str) -> str | None:
+    if voice in _FEMALE_VOICES or voice.startswith(("af_", "bf_", "jf_", "zf_")):
+        return "female"
+    if voice in _MALE_VOICES or voice.startswith(("am_", "bm_", "jm_", "zm_")):
+        return "male"
+    return None
+
+
+def _dialogue_voice_pair(tts_service: Any, requested_voice: str = "") -> tuple[str, str]:
+    allowed = tuple(getattr(tts_service, "allowed_voices", None) or ())
+    configured = str(getattr(tts_service, "voice", "") or "")
+    if allowed:
+        available = allowed
+    elif _voice_gender(configured) is not None and "_" in configured:
+        available = (configured, "af_heart", "am_michael")
+    else:
+        available = (*_FEMALE_VOICES, *_MALE_VOICES)
+
+    female = next((voice for voice in _FEMALE_VOICES if voice in available), configured)
+    male = next((voice for voice in _MALE_VOICES if voice in available), configured)
+    preferred = requested_voice if requested_voice in available else configured
+    preferred_gender = _voice_gender(preferred)
+    if preferred_gender == "female":
+        female = preferred
+    elif preferred_gender == "male":
+        male = preferred
+    return female, male
+
+
+async def synthesize_listening_audio(
+    text: str,
+    exercise_type: str,
+    tts_service: Any,
+    requested_voice: str = "",
+) -> tuple[bytes, bool]:
+    """Synthesize one narrator or a two-voice dialogue with labels removed."""
+    turns = parse_dialogue_turns(text) if exercise_type in _DIALOGUE_TYPES else []
+    if not turns:
+        return await tts_service.synthesize(text, requested_voice or None), False
+
+    female_voice, male_voice = _dialogue_voice_pair(tts_service, requested_voice)
+    speakers: dict[str, str] = {}
+    for turn in turns:
+        if turn.speaker not in speakers:
+            speakers[turn.speaker] = female_voice if len(speakers) % 2 == 0 else male_voice
+
+    chunks = await asyncio.gather(
+        *(tts_service.synthesize(turn.text, speakers[turn.speaker]) for turn in turns)
+    )
+    return b"".join(chunks), True
 
 
 async def get_available_exercise(
@@ -116,8 +198,11 @@ async def generate_and_save_exercise(
     text = parsed.text
     questions = [question.model_dump() for question in parsed.questions]
 
-    # TTS synthesis — use the voice of the user who triggered generation
-    audio_bytes: bytes = await tts_service.synthesize(text, voice or None)
+    # Dialogue/interview speakers alternate female and male voices. Speaker labels are
+    # retained in the transcript but are never sent to TTS.
+    audio_bytes, is_multivoice = await synthesize_listening_audio(
+        text, exercise_type, tts_service, voice
+    )
 
     # Prepare audio directory
     audio_dir = os.path.join(storage_path, "listening")
@@ -140,6 +225,10 @@ async def generate_and_save_exercise(
     audio_path = os.path.join(audio_dir, f"{exercise.id}.mp3")
     with open(audio_path, "wb") as fh:
         fh.write(audio_bytes)
+    if is_multivoice:
+        marker_path = os.path.join(audio_dir, f"{exercise.id}.multivoice")
+        with open(marker_path, "wb"):
+            pass
 
     exercise.audio_path = audio_path
     await db.commit()

@@ -664,6 +664,8 @@
     "label": "Lekcja",
     "submitAnswer": "Wyślij odpowiedź",
     "lessonDone": "Dobra robota. Lekcja ukończona.",
+    "xpEarned": "+{xp} XP zdobyto",
+    "viewXpProgress": "Zobacz XP i osiągnięcia",
     "exerciseSummary": "Ocenione ćwiczenia: {completed} z {total}",
     "score": "Wynik",
     "showNativeExplanation": "Pokaż w",
@@ -779,7 +781,12 @@
     "noActivePlanDesc": "Ukończ ocenę poziomu, aby zacząć śledzić umiejętności.",
     "vocabularyHeader": "Słownictwo {level}",
     "currentLevelOnly": "Tylko bieżący poziom",
-    "allLevels": "Wszystkie poziomy"
+    "allLevels": "Wszystkie poziomy",
+    "xpMilestones": "Osiągnięcia XP",
+    "xpExplanation": "XP to wynik aktywności w bieżącym planie językowym. Pokazuje regularną naukę i odblokowuje poniższe osiągnięcia.",
+    "xpSources": "Lekcja: 20 XP · poprawne ćwiczenie: 5 XP · próba: 1 XP · powtórzona karta: 2 XP · słuchanie i czytanie: 10 XP za poprawną odpowiedź.",
+    "xpUnlocked": "Odblokowano",
+    "xpRemaining": "Pozostało {xp} XP"
   },
   "grammar": {
     "title": "Podręcznik gramatyki",

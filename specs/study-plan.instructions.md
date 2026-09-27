@@ -109,10 +109,14 @@ without severity remains readable as `minor`.
 
 Generated lesson content stores richer structures including target-language explanation, optional
 native explanation, exercise native explanation/hint, vocabulary support, grammar references, and unit
-metadata.
+metadata. Explanation text is generated as short paragraphs. Listening lessons additionally store a
+structured two-speaker `explanation.dialogue` whose turns contain speaker, female/male voice role, and
+target-language text.
 
 Existing lesson JSON with only the older core vocabulary/explanation fields remains readable. Runtime
-response mapping must tolerate absent optional native-support and enriched-vocabulary fields.
+response mapping must tolerate absent optional native-support, enriched-vocabulary, and dialogue
+fields. The lesson frontend splits dense legacy prose into short paragraphs and extracts labelled
+inline dialogue when structured turns are absent.
 
 ## Lesson lifecycle
 
@@ -147,6 +151,12 @@ correction that only adds a terminal full stop at the end of the answer or a lin
 response. It retains missing punctuation needed to separate same-line sentences or convey grammatical
 meaning. Usable corrections persist for reload and review.
 
+Listening lessons render their dialogue as separate speaker turns and provide audio playback. The
+audio player sends only utterance text to TTS, never speaker labels, and alternates available female
+and male provider voices. A listening lesson without recognizable dialogue still exposes single-voice
+playback for its explanation text. Evaluated pronunciation targets use the same persisted 0.5 pass
+threshold as progress credit and display an explicit green success or red failure state.
+
 One unanswered technically invalid exercise can be regenerated in place. Regeneration must preserve
 exercise type and synchronize the relational row with `lesson.content.exercises`.
 
@@ -173,6 +183,9 @@ and Resume when that unit has competency progress, a completed lesson, or a pend
 The lesson page disables answer/regeneration/completion controls for completed lessons. After first
 completion it refreshes `/today`, can show day-complete state, refreshes freemium status, and may trigger
 the review prompt when the next returned lesson belongs to another unit or the plan is exhausted.
+First-time exercise results show the awarded 5 XP for a passing answer or 1 XP for an attempt. The
+completion screen shows the 20 XP lesson award and links to Progress; review mode does not present a
+new XP award.
 
 ## Related specifications
 

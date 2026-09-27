@@ -28,6 +28,44 @@ class _FakeTTS:
         self.synthesize = AsyncMock(return_value=b"fake-mp3-bytes")
 
 
+class _FakeRemoteTTS:
+    voice = "eve"
+    allowed_voices = frozenset({"eve", "leo"})
+
+    def __init__(self) -> None:
+        self.synthesize = AsyncMock(side_effect=lambda text, voice=None: f"{voice}:{text}|".encode())
+
+
+class TestDialogueAudio:
+    def test_parse_dialogue_turns_removes_labels(self):
+        from app.services.listening_service import parse_dialogue_turns
+
+        turns = parse_dialogue_turns("Lena: Hello!\nTom: Hi, Lena.\nLena: How are you?")
+
+        assert [(turn.speaker, turn.text) for turn in turns] == [
+            ("Lena", "Hello!"),
+            ("Tom", "Hi, Lena."),
+            ("Lena", "How are you?"),
+        ]
+
+    @pytest.mark.asyncio
+    async def test_synthesis_alternates_voices_without_speaking_names(self):
+        from app.services.listening_service import synthesize_listening_audio
+
+        tts = _FakeRemoteTTS()
+        audio, is_multivoice = await synthesize_listening_audio(
+            "Lena: Hello!\nTom: Hi there.\nLena: Ready?", "dialogue", tts
+        )
+
+        assert is_multivoice is True
+        assert audio == b"eve:Hello!|leo:Hi there.|eve:Ready?|"
+        assert [call.args for call in tts.synthesize.await_args_list] == [
+            ("Hello!", "eve"),
+            ("Hi there.", "leo"),
+            ("Ready?", "eve"),
+        ]
+
+
 @pytest_asyncio.fixture
 async def exercise(db_session, test_user):
     user, _headers = test_user

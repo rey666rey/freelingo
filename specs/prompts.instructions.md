@@ -63,6 +63,13 @@ The lesson type selects explanation focus and exercise mix. Generated structures
 Pydantic. Separate builders cover invalid-exercise replacement, missing lesson/exercise native
 explanations, hints, fill-blank grading, free-write grading, and pronunciation grading.
 
+Lesson explanations require two to four short paragraphs separated by blank lines. Listening lessons
+must put a 5-8-turn, exactly two-speaker dialogue in structured `explanation.dialogue`, with alternating
+female/male voice roles, rather than embedding labelled turns in prose. Other lesson types return an
+empty dialogue array. Listening-comprehension dialogue and interview prompts use one labelled turn per
+line; single-speaker types must not add narrator labels. Labels are transcript metadata for the audio
+pipeline and are not spoken.
+
 Every generated or regenerated free-write criterion must restate a requirement already present in the
 student-visible question. Criteria are part of the visible grading contract and must never introduce a
 hidden length, format, vocabulary, grammar, punctuation, or content rule.

@@ -10,12 +10,16 @@ Requirements:
 - Use {target_language_name} vocabulary and spelling conventions
 {language_prompt_overlay}
 - Write naturally, as if it will be read aloud
-- Do not use headers, markdown, lists, or formatting — plain flowing prose only
+- For dialogue and interview types, write every turn as `Speaker: utterance` on its own line,
+  use exactly two speakers, and alternate them naturally. Speaker names are transcript metadata;
+  the audio system removes them before synthesis and assigns different female and male voices.
+- For all other types, do not prefix prose with a narrator or speaker name.
+- Do not use headers, markdown, or lists
 
 Return ONLY valid JSON with no prose, no code fences, no extra text:
 {{
   "topic": "<brief topic label, max 10 words>",
-  "text": "<exercise text as flowing prose>",
+  "text": "<exercise text; newline-separated labelled turns for dialogue/interview, flowing prose otherwise>",
   "questions": [
     {{
       "index": 0,

@@ -664,6 +664,8 @@
     "label": "Урок",
     "submitAnswer": "Отправить ответ",
     "lessonDone": "Хорошая работа. Урок завершён.",
+    "xpEarned": "+{xp} XP начислено",
+    "viewXpProgress": "Посмотреть XP и достижения",
     "exerciseSummary": "Оценено упражнений: {completed} из {total}",
     "score": "Счёт",
     "showNativeExplanation": "Показать на",
@@ -779,7 +781,12 @@
     "noActivePlanDesc": "Завершите оценку для отслеживания навыков.",
     "vocabularyHeader": "Словарный запас {level}",
     "currentLevelOnly": "Только текущий уровень",
-    "allLevels": "Все уровни"
+    "allLevels": "Все уровни",
+    "xpMilestones": "Достижения XP",
+    "xpExplanation": "XP — это счёт активности в текущем языковом плане. Он показывает регулярность занятий и открывает достижения ниже.",
+    "xpSources": "Урок: 20 XP · верное упражнение: 5 XP · попытка: 1 XP · повтор карточки: 2 XP · аудирование и чтение: 10 XP за верный ответ.",
+    "xpUnlocked": "Получено",
+    "xpRemaining": "Осталось {xp} XP"
   },
   "grammar": {
     "title": "Справочник по грамматике",

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Audible listening lessons**: listening lessons now render dialogue as readable speaker turns and
+  include playback, with legacy inline transcripts recognized automatically.
+- **XP milestones**: Progress now explains how XP is earned and shows visible milestones at 100, 500,
+  1,000, and 2,500 XP; lesson exercise and completion screens show their awarded XP and link back to
+  the progress view.
 - **Private-server CI/CD**: pushes to `main` now run backend and frontend checks before deploying the
   exact commit to the private Docker Compose server through a command-restricted, project-specific SSH
   key with pinned host verification, fast-forward-only Git updates, serialized deployments, and
@@ -18,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Readable lesson explanations**: generated explanations use short logical paragraphs, while dense
+  existing lesson text is split for display without requiring regeneration.
+- **Multi-speaker listening audio**: dialogues and interviews use distinct female and male voices,
+  remove speaker names before TTS, and lazily upgrade existing cached single-voice recordings.
 - **Transparent writing assessment**: free-write grading criteria are shown before submission and may
   only restate requirements already present in the exercise question. Writing corrections distinguish
   major, minor, and style issues, with style-only punctuation and naturalness suggestions carrying no
@@ -28,6 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Pronunciation result state**: microphone exercises now show a green passing target or red failing
+  target immediately after evaluation, using the same threshold as progress credit.
+- **Text-only listening lessons**: lessons labelled as Listening now provide audio instead of only a
+  visible transcript.
 - **Study-plan active module**: the roadmap now places its current-module state and lesson CTA on the
   unit containing the actual next lesson instead of the stale persisted `current_unit`. Untouched units
   show Start, while units with existing lesson or competency progress show Resume.

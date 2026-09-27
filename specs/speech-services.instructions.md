@@ -65,6 +65,11 @@ not expose provider credentials or the selected STT provider.
 - accepts a language argument but does not use it.
 
 Neither current TTS adapter chooses a model or voice automatically from the target language.
+Listening orchestration does choose a provider-compatible female/male pair for dialogue and interview
+speakers. It honors a recognized requested voice for the matching role, assigns voices consistently by
+speaker, removes labels before TTS, synthesizes turns concurrently, and concatenates MP3 bytes in
+dialogue order. OpenRouter prefers Eve/Leo, OpenAI prefers Nova/Onyx, and local Kokoro falls back to
+female/male Kokoro voices when needed.
 
 ## STT adapters
 
@@ -134,6 +139,8 @@ Lesson pronunciation evaluation compares the transcription with the persisted ta
 the plan's target language, the user's native language, and the lesson level. This evaluates
 transcribed text, not acoustic phonemes. If LLM evaluation fails, normalized equality or containment
 provides the deterministic fallback.
+The lesson UI displays pronunciation scores at or above 0.5 as green/pass and lower scores as
+red/fail, matching the backend threshold used for exercise progress credit.
 
 Flashcard speaking comparison occurs in the frontend after STT. Normalized exact equality yields
 SM-2 quality 5; other results yield quality 2. Review handling remains serialized until the speech
@@ -147,6 +154,11 @@ Voice conversation uses its own capture pipeline and WebSocket contract, describ
 `AudioPlayer` requests TTS, creates a Blob URL, and plays it with the browser Audio API. Voice
 precedence is explicit prop, stored `tts_voice`, then backend default. It supports loading, playing,
 stop, and error states and is used across lessons, flashcards, vocabulary, chat, and phrasebook.
+
+`DialogueAudioPlayer` is used by lesson listening content. It maps structured or legacy-extracted
+speakers to available female/male voices, requests only each utterance through the authenticated TTS
+proxy, concatenates returned MP3 chunks, and plays the combined dialogue. Speaker names remain visible
+in the transcript but are not sent to TTS.
 
 `VoiceRecorder`:
 
@@ -170,6 +182,7 @@ cookies, and propagates request cancellation to the backend.
 Persistent MP3 uses include:
 
 - Listening: `{AUDIO_STORAGE_PATH}/listening/{exercise_id}.mp3`.
+- Listening multi-voice format marker: `{AUDIO_STORAGE_PATH}/listening/{exercise_id}.multivoice`.
 - Phrasebook: hashed files below `{AUDIO_STORAGE_PATH}/phrasebook/{iso}/`.
 - OpenAI previews: `/app/tts_previews/{voice}.mp3`.
 

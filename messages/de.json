@@ -664,6 +664,8 @@
     "label": "Lektion",
     "submitAnswer": "Antwort einreichen",
     "lessonDone": "Gut gemacht. Lektion abgeschlossen.",
+    "xpEarned": "+{xp} XP verdient",
+    "viewXpProgress": "XP und Meilensteine ansehen",
     "exerciseSummary": "Bewertete Übungen: {completed} von {total}",
     "score": "Punktzahl",
     "showNativeExplanation": "Auf",
@@ -779,7 +781,12 @@
     "noActivePlanDesc": "Mache die Bewertung, um deine Fähigkeiten zu verfolgen.",
     "vocabularyHeader": "Vokabular {level}",
     "currentLevelOnly": "Nur aktuelle Stufe",
-    "allLevels": "Alle Stufen"
+    "allLevels": "Alle Stufen",
+    "xpMilestones": "XP-Meilensteine",
+    "xpExplanation": "XP ist dein Aktivitätswert für den aktuellen Sprachlernplan. Er macht regelmäßiges Üben sichtbar und schaltet die Meilensteine unten frei.",
+    "xpSources": "Lektion: 20 XP · richtige Übung: 5 XP · Versuch: 1 XP · wiederholte Karte: 2 XP · Hören und Lesen: 10 XP pro richtiger Antwort.",
+    "xpUnlocked": "Freigeschaltet",
+    "xpRemaining": "Noch {xp} XP"
   },
   "grammar": {
     "title": "Grammatik",

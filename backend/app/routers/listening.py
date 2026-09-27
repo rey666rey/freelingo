@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import uuid
 
 from fastapi import (
     APIRouter,
@@ -45,6 +46,7 @@ from app.services.listening_service import (
     generate_and_save_exercise,
     get_available_exercise,
     get_user_history,
+    synthesize_listening_audio,
     submit_attempt,
 )
 from app.utils.db import db_session
@@ -232,6 +234,26 @@ async def get_audio(
     audio_path = os.path.join(settings.AUDIO_STORAGE_PATH, "listening", f"{exercise_id}.mp3")
     if not os.path.isfile(audio_path):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="audio_not_found")
+
+    # Upgrade existing dialogue/interview audio lazily. Older files used one voice and
+    # pronounced speaker labels; the marker identifies the current multi-voice format.
+    if exercise.exercise_type in {"dialogue", "interview"}:
+        marker_path = os.path.join(
+            settings.AUDIO_STORAGE_PATH, "listening", f"{exercise_id}.multivoice"
+        )
+        if not os.path.isfile(marker_path):
+            tts_service = getattr(request.app.state, "tts_service", None)
+            if tts_service is not None:
+                audio, is_multivoice = await synthesize_listening_audio(
+                    exercise.text, exercise.exercise_type, tts_service
+                )
+                if is_multivoice:
+                    temporary_path = f"{audio_path}.{uuid.uuid4().hex}.tmp"
+                    with open(temporary_path, "wb") as fh:
+                        fh.write(audio)
+                    os.replace(temporary_path, audio_path)
+                    with open(marker_path, "wb"):
+                        pass
 
     return FileResponse(
         path=audio_path,

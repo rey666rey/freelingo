@@ -130,6 +130,10 @@ actual mastered items. Unit bars use mastered count rather than average score.
 Vocabulary coverage is calculated from reviewed plan-owned cards. Skill display uses the latest
 daily skill JSON and may contain any lesson-type key, not only four fixed skills.
 
+The Progress page explains XP as a visible activity score for the active language plan, lists the
+award amounts already enforced by the backend, and presents milestones at 100, 500, 1,000, and 2,500
+XP. Milestones are derived presentation state rather than persisted rewards or authorization gates.
+
 ## Placement assessment bank
 
 The placement bank contains target-language questions across A1-C2 and grammar, vocabulary, and

@@ -664,6 +664,8 @@
     "label": "Lição",
     "submitAnswer": "Enviar resposta",
     "lessonDone": "Bom trabalho. Lição concluída.",
+    "xpEarned": "+{xp} XP ganhos",
+    "viewXpProgress": "Ver XP e marcos",
     "exerciseSummary": "Exercícios avaliados: {completed} de {total}",
     "score": "Pontuação",
     "showNativeExplanation": "Ver em",
@@ -779,7 +781,12 @@
     "noActivePlanDesc": "Faça a avaliação para começar a rastrear suas habilidades.",
     "vocabularyHeader": "Vocabulário {level}",
     "currentLevelOnly": "Apenas nível atual",
-    "allLevels": "Todos os níveis"
+    "allLevels": "Todos os níveis",
+    "xpMilestones": "Marcos de XP",
+    "xpExplanation": "XP é a sua pontuação de atividade no plano de idioma atual. Mostra a prática regular e desbloqueia os marcos abaixo.",
+    "xpSources": "Lição: 20 XP · exercício correto: 5 XP · tentativa: 1 XP · cartão revisto: 2 XP · audição e leitura: 10 XP por resposta correta.",
+    "xpUnlocked": "Desbloqueado",
+    "xpRemaining": "Faltam {xp} XP"
   },
   "grammar": {
     "title": "Gramática",

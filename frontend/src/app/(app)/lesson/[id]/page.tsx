@@ -11,6 +11,7 @@ import { useLanguageStore } from '@/store/language'
 import { useAuthStore, isSubscribed, isFreemiumTrialActive } from '@/store/auth'
 import { getGrammarTopics, type GrammarTopic } from '@/data/grammar'
 import { AudioPlayer } from '@/components/ui/AudioPlayer'
+import { DialogueAudioPlayer } from '@/components/ui/dialogue-audio-player'
 import { VoiceRecorder } from '@/components/ui/VoiceRecorder'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { WordTooltip, useWordSave } from '@/components/ui/WordTooltip'
@@ -30,6 +31,7 @@ import {
   annotateAnswer,
   type FreeWriteCorrection,
 } from '@/lib/free-write-corrections'
+import { getDialogueTurns, getLessonTextBlocks } from '@/lib/dialogue'
 import {
   formatLanguageName,
   getTargetLanguageTextClass,
@@ -485,6 +487,9 @@ export default function LessonPage() {
             <p className="text-fl-muted-1 mt-3 font-mono text-sm">
               {lesson?.title}
             </p>
+            <p className="text-fl-success mt-4 font-mono text-sm font-bold">
+              {t('xpEarned', { xp: 20 })}
+            </p>
             {exercises.length > 0 && (
               <p className="text-fl-caption text-fl-muted-1 mt-4 font-mono">
                 {t('exerciseSummary', {
@@ -516,6 +521,12 @@ export default function LessonPage() {
                 className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg font-mono text-xs underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {tCommon('backToDashboard')}
+              </Link>
+              <Link
+                href="/progress"
+                className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg font-mono text-xs underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {t('viewXpProgress')}
               </Link>
             </div>
           </div>
@@ -567,6 +578,15 @@ export default function LessonPage() {
   const nativeExplanation = lesson?.content?.native_explanation as
     | Record<string, unknown>
     | undefined
+  const explanationBlocks = explanation
+    ? getLessonTextBlocks(explanation)
+    : []
+  const dialogueTurns = explanation ? getDialogueTurns(explanation) : []
+  const hasStructuredDialogue = Array.isArray(explanation?.dialogue)
+  const isPronunciationCorrect =
+    exercise?.exercise_type === 'pronunciation' &&
+    isEvaluated &&
+    (exercise.score ?? 0) >= 0.5
 
   return (
     <>
@@ -617,21 +637,77 @@ export default function LessonPage() {
             </p>
             {explanation && (
               <div className="mt-4 max-w-[70ch] space-y-3">
-                {explanation.text != null && (
-                  <TargetLanguageText
-                    as="p"
-                    languageCode={targetLanguageCode}
-                    className="text-fl-muted-1 word-selectable cursor-text select-text"
-                    onPointerUp={() =>
-                      handleTextSelection(
-                        String(explanation.text),
-                        lesson?.cefr_level ?? 'B1'
-                      )
-                    }
-                  >
-                    {String(explanation.text)}
-                  </TargetLanguageText>
+                {explanationBlocks.map((block, index) =>
+                  block.type === 'turn' ? (
+                    <div
+                      key={`${block.speaker}-${index}`}
+                      className="border-fl-border bg-fl-bg flex gap-3 border-l-2 px-4 py-2"
+                    >
+                      <span className="text-fl-accent shrink-0 font-mono text-xs font-bold">
+                        {block.speaker}
+                      </span>
+                      <TargetLanguageText
+                        languageCode={targetLanguageCode}
+                        className="text-fl-muted-1 word-selectable cursor-text select-text"
+                        onPointerUp={() =>
+                          handleTextSelection(
+                            block.text,
+                            lesson?.cefr_level ?? 'B1'
+                          )
+                        }
+                      >
+                        {block.text}
+                      </TargetLanguageText>
+                    </div>
+                  ) : (
+                    <TargetLanguageText
+                      key={index}
+                      as="p"
+                      languageCode={targetLanguageCode}
+                      className="text-fl-muted-1 word-selectable cursor-text select-text leading-relaxed"
+                      onPointerUp={() =>
+                        handleTextSelection(
+                          block.text,
+                          lesson?.cefr_level ?? 'B1'
+                        )
+                      }
+                    >
+                      {block.text}
+                    </TargetLanguageText>
+                  )
                 )}
+                {hasStructuredDialogue && dialogueTurns.length > 0 && (
+                  <div className="space-y-2">
+                    {dialogueTurns.map((turn, index) => (
+                      <div
+                        key={`${turn.speaker}-${index}`}
+                        className="border-fl-border bg-fl-bg flex gap-3 border-l-2 px-4 py-2"
+                      >
+                        <span className="text-fl-accent shrink-0 font-mono text-xs font-bold">
+                          {turn.speaker}
+                        </span>
+                        <TargetLanguageText
+                          languageCode={targetLanguageCode}
+                          className="text-fl-muted-1 word-selectable cursor-text select-text"
+                          onPointerUp={() =>
+                            handleTextSelection(
+                              turn.text,
+                              lesson?.cefr_level ?? 'B1'
+                            )
+                          }
+                        >
+                          {turn.text}
+                        </TargetLanguageText>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {lesson?.lesson_type === 'listening' &&
+                  (dialogueTurns.length > 0 ? (
+                    <DialogueAudioPlayer turns={dialogueTurns} />
+                  ) : explanation.text != null ? (
+                    <AudioPlayer text={String(explanation.text)} size="md" />
+                  ) : null)}
                 {(explanation.key_points as string[])?.length > 0 && (
                   <ul className="border-fl-border space-y-1 border-t pt-3">
                     {(explanation.key_points as string[]).map((kp, i) => (
@@ -1006,7 +1082,16 @@ export default function LessonPage() {
               ) : exercise.exercise_type === 'pronunciation' ? (
                 <div className="space-y-4">
                   {/* Target phrase + listen button */}
-                  <div className="border-fl-border bg-fl-bg flex flex-wrap items-center gap-3 border px-4 py-4">
+                  <div
+                    className={cn(
+                      'bg-fl-bg flex flex-wrap items-center gap-3 border px-4 py-4',
+                      !isEvaluated
+                        ? 'border-fl-border'
+                        : isPronunciationCorrect
+                          ? 'border-fl-success/50 bg-fl-success/5'
+                          : 'border-fl-error-fg/50 bg-fl-error-fg/5'
+                    )}
+                  >
                     <TargetLanguageText
                       languageCode={targetLanguageCode}
                       className="text-fl-fg flex-1 font-bold"
@@ -1014,6 +1099,18 @@ export default function LessonPage() {
                       {exercise.correct_answer}
                     </TargetLanguageText>
                     <AudioPlayer text={exercise.correct_answer} size="md" />
+                    {isEvaluated &&
+                      (isPronunciationCorrect ? (
+                        <Check
+                          className="text-fl-success size-5"
+                          aria-label={t('correct')}
+                        />
+                      ) : (
+                        <X
+                          className="text-fl-error-fg size-5"
+                          aria-label={t('incorrect')}
+                        />
+                      ))}
                   </div>
                   {exercise.options?.[0] && (
                     <TargetLanguageText
@@ -1244,6 +1341,13 @@ export default function LessonPage() {
                           : 'N/A'}
                       </span>
                     </div>
+                    {!isReview && (
+                      <span className="text-fl-success font-mono text-xs font-bold">
+                        {t('xpEarned', {
+                          xp: (exercise.score ?? 0) >= 0.5 ? 5 : 1,
+                        })}
+                      </span>
+                    )}
                     {currentExercise < exercises.length - 1 ? (
                       <button
                         onClick={nextExercise}

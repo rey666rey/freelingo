@@ -664,6 +664,8 @@
     "label": "Lección",
     "submitAnswer": "Enviar respuesta",
     "lessonDone": "Buen trabajo. Lección completada.",
+    "xpEarned": "+{xp} XP obtenidos",
+    "viewXpProgress": "Ver XP e hitos",
     "exerciseSummary": "Ejercicios evaluados: {completed} de {total}",
     "score": "Puntuación",
     "showNativeExplanation": "Ver en",
@@ -779,7 +781,12 @@
     "noActivePlanDesc": "Completa la evaluación para empezar a seguir tus habilidades.",
     "vocabularyHeader": "Vocabulario {level}",
     "currentLevelOnly": "Solo nivel actual",
-    "allLevels": "Todos los niveles"
+    "allLevels": "Todos los niveles",
+    "xpMilestones": "Hitos de XP",
+    "xpExplanation": "Los XP son tu puntuación de actividad en el plan de idioma actual. Muestran la práctica habitual y desbloquean los hitos de abajo.",
+    "xpSources": "Lección: 20 XP · ejercicio correcto: 5 XP · intento: 1 XP · tarjeta repasada: 2 XP · comprensión oral y escrita: 10 XP por respuesta correcta.",
+    "xpUnlocked": "Desbloqueado",
+    "xpRemaining": "Faltan {xp} XP"
   },
   "grammar": {
     "title": "Gramática",

@@ -664,6 +664,8 @@
     "label": "Lecție",
     "submitAnswer": "Trimite răspunsul",
     "lessonDone": "Bună treabă. Lecție finalizată.",
+    "xpEarned": "+{xp} XP câștigate",
+    "viewXpProgress": "Vezi XP și pragurile",
     "exerciseSummary": "Exerciții evaluate: {completed} din {total}",
     "score": "Scor",
     "showNativeExplanation": "Arată în",
@@ -779,7 +781,12 @@
     "noActivePlanDesc": "Finalizează evaluarea pentru a urmări abilitățile.",
     "vocabularyHeader": "Vocabular {level}",
     "currentLevelOnly": "Doar nivelul curent",
-    "allLevels": "Toate nivelurile"
+    "allLevels": "Toate nivelurile",
+    "xpMilestones": "Praguri XP",
+    "xpExplanation": "XP este scorul activității tale în planul lingvistic curent. Arată practica regulată și deblochează pragurile de mai jos.",
+    "xpSources": "Lecție: 20 XP · exercițiu corect: 5 XP · încercare: 1 XP · card repetat: 2 XP · ascultare și citire: 10 XP pentru fiecare răspuns corect.",
+    "xpUnlocked": "Deblocat",
+    "xpRemaining": "Mai sunt {xp} XP"
   },
   "grammar": {
     "title": "Referință gramaticală",

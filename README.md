@@ -34,6 +34,7 @@ freelingo/
 ├── messages/                  Interface translations
 ├── specs/                     Product and engineering specifications
 ├── deploy/                    Reverse-proxy configuration for the private deployment
+├── UI_KIT_MIGRATION.md        Phased interface modernization plan
 ├── docker-compose.yml         General self-hosted stack
 ├── docker-compose.dev.yml     Development stack
 └── docker-compose.server.yml  Private server stack
@@ -61,7 +62,8 @@ uses a different address. Voice conversation requires HTTPS outside localhost an
 that forwards WebSocket requests under `/ws/` to the backend.
 
 For development details, see [DEVELOPMENT.md](DEVELOPMENT.md). Current behavior and operating rules
-are documented in [specs/](specs/).
+are documented in [specs/](specs/). The planned interface modernization is tracked separately in
+[UI_KIT_MIGRATION.md](UI_KIT_MIGRATION.md).
 
 ## Automatic production deployment
 

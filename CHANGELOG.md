@@ -28,7 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Readable lesson explanations**: generated explanations use short logical paragraphs, while dense
-  existing lesson text is split for display without requiring regeneration.
+  existing target-language and native-language lesson text is split for display without requiring
+  regeneration.
+- **Transcript-free listening lessons**: study-plan Listening lessons keep target and native
+  transcripts, key points, and examples hidden while preserving multi-voice audio playback.
 - **Multi-speaker listening audio**: dialogues and interviews use distinct female and male voices,
   remove speaker names before TTS, and lazily upgrade existing cached single-voice recordings.
 - **Transparent writing assessment**: free-write grading criteria are shown before submission and may
@@ -41,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Faster My Plan return**: the roadmap becomes usable from persisted plan and lesson data without
+  waiting for the potentially generative `/today` refresh, which now completes in the background.
 - **Pronunciation result state**: microphone exercises now show a green passing target or red failing
   target immediately after evaluation, using the same threshold as progress credit.
 - **Text-only listening lessons**: lessons labelled as Listening now provide audio instead of only a

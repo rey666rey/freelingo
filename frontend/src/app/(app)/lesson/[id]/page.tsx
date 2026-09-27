@@ -641,8 +641,7 @@ export default function LessonPage() {
     ({ correction }) => correction
   )
   const remediationRecovery = exerciseCorrections.reduce(
-    (total, correction) =>
-      total + (correction.remediation_score_recovery ?? 0),
+    (total, correction) => total + (correction.remediation_score_recovery ?? 0),
     0
   )
   const originalExerciseScore = Math.max(
@@ -681,8 +680,10 @@ export default function LessonPage() {
   const nativeExplanation = lesson?.content?.native_explanation as
     | Record<string, unknown>
     | undefined
-  const explanationBlocks = explanation
-    ? getLessonTextBlocks(explanation)
+  const isListeningLesson = lesson?.lesson_type === 'listening'
+  const explanationBlocks = explanation ? getLessonTextBlocks(explanation) : []
+  const nativeExplanationBlocks = nativeExplanation
+    ? getLessonTextBlocks(nativeExplanation)
     : []
   const dialogueTurns = explanation ? getDialogueTurns(explanation) : []
   const hasStructuredDialogue = Array.isArray(explanation?.dialogue)
@@ -740,18 +741,35 @@ export default function LessonPage() {
             </p>
             {explanation && (
               <div className="mt-4 max-w-[70ch] space-y-3">
-                {explanationBlocks.map((block, index) =>
-                  block.type === 'turn' ? (
-                    <div
-                      key={`${block.speaker}-${index}`}
-                      className="border-fl-border bg-fl-bg flex gap-3 border-l-2 px-4 py-2"
-                    >
-                      <span className="text-fl-accent shrink-0 font-mono text-xs font-bold">
-                        {block.speaker}
-                      </span>
+                {!isListeningLesson &&
+                  explanationBlocks.map((block, index) =>
+                    block.type === 'turn' ? (
+                      <div
+                        key={`${block.speaker}-${index}`}
+                        className="border-fl-border bg-fl-bg flex gap-3 border-l-2 px-4 py-2"
+                      >
+                        <span className="text-fl-accent shrink-0 font-mono text-xs font-bold">
+                          {block.speaker}
+                        </span>
+                        <TargetLanguageText
+                          languageCode={targetLanguageCode}
+                          className="text-fl-muted-1 word-selectable cursor-text select-text"
+                          onPointerUp={() =>
+                            handleTextSelection(
+                              block.text,
+                              lesson?.cefr_level ?? 'B1'
+                            )
+                          }
+                        >
+                          {block.text}
+                        </TargetLanguageText>
+                      </div>
+                    ) : (
                       <TargetLanguageText
+                        key={index}
+                        as="p"
                         languageCode={targetLanguageCode}
-                        className="text-fl-muted-1 word-selectable cursor-text select-text"
+                        className="text-fl-muted-1 word-selectable cursor-text leading-relaxed select-text"
                         onPointerUp={() =>
                           handleTextSelection(
                             block.text,
@@ -761,106 +779,104 @@ export default function LessonPage() {
                       >
                         {block.text}
                       </TargetLanguageText>
-                    </div>
-                  ) : (
-                    <TargetLanguageText
-                      key={index}
-                      as="p"
-                      languageCode={targetLanguageCode}
-                      className="text-fl-muted-1 word-selectable cursor-text select-text leading-relaxed"
-                      onPointerUp={() =>
-                        handleTextSelection(
-                          block.text,
-                          lesson?.cefr_level ?? 'B1'
-                        )
-                      }
-                    >
-                      {block.text}
-                    </TargetLanguageText>
-                  )
-                )}
-                {hasStructuredDialogue && dialogueTurns.length > 0 && (
-                  <div className="space-y-2">
-                    {dialogueTurns.map((turn, index) => (
-                      <div
-                        key={`${turn.speaker}-${index}`}
-                        className="border-fl-border bg-fl-bg flex gap-3 border-l-2 px-4 py-2"
-                      >
-                        <span className="text-fl-accent shrink-0 font-mono text-xs font-bold">
-                          {turn.speaker}
-                        </span>
-                        <TargetLanguageText
-                          languageCode={targetLanguageCode}
-                          className="text-fl-muted-1 word-selectable cursor-text select-text"
-                          onPointerUp={() =>
-                            handleTextSelection(
-                              turn.text,
-                              lesson?.cefr_level ?? 'B1'
-                            )
-                          }
+                    )
+                  )}
+                {!isListeningLesson &&
+                  hasStructuredDialogue &&
+                  dialogueTurns.length > 0 && (
+                    <div className="space-y-2">
+                      {dialogueTurns.map((turn, index) => (
+                        <div
+                          key={`${turn.speaker}-${index}`}
+                          className="border-fl-border bg-fl-bg flex gap-3 border-l-2 px-4 py-2"
                         >
-                          {turn.text}
-                        </TargetLanguageText>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {lesson?.lesson_type === 'listening' &&
-                  (dialogueTurns.length > 0 ? (
-                    <DialogueAudioPlayer turns={dialogueTurns} />
-                  ) : explanation.text != null ? (
-                    <AudioPlayer text={String(explanation.text)} size="md" />
-                  ) : null)}
-                {(explanation.key_points as string[])?.length > 0 && (
-                  <ul className="border-fl-border space-y-1 border-t pt-3">
-                    {(explanation.key_points as string[]).map((kp, i) => (
-                      <li key={i} className="text-fl-muted-1">
-                        <span className="text-fl-muted-2 mr-2">·</span>
-                        <TargetLanguageText languageCode={targetLanguageCode}>
-                          {kp}
-                        </TargetLanguageText>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {(explanation.examples as { sentence: string; note: string }[])
-                  ?.length > 0 && (
-                  <div className="border-fl-border space-y-2 border-t pt-3">
-                    <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
-                      {t('examples')}
-                    </p>
-                    {(
-                      explanation.examples as {
-                        sentence: string
-                        note: string
-                      }[]
-                    ).map((ex, i) => (
-                      <div key={i} className="flex items-start gap-3">
-                        <span className="text-fl-muted-3 mt-0.5">·</span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <TargetLanguageText
-                              languageCode={targetLanguageCode}
-                              className="text-fl-muted-1 italic"
-                            >
-                              {ex.sentence}
-                            </TargetLanguageText>
-                            <AudioPlayer text={ex.sentence} size="sm" />
-                          </div>
-                          {ex.note && (
-                            <p className="text-fl-muted-1 mt-0.5 font-sans text-sm leading-relaxed">
-                              {ex.note}
-                            </p>
-                          )}
+                          <span className="text-fl-accent shrink-0 font-mono text-xs font-bold">
+                            {turn.speaker}
+                          </span>
+                          <TargetLanguageText
+                            languageCode={targetLanguageCode}
+                            className="text-fl-muted-1 word-selectable cursor-text select-text"
+                            onPointerUp={() =>
+                              handleTextSelection(
+                                turn.text,
+                                lesson?.cefr_level ?? 'B1'
+                              )
+                            }
+                          >
+                            {turn.text}
+                          </TargetLanguageText>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                  )}
+                {isListeningLesson && (
+                  <div className="space-y-3">
+                    <p className="text-fl-muted-1 text-base leading-relaxed">
+                      {t('tapToListen')}
+                    </p>
+                    {dialogueTurns.length > 0 ? (
+                      <DialogueAudioPlayer turns={dialogueTurns} />
+                    ) : explanation.text != null ? (
+                      <AudioPlayer text={String(explanation.text)} size="md" />
+                    ) : null}
                   </div>
                 )}
+                {!isListeningLesson &&
+                  (explanation.key_points as string[])?.length > 0 && (
+                    <ul className="border-fl-border space-y-1 border-t pt-3">
+                      {(explanation.key_points as string[]).map((kp, i) => (
+                        <li key={i} className="text-fl-muted-1">
+                          <span className="text-fl-muted-2 mr-2">·</span>
+                          <TargetLanguageText languageCode={targetLanguageCode}>
+                            {kp}
+                          </TargetLanguageText>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                {!isListeningLesson &&
+                  (
+                    explanation.examples as {
+                      sentence: string
+                      note: string
+                    }[]
+                  )?.length > 0 && (
+                    <div className="border-fl-border space-y-2 border-t pt-3">
+                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                        {t('examples')}
+                      </p>
+                      {(
+                        explanation.examples as {
+                          sentence: string
+                          note: string
+                        }[]
+                      ).map((ex, i) => (
+                        <div key={i} className="flex items-start gap-3">
+                          <span className="text-fl-muted-3 mt-0.5">·</span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <TargetLanguageText
+                                languageCode={targetLanguageCode}
+                                className="text-fl-muted-1 italic"
+                              >
+                                {ex.sentence}
+                              </TargetLanguageText>
+                              <AudioPlayer text={ex.sentence} size="sm" />
+                            </div>
+                            {ex.note && (
+                              <p className="text-fl-muted-1 mt-0.5 font-sans text-sm leading-relaxed">
+                                {ex.note}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
               </div>
             )}
             {/* Native explanation */}
-            {nativeLanguageName && (
+            {!isListeningLesson && nativeLanguageName && (
               <div className="border-fl-border mt-4 border-t pt-4">
                 <button
                   type="button"
@@ -874,10 +890,27 @@ export default function LessonPage() {
                 {nativeExplanationOpen &&
                   (nativeExplanation ? (
                     <div className="mt-3 max-w-[70ch] space-y-3">
-                      {String(nativeExplanation.text ?? '') && (
-                        <p className="text-fl-muted-1 text-base leading-relaxed">
-                          {String(nativeExplanation.text)}
-                        </p>
+                      {nativeExplanationBlocks.map((block, index) =>
+                        block.type === 'turn' ? (
+                          <div
+                            key={`${block.speaker}-${index}`}
+                            className="border-fl-border bg-fl-bg flex gap-3 border-l-2 px-4 py-2"
+                          >
+                            <span className="text-fl-accent shrink-0 font-mono text-xs font-bold">
+                              {block.speaker}
+                            </span>
+                            <p className="text-fl-muted-1 text-base leading-relaxed">
+                              {block.text}
+                            </p>
+                          </div>
+                        ) : (
+                          <p
+                            key={index}
+                            className="text-fl-muted-1 text-base leading-relaxed"
+                          >
+                            {block.text}
+                          </p>
+                        )
                       )}
                       {(nativeExplanation.key_points as string[])?.length >
                         0 && (
@@ -1388,126 +1421,127 @@ export default function LessonPage() {
                                 </div>
                               )}
                               {correction.remediated ? (
-                              <div className="border-fl-success/40 bg-fl-success/5 mt-3 border px-3 py-3">
-                                <p className="text-fl-success font-mono text-xs font-bold tracking-wider uppercase">
-                                  {t('remediationCompleted')}
-                                </p>
-                                {correction.remediation_answer && (
-                                  <TargetLanguageText
-                                    as="p"
-                                    languageCode={targetLanguageCode}
-                                    className="text-fl-fg mt-2"
-                                  >
-                                    {correction.remediation_answer}
-                                  </TargetLanguageText>
-                                )}
-                                {correction.remediation_feedback && (
-                                  <p className="text-fl-muted-2 mt-1 text-sm">
-                                    {correction.remediation_feedback}
+                                <div className="border-fl-success/40 bg-fl-success/5 mt-3 border px-3 py-3">
+                                  <p className="text-fl-success font-mono text-xs font-bold tracking-wider uppercase">
+                                    {t('remediationCompleted')}
                                   </p>
-                                )}
-                                <p className="text-fl-success mt-2 font-mono text-xs">
-                                  {t('remediationScoreRecovered', {
-                                    points: Math.round(
-                                      (correction.remediation_score_recovery ??
-                                        0) * 100
-                                    ),
-                                  })}
-                                </p>
-                              </div>
-                              ) : correction.severity !== 'style' &&
-                                !isReview ? (
-                              remediationCorrectionIndex === correctionIndex ? (
-                                <div className="border-fl-border bg-fl-bg mt-3 space-y-3 border p-3">
-                                  <div>
-                                    <p className="text-fl-fg font-mono text-xs font-bold tracking-wider uppercase">
-                                      {t('remediationTitle')}
-                                    </p>
+                                  {correction.remediation_answer && (
+                                    <TargetLanguageText
+                                      as="p"
+                                      languageCode={targetLanguageCode}
+                                      className="text-fl-fg mt-2"
+                                    >
+                                      {correction.remediation_answer}
+                                    </TargetLanguageText>
+                                  )}
+                                  {correction.remediation_feedback && (
                                     <p className="text-fl-muted-2 mt-1 text-sm">
-                                      {t('remediationPrompt')}
+                                      {correction.remediation_feedback}
                                     </p>
-                                  </div>
-                                  <textarea
-                                    className={cn(
-                                      getTargetLanguageTextClass(
-                                        targetLanguageCode
+                                  )}
+                                  <p className="text-fl-success mt-2 font-mono text-xs">
+                                    {t('remediationScoreRecovered', {
+                                      points: Math.round(
+                                        (correction.remediation_score_recovery ??
+                                          0) * 100
                                       ),
-                                      'bg-fl-surface border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 min-h-[76px] w-full resize-y border px-3 py-2 focus:outline-none'
-                                    )}
-                                    value={remediationAnswer}
-                                    onChange={(event) => {
-                                      setRemediationAnswer(event.target.value)
-                                      setRemediationResult(null)
-                                      setRemediationError(false)
-                                    }}
-                                    placeholder={t('remediationPlaceholder')}
-                                    disabled={
-                                      remediationLoading ||
-                                      remediationResult?.is_correct
-                                    }
-                                  />
-                                  {remediationResult && (
-                                    <div
-                                      className={cn(
-                                        'border px-3 py-2 text-sm',
-                                        remediationResult.is_correct
-                                          ? 'border-fl-success/40 text-fl-success'
-                                          : 'border-fl-error-fg/40 text-fl-error-fg'
-                                      )}
-                                    >
-                                      <p className="font-semibold">
-                                        {t(
-                                          remediationResult.is_correct
-                                            ? 'remediationCorrect'
-                                            : 'remediationIncorrect'
-                                        )}
-                                      </p>
-                                      <p className="mt-1">
-                                        {remediationResult.feedback}
-                                      </p>
-                                      {remediationResult.suggested_answer && (
-                                        <p className="mt-1">
-                                          {t('remediationSuggested')}:{' '}
-                                          {remediationResult.suggested_answer}
-                                        </p>
-                                      )}
-                                    </div>
-                                  )}
-                                  {remediationError && (
-                                    <p className="text-fl-error-fg text-sm">
-                                      {t('remediationError')}
-                                    </p>
-                                  )}
-                                  {!remediationResult?.is_correct && (
-                                    <button
-                                      type="button"
-                                      onClick={submitRemediation}
-                                      disabled={
-                                        remediationLoading ||
-                                        !remediationAnswer.trim()
-                                      }
-                                      className="bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-xs font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
-                                    >
-                                      {remediationLoading
-                                        ? tCommon('checking')
-                                        : t('remediationSubmit')}
-                                    </button>
-                                  )}
-                                  <p className="text-fl-muted-3 font-mono text-xs">
-                                    {t('remediationNoXp')}
+                                    })}
                                   </p>
                                 </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    startRemediation(correctionIndex)
-                                  }
-                                  className="border-fl-border text-fl-muted-1 hover:border-fl-border-2 hover:text-fl-fg mt-3 border px-3 py-2 font-mono text-xs tracking-widest uppercase transition-colors"
-                                >
-                                  {t('remediationAction')}
-                                </button>
-                              )
+                              ) : correction.severity !== 'style' &&
+                                !isReview ? (
+                                remediationCorrectionIndex ===
+                                correctionIndex ? (
+                                  <div className="border-fl-border bg-fl-bg mt-3 space-y-3 border p-3">
+                                    <div>
+                                      <p className="text-fl-fg font-mono text-xs font-bold tracking-wider uppercase">
+                                        {t('remediationTitle')}
+                                      </p>
+                                      <p className="text-fl-muted-2 mt-1 text-sm">
+                                        {t('remediationPrompt')}
+                                      </p>
+                                    </div>
+                                    <textarea
+                                      className={cn(
+                                        getTargetLanguageTextClass(
+                                          targetLanguageCode
+                                        ),
+                                        'bg-fl-surface border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 min-h-[76px] w-full resize-y border px-3 py-2 focus:outline-none'
+                                      )}
+                                      value={remediationAnswer}
+                                      onChange={(event) => {
+                                        setRemediationAnswer(event.target.value)
+                                        setRemediationResult(null)
+                                        setRemediationError(false)
+                                      }}
+                                      placeholder={t('remediationPlaceholder')}
+                                      disabled={
+                                        remediationLoading ||
+                                        remediationResult?.is_correct
+                                      }
+                                    />
+                                    {remediationResult && (
+                                      <div
+                                        className={cn(
+                                          'border px-3 py-2 text-sm',
+                                          remediationResult.is_correct
+                                            ? 'border-fl-success/40 text-fl-success'
+                                            : 'border-fl-error-fg/40 text-fl-error-fg'
+                                        )}
+                                      >
+                                        <p className="font-semibold">
+                                          {t(
+                                            remediationResult.is_correct
+                                              ? 'remediationCorrect'
+                                              : 'remediationIncorrect'
+                                          )}
+                                        </p>
+                                        <p className="mt-1">
+                                          {remediationResult.feedback}
+                                        </p>
+                                        {remediationResult.suggested_answer && (
+                                          <p className="mt-1">
+                                            {t('remediationSuggested')}:{' '}
+                                            {remediationResult.suggested_answer}
+                                          </p>
+                                        )}
+                                      </div>
+                                    )}
+                                    {remediationError && (
+                                      <p className="text-fl-error-fg text-sm">
+                                        {t('remediationError')}
+                                      </p>
+                                    )}
+                                    {!remediationResult?.is_correct && (
+                                      <button
+                                        type="button"
+                                        onClick={submitRemediation}
+                                        disabled={
+                                          remediationLoading ||
+                                          !remediationAnswer.trim()
+                                        }
+                                        className="bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-xs font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+                                      >
+                                        {remediationLoading
+                                          ? tCommon('checking')
+                                          : t('remediationSubmit')}
+                                      </button>
+                                    )}
+                                    <p className="text-fl-muted-3 font-mono text-xs">
+                                      {t('remediationNoXp')}
+                                    </p>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      startRemediation(correctionIndex)
+                                    }
+                                    className="border-fl-border text-fl-muted-1 hover:border-fl-border-2 hover:text-fl-fg mt-3 border px-3 py-2 font-mono text-xs tracking-widest uppercase transition-colors"
+                                  >
+                                    {t('remediationAction')}
+                                  </button>
+                                )
                               ) : null}
                             </li>
                           )

@@ -80,6 +80,11 @@ Zustand stores shared cross-route state:
 Screen-specific forms, async state, playback, selections, and modal state remain local React state.
 Do not promote local state into a global store without a cross-route requirement.
 
+Pages with a slow enrichment or generation request should render from already available persisted
+data when that data is sufficient for interaction. In particular, My Plan renders its roadmap from
+the current plan, curriculum, persisted lessons, and pending lessons while `/today` refreshes the next
+generated lesson in the background.
+
 ## Authenticated shell
 
 The app layout resolves the session, loads the current profile, enforces onboarding completion,

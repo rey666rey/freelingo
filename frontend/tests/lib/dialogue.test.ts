@@ -20,6 +20,28 @@ describe('lesson dialogue parsing', () => {
     expect(parsed.after).toBe('In speech, words link together.')
   })
 
+  it('does not mistake labelled prose after a dialogue for more speakers', () => {
+    const parsed = parseInlineDialogue(
+      'Mia: Do you start at eight? Ben: No, I start later. In this dialogue, Mia uses question words: When and What. Ben uses adverbs of frequency: always and often. The sounds are linked: at_work.'
+    )
+
+    expect(parsed.turns).toEqual([
+      {
+        speaker: 'Mia',
+        text: 'Do you start at eight?',
+        voice: undefined,
+      },
+      {
+        speaker: 'Ben',
+        text: 'No, I start later.',
+        voice: undefined,
+      },
+    ])
+    expect(parsed.after).toBe(
+      'In this dialogue, Mia uses question words: When and What. Ben uses adverbs of frequency: always and often. The sounds are linked: at_work.'
+    )
+  })
+
   it('uses structured dialogue when generated lesson data provides it', () => {
     expect(
       getDialogueTurns({

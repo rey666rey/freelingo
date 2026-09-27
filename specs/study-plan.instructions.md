@@ -113,12 +113,12 @@ Generated lesson content stores richer structures including target-language expl
 native explanation, exercise native explanation/hint, vocabulary support, grammar references, and unit
 metadata. Explanation text is generated as short paragraphs. Listening lessons additionally store a
 structured two-speaker `explanation.dialogue` whose turns contain speaker, female/male voice role, and
-target-language text.
+target-language text. Those turns are audio-source metadata, not learner-visible transcript content.
 
 Existing lesson JSON with only the older core vocabulary/explanation fields remains readable. Runtime
 response mapping must tolerate absent optional native-support, enriched-vocabulary, and dialogue
-fields. The lesson frontend splits dense legacy prose into short paragraphs and extracts labelled
-inline dialogue when structured turns are absent.
+fields. The lesson frontend splits dense legacy target-language and native-language prose into short
+paragraphs and extracts labelled inline dialogue when structured turns are absent.
 
 ## Lesson lifecycle
 
@@ -163,11 +163,13 @@ count another exercise or award XP. Failed examples are not persisted and can be
 suggestions are not practisable because they never deducted points. Completed-lesson review shows
 persisted remediation results but cannot start new remediation.
 
-Listening lessons render their dialogue as separate speaker turns and provide audio playback. The
-audio player sends only utterance text to TTS, never speaker labels, and alternates available female
-and male provider voices. A listening lesson without recognizable dialogue still exposes single-voice
-playback for its explanation text. Evaluated pronunciation targets use the same persisted 0.5 pass
-threshold as progress credit and display an explicit green success or red failure state.
+Listening lessons expose their explanation only through audio playback: target-language turns,
+native-language explanation, key points, and examples remain hidden so the learner cannot use them as
+a transcript before or during the exercise. The audio player sends only utterance text to TTS, never
+speaker labels, and alternates available female and male provider voices. A listening lesson without
+recognizable dialogue still exposes single-voice playback for its explanation text. Evaluated
+pronunciation targets use the same persisted 0.5 pass threshold as progress credit and display an
+explicit green success or red failure state.
 
 One unanswered technically invalid exercise can be regenerated in place. Regeneration must preserve
 exercise type and synchronize the relational row with `lesson.content.exercises`.
@@ -190,7 +192,10 @@ My Plan combines scheduled slots from `generated_plan` with persisted `/lessons`
 `/pending-lessons` metadata. Current generated lessons can start, passed incomplete lessons can resume,
 completed lessons open read-only review, and ungenerated future slots have no action. The roadmap CTA
 belongs to the unit containing the next incomplete `/today` lesson. It says Start for an untouched unit
-and Resume when that unit has competency progress, a completed lesson, or a pending lesson.
+and Resume when that unit has competency progress, a completed lesson, or a pending lesson. The page
+renders its usable roadmap from `/current`, curriculum, `/lessons`, and `/pending-lessons` without
+waiting for the potentially generative `/today` request; `/today` then refreshes the active lesson and
+unit in the background.
 
 The lesson page disables answer/regeneration/completion controls for completed lessons. After first
 completion it refreshes `/today`, can show day-complete state, refreshes freemium status, and may trigger

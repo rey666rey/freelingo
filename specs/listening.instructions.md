@@ -231,6 +231,11 @@ language and `study_plan_id` from the active persisted plan.
 
 Target-language text uses `TargetLanguageText` and the active language's script-aware typography.
 
+Study-plan lessons whose `lesson_type` is `listening` use the lesson player's TTS controls rather than
+this standalone exercise flow. Their structured or legacy dialogue text supplies audio only; the
+target-language transcript, native-language explanation, key points, and examples remain hidden. The
+standalone Listening results and history described above still reveal transcripts after submission.
+
 ## Related specifications
 
 - `multi-language.instructions.md` — plan isolation and target-language behavior.

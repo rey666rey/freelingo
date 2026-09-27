@@ -54,6 +54,9 @@ vi.mock('@/components/billing/FreemiumQuotaBanner', () => ({
   FreemiumQuotaBanner: () => null,
 }))
 vi.mock('@/components/ui/AudioPlayer', () => ({ AudioPlayer: () => null }))
+vi.mock('@/components/ui/dialogue-audio-player', () => ({
+  DialogueAudioPlayer: () => <button>dialogue-audio</button>,
+}))
 vi.mock('@/components/ui/VoiceRecorder', () => ({
   VoiceRecorder: () => null,
 }))
@@ -132,6 +135,7 @@ function jsonResponse(data: unknown) {
 
 function lessonDetail(overrides: {
   isCompleted?: boolean
+  lesson?: Record<string, unknown>
   exercise?: Record<string, unknown>
 }) {
   return {
@@ -143,6 +147,7 @@ function lessonDetail(overrides: {
       cefr_level: 'A2',
       content: {},
       is_completed: overrides.isCompleted ?? false,
+      ...overrides.lesson,
     },
     exercises: [
       {
@@ -364,12 +369,12 @@ describe('LessonPage free-write corrections', () => {
     fireEvent.change(screen.getByPlaceholderText('remediationPlaceholder'), {
       target: { value: 'Ich fahre mit dem Bus.' },
     })
-    fireEvent.click(
-      screen.getByRole('button', { name: 'remediationSubmit' })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'remediationSubmit' }))
 
     await screen.findByText('remediationCompleted')
-    expect(screen.getByText('Correct use of the dative article.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Correct use of the dative article.')
+    ).toBeInTheDocument()
     expect(screen.getByText('83%')).toBeInTheDocument()
     expect(mocks.apiFetch).toHaveBeenCalledWith(
       '/api/lessons/exercises/10/remediation',
@@ -381,5 +386,68 @@ describe('LessonPage free-write corrections', () => {
         }),
       })
     )
+  })
+
+  it('splits a dense native-language explanation into readable paragraphs', async () => {
+    mockApi(
+      lessonDetail({
+        lesson: {
+          content: {
+            explanation: { text: 'Short target-language explanation.' },
+            native_explanation: {
+              text: 'Первое короткое предложение. Второе короткое предложение. Третье короткое предложение. Четвёртое короткое предложение. Пятое короткое предложение.',
+            },
+          },
+        },
+      })
+    )
+    render(<LessonPage />)
+
+    expect(
+      await screen.findByText(
+        'Первое короткое предложение. Второе короткое предложение.'
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(
+        'Первое короткое предложение. Второе короткое предложение. Третье короткое предложение. Четвёртое короткое предложение. Пятое короткое предложение.'
+      )
+    ).toBeNull()
+  })
+
+  it('keeps listening lesson transcripts hidden while retaining audio playback', async () => {
+    mockApi(
+      lessonDetail({
+        lesson: {
+          lesson_type: 'listening',
+          content: {
+            explanation: {
+              text: 'Listen to the dialogue.',
+              dialogue: [
+                { speaker: 'Mia', voice: 'female', text: 'Do you work?' },
+                { speaker: 'Ben', voice: 'male', text: 'Yes, I do.' },
+              ],
+              key_points: ['The dialogue uses present simple.'],
+              examples: [
+                { sentence: 'Do you work?', note: 'A question form.' },
+              ],
+            },
+            native_explanation: {
+              text: 'Мия спрашивает Бена о работе.',
+            },
+          },
+        },
+      })
+    )
+    render(<LessonPage />)
+
+    expect(await screen.findByText('tapToListen')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'dialogue-audio' })
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Do you work?')).toBeNull()
+    expect(screen.queryByText('Yes, I do.')).toBeNull()
+    expect(screen.queryByText('The dialogue uses present simple.')).toBeNull()
+    expect(screen.queryByText('Мия спрашивает Бена о работе.')).toBeNull()
   })
 })

@@ -69,7 +69,8 @@ must put a 5-8-turn, exactly two-speaker dialogue in structured `explanation.dia
 female/male voice roles, rather than embedding labelled turns in prose. Other lesson types return an
 empty dialogue array. Listening-comprehension dialogue and interview prompts use one labelled turn per
 line; single-speaker types must not add narrator labels. Labels are transcript metadata for the audio
-pipeline and are not spoken.
+pipeline and are not spoken. Study-plan listening dialogue text is likewise audio-source metadata and
+is not rendered as a learner-visible transcript.
 
 Every generated or regenerated free-write criterion must restate a requirement already present in the
 student-visible question. Criteria are part of the visible grading contract and must never introduce a

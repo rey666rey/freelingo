@@ -60,6 +60,7 @@ interface StudyPlan {
   duration_weeks: number
   days_per_week: number
   current_unit: string
+  progress_day: number
   completion_test_taken: boolean
   completion_test_score: number | null
   completion_test_recommendation: string | null
@@ -120,6 +121,7 @@ export default function PlanPage() {
   const t = useTranslations('plan')
   const router = useRouter()
   const activeLanguage = useLanguageStore((s) => s.activeLanguage)
+  const activeLanguageCode = activeLanguage?.code
   const langName = activeLanguage?.name ?? ''
 
   const [plan, setPlan] = useState<StudyPlan | null>(null)
@@ -140,15 +142,19 @@ export default function PlanPage() {
     setError('')
     setActiveLessonId(null)
     setActiveUnitId(null)
+    setUnits([])
     try {
-      const [planRes, compRes, todayRes, pendingRes, lessonsRes] =
-        await Promise.all([
-          apiFetch('/api/study-plan/current'),
-          apiFetch('/api/progress/competencies').catch(() => null),
-          apiFetch('/api/study-plan/today').catch(() => null),
-          apiFetch('/api/study-plan/pending-lessons').catch(() => null),
-          apiFetch('/api/study-plan/lessons').catch(() => null),
-        ])
+      const compPromise = apiFetch('/api/progress/competencies').catch(
+        () => null
+      )
+      const todayPromise = apiFetch('/api/study-plan/today').catch(() => null)
+      const pendingPromise = apiFetch('/api/study-plan/pending-lessons').catch(
+        () => null
+      )
+      const lessonsPromise = apiFetch('/api/study-plan/lessons').catch(
+        () => null
+      )
+      const planRes = await apiFetch('/api/study-plan/current')
 
       if (!planRes.ok) {
         if (planRes.status === 404) {
@@ -160,6 +166,18 @@ export default function PlanPage() {
 
       const planData = (await planRes.json()) as StudyPlan
       setPlan(planData)
+
+      const [loadedUnits, compRes, pendingRes, lessonsRes] = await Promise.all([
+        activeLanguageCode
+          ? getCurriculumUnits(planData.cefr_level, activeLanguageCode).catch(
+              () => []
+            )
+          : Promise.resolve([]),
+        compPromise,
+        pendingPromise,
+        lessonsPromise,
+      ])
+      setUnits(loadedUnits)
 
       if (compRes?.ok) {
         const compData = await compRes.json()
@@ -207,51 +225,68 @@ export default function PlanPage() {
         }
       }
 
-      if (todayRes?.ok) {
-        const todayData = (await todayRes.json()) as {
-          lessons: TodayLesson[]
-        }
-        const nextLesson = todayData.lessons.find(
-          (l) => l.id != null && !l.is_completed
+      const scheduledLesson = flattenLessons(planData)[planData.progress_day]
+      if (scheduledLesson) {
+        const scheduledState =
+          states[
+            lessonKey(
+              scheduledLesson.week,
+              scheduledLesson.day,
+              scheduledLesson.title
+            )
+          ]
+        setActiveUnitId(scheduledLesson.unit_id ?? null)
+        setActiveLessonId(
+          scheduledState?.completed ? null : (scheduledState?.id ?? null)
         )
-        setActiveLessonId(nextLesson?.id ?? null)
-        setActiveUnitId(getRoadmapCurrentUnitId(todayData.lessons))
-        for (const lesson of todayData.lessons) {
-          if (lesson.id == null) continue
-          const key = lessonKey(lesson.week, lesson.day, lesson.title)
-          const pendingAction = states[key]?.action
-          states[key] = {
-            id: lesson.id,
-            completed: lesson.is_completed ?? false,
-            action: lesson.is_completed
-              ? 'review'
-              : pendingAction === 'continue'
-                ? 'continue'
-                : 'start',
-          }
-        }
       }
 
       setLessonStates(states)
+      setLoading(false)
+
+      try {
+        const todayRes = await todayPromise
+        if (todayRes?.ok) {
+          const todayData = (await todayRes.json()) as {
+            lessons: TodayLesson[]
+          }
+          const nextLesson = todayData.lessons.find(
+            (lesson) => lesson.id != null && !lesson.is_completed
+          )
+          setActiveLessonId(nextLesson?.id ?? null)
+          setActiveUnitId(getRoadmapCurrentUnitId(todayData.lessons))
+          setLessonStates((current) => {
+            const updated = { ...current }
+            for (const lesson of todayData.lessons) {
+              if (lesson.id == null) continue
+              const key = lessonKey(lesson.week, lesson.day, lesson.title)
+              const pendingAction = updated[key]?.action
+              updated[key] = {
+                id: lesson.id,
+                completed: lesson.is_completed ?? false,
+                action: lesson.is_completed
+                  ? 'review'
+                  : pendingAction === 'continue'
+                    ? 'continue'
+                    : 'start',
+              }
+            }
+            return updated
+          })
+        }
+      } catch {
+        // The roadmap is already usable; a failed background refresh is non-fatal.
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load')
     } finally {
       setLoading(false)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-fetch when active language changes
-  }, [router, activeLanguage?.code])
+  }, [router, activeLanguageCode])
 
   useEffect(() => {
     void loadPlan()
   }, [loadPlan])
-
-  useEffect(() => {
-    if (plan?.cefr_level && activeLanguage?.code) {
-      getCurriculumUnits(plan.cefr_level, activeLanguage.code)
-        .then(setUnits)
-        .catch(() => setUnits([]))
-    }
-  }, [plan?.cefr_level, activeLanguage?.code])
 
   if (loading) {
     return <PageLoading />

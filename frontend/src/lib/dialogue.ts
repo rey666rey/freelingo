@@ -12,7 +12,7 @@ export interface LessonTextBlock {
 
 const SPEAKER_PATTERN = /(^|\s)([\p{L}][\p{L}'’.-]{0,30}):\s*/gu
 const EXPLANATION_MARKER =
-  /\s+(?=(?:In speech|In spoken language|Notice|Listen for|Pay attention|The word|This dialogue|The speakers)\b)/i
+  /\s+(?=(?:In speech|In spoken language|In (?:this|the) dialogue|Notice|Listen for|Pay attention|The word|This dialogue|The speakers)\b)/i
 
 function paragraphs(text: string): string[] {
   const explicit = text
@@ -63,12 +63,11 @@ export function parseInlineDialogue(text: string): {
     const start = (match.index ?? 0) + match[0].length
     const end = matches[index + 1]?.index ?? text.length
     let turnText = text.slice(start, end).trim()
-    if (index === matches.length - 1) {
-      const explanationStart = turnText.search(EXPLANATION_MARKER)
-      if (explanationStart >= 0) {
-        after = turnText.slice(explanationStart).trim()
-        turnText = turnText.slice(0, explanationStart).trim()
-      }
+    const explanationStart = turnText.search(EXPLANATION_MARKER)
+    if (explanationStart >= 0) {
+      const absoluteExplanationStart = start + explanationStart
+      after = text.slice(absoluteExplanationStart).trim()
+      turnText = turnText.slice(0, explanationStart).trim()
     }
     if (turnText) {
       turns.push({
@@ -77,6 +76,7 @@ export function parseInlineDialogue(text: string): {
         voice: turns.find((turn) => turn.speaker === match[2])?.voice,
       })
     }
+    if (explanationStart >= 0) break
   }
 
   if (new Set(turns.map((turn) => turn.speaker)).size < 2) {
@@ -134,18 +134,24 @@ export function getLessonTextBlocks(
   }
 
   return [
-    ...paragraphs(parsed.before).map((paragraph): LessonTextBlock => ({
-      type: 'paragraph',
-      text: paragraph,
-    })),
-    ...parsed.turns.map((turn): LessonTextBlock => ({
-      type: 'turn',
-      speaker: turn.speaker,
-      text: turn.text,
-    })),
-    ...paragraphs(parsed.after).map((paragraph): LessonTextBlock => ({
-      type: 'paragraph',
-      text: paragraph,
-    })),
+    ...paragraphs(parsed.before).map(
+      (paragraph): LessonTextBlock => ({
+        type: 'paragraph',
+        text: paragraph,
+      })
+    ),
+    ...parsed.turns.map(
+      (turn): LessonTextBlock => ({
+        type: 'turn',
+        speaker: turn.speaker,
+        text: turn.text,
+      })
+    ),
+    ...paragraphs(parsed.after).map(
+      (paragraph): LessonTextBlock => ({
+        type: 'paragraph',
+        text: paragraph,
+      })
+    ),
   ]
 }

@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Documentation-only CI bypass**: pushes containing only Markdown or `specs/` changes no longer run
+  full backend/frontend validation, build duplicate images, or restart production. The next runtime
+  change deploys across the skipped documentation commits normally.
 - **Simplified learner navigation**: FAQ, community Feedback, and Contact controls are hidden from the
   authenticated desktop and mobile menus. The dormant page/component implementations remain in the
   codebase, direct `/faq` and `/feedback` visits return to Dashboard, and administrator Feedback

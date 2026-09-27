@@ -67,10 +67,11 @@ are documented in [specs/](specs/). The planned interface modernization is track
 
 ## Automatic production deployment
 
-Pushes to `main` run the backend test suite plus frontend lint, type checking, and unit tests in
-GitHub Actions. After both CI jobs pass, GitHub Actions builds Linux `amd64` backend and frontend
-images, publishes them privately to GHCR under immutable full-commit tags, and begins production
-deployment only after both image builds succeed.
+Pushes to `main` that contain non-documentation changes run the backend test suite plus frontend lint,
+type checking, and unit tests in GitHub Actions. After both CI jobs pass, GitHub Actions builds Linux
+`amd64` backend and frontend images, publishes them privately to GHCR under immutable full-commit
+tags, and begins production deployment only after both image builds succeed. Documentation-only
+changes to Markdown or `specs/` stay in GitHub and do not run tests, build images, or deploy.
 
 The deploy job connects with a repository-specific SSH key and invokes only
 `deploy/github-actions-deploy.sh`. The matching server key is restricted to that command, with shell,

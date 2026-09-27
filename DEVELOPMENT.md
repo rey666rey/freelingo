@@ -36,9 +36,10 @@ This launches 4 containers with hot-reload:
 - `frontend/Dockerfile.dev` shares the production Dockerfile's `node:25-alpine` base, explicit `npm@11` installation, and `npm ci` dependency installation from the committed lockfile. Keep both Dockerfiles aligned when updating Node, npm, or the installation policy; the frontend PR checks also use Node 25 and `npm ci`.
 - The `develop` image-publishing workflow uses `frontend/Dockerfile` and `backend/Dockerfile` and
   publishes multi-architecture images under the current repository owner. Production image
-  publication remains available manually. Pushes to `main` run backend/frontend CI, build immutable
-  Linux `amd64` production images in GHCR, and then trigger the restricted production deploy script.
-  The private server pulls those images instead of building them. The development Dockerfile described
+  publication remains available manually. Pushes to `main` with non-documentation changes run
+  backend/frontend CI, build immutable Linux `amd64` production images in GHCR, and then trigger the
+  restricted production deploy script. Markdown- and `specs/`-only pushes skip this workflow. The
+  private server pulls those images instead of building them. The development Dockerfile described
   here is only used by `docker-compose.dev.yml`.
 - `run-dev.sh` reads secrets from Keychain, exports them as env vars, and runs `docker compose -f docker-compose.dev.yml --env-file .env.dev up -d`
 - `.env.dev` holds non-sensitive config (LLM provider, TTS/STT mode, etc.). Secret values are left empty — the script provides them at runtime.

@@ -54,10 +54,13 @@ namespace.
 ## CI and private deployment
 
 `.github/workflows/ci-deploy.yml` runs backend pytest and frontend lint, TypeScript, and Vitest for
-every push to `main` and for manual dispatches. The production deploy job requires both CI jobs to
-pass, then builds the backend and frontend production images in parallel on GitHub-hosted runners.
-Deployment requires both image jobs to succeed and uses a concurrency group that never cancels an
-in-progress workflow.
+manual dispatches and for pushes to `main` that include at least one non-documentation path. Pushes
+whose changes are limited to root or nested Markdown files and `specs/**` do not start the workflow,
+build images, or deploy. The server checkout consequently remains at the last deployed runtime commit
+until a later eligible push fast-forwards across the documentation commits. The production deploy job
+requires both CI jobs to pass, then builds the backend and frontend production images in parallel on
+GitHub-hosted runners. Deployment requires both image jobs to succeed and uses a concurrency group
+that never cancels an in-progress workflow.
 
 The deploy job pins the server host key and authenticates with a repository-specific private key held
 only in GitHub Actions secrets. Its matching `authorized_keys` entry forces

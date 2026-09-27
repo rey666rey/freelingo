@@ -3,7 +3,15 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal, Self
 
-from pydantic import BaseModel, Field, field_serializer, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    SerializerFunctionWrapHandler,
+    field_serializer,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 
 class ExerciseContent(BaseModel):
@@ -88,7 +96,7 @@ class ExerciseResponse(BaseModel):
     user_answer: str | None = None
     score: float | None = None
     feedback: str | None = None
-    corrections: list[FreeWriteCorrection] | None = None
+    corrections: list[PersistedFreeWriteCorrection] | None = None
     explanation: str | None = None
     native_explanation: str | None = None
     native_hint: str | None = None
@@ -115,11 +123,30 @@ class FreeWriteCorrection(BaseModel):
     corrected: str
     explanation: str = ""
     severity: Literal["major", "minor", "style"] = "minor"
+
+
+class PersistedFreeWriteCorrection(FreeWriteCorrection):
     remediated: bool = False
     remediation_answer: str | None = None
     remediation_feedback: str | None = None
     remediation_score_recovery: float = 0.0
     remediated_at: str | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_remediation(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, object]:
+        data = handler(self)
+        if not self.remediated:
+            for field in (
+                "remediated",
+                "remediation_answer",
+                "remediation_feedback",
+                "remediation_score_recovery",
+                "remediated_at",
+            ):
+                data.pop(field, None)
+        return data
 
 
 class ExerciseAnswerResponse(BaseModel):
@@ -127,7 +154,7 @@ class ExerciseAnswerResponse(BaseModel):
     score: float
     feedback: str
     correct_answer: str
-    corrections: list[FreeWriteCorrection] | None = None
+    corrections: list[PersistedFreeWriteCorrection] | None = None
 
 
 class RemediationRequest(BaseModel):

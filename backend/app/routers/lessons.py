@@ -28,6 +28,7 @@ from app.schemas.lessons import (
     NativeExerciseExplanationResponse,
     NativeExerciseHintResponse,
     NativeExplanationResponse,
+    PersistedFreeWriteCorrection,
     RemediationRequest,
     RemediationResponse,
 )
@@ -211,11 +212,7 @@ async def _get_exercise_index(exercise: Exercise, lesson: Lesson, db: AsyncSessi
     return exercise_index
 
 
-@router.get(
-    "/{lesson_id}",
-    response_model=LessonDetailResponse,
-    response_model_exclude_defaults=True,
-)
+@router.get("/{lesson_id}", response_model=LessonDetailResponse)
 @limiter.limit("60/minute")
 async def get_lesson(
     request: Request,
@@ -352,11 +349,7 @@ async def complete_lesson(
     return lesson
 
 
-@router.post(
-    "/exercises/{exercise_id}/answer",
-    response_model=ExerciseAnswerResponse,
-    response_model_exclude_defaults=True,
-)
+@router.post("/exercises/{exercise_id}/answer", response_model=ExerciseAnswerResponse)
 @limiter.limit("20/minute")
 async def answer_exercise(
     request: Request,
@@ -563,7 +556,9 @@ async def practise_free_write_correction(
             detail="invalid_correction_index",
         )
     try:
-        correction = FreeWriteCorrection.model_validate(corrections[data.correction_index])
+        correction = PersistedFreeWriteCorrection.model_validate(
+            corrections[data.correction_index]
+        )
     except (TypeError, ValueError) as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

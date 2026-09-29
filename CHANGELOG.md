@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Grammar explanation labels**: ordinary grammar prose no longer treats words followed by a colon
+  as speaker tags. Inline dialogue parsing remains enabled for listening and conversation lessons.
 - **Site-wide neutral presentation**: practice and reference pages, chat and voice transcripts,
   progress, account subpages, authentication, billing, public/legal pages, and administration use
   rounded panels and controls, readable labels, visible focus rings, and paired primary hover colors.

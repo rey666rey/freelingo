@@ -683,9 +683,15 @@ export default function LessonPage() {
   const isListeningLesson = lesson?.lesson_type === 'listening'
   const shouldRenderDialogue =
     isListeningLesson || lesson?.lesson_type === 'conversation'
-  const explanationBlocks = explanation ? getLessonTextBlocks(explanation) : []
+  const explanationBlocks = explanation
+    ? getLessonTextBlocks(explanation, {
+        allowInlineDialogue: shouldRenderDialogue,
+      })
+    : []
   const nativeExplanationBlocks = nativeExplanation
-    ? getLessonTextBlocks(nativeExplanation)
+    ? getLessonTextBlocks(nativeExplanation, {
+        allowInlineDialogue: shouldRenderDialogue,
+      })
     : []
   const sourceSpeakerLabels = explanationBlocks
     .filter((block) => block.type === 'turn')

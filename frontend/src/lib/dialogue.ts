@@ -10,6 +10,11 @@ export interface LessonTextBlock {
   speaker?: string
 }
 
+export interface LessonTextBlockOptions {
+  /** Inline `Speaker:` parsing is only valid for real dialogue lessons. */
+  allowInlineDialogue?: boolean
+}
+
 const SPEAKER_PATTERN = /(^|\s)([\p{L}][\p{L}'’.-]{0,30}):\s*/gu
 const EXPLANATION_MARKER =
   /\s+(?=(?:In speech|In spoken language|In (?:this|the) dialogue|Notice|Listen for|Pay attention|The word|This dialogue|The speakers)\b)/i
@@ -120,10 +125,18 @@ export function getDialogueTurns(
 }
 
 export function getLessonTextBlocks(
-  explanation: Record<string, unknown>
+  explanation: Record<string, unknown>,
+  options: LessonTextBlockOptions = {}
 ): LessonTextBlock[] {
   const text = String(explanation.text ?? '').trim()
   if (!text) return []
+
+  if (options.allowInlineDialogue === false) {
+    return paragraphs(text).map((paragraph) => ({
+      type: 'paragraph',
+      text: paragraph,
+    }))
+  }
 
   const parsed = parseInlineDialogue(text)
   if (parsed.turns.length === 0) {

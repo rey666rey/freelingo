@@ -543,19 +543,19 @@ export default function LessonPage() {
   if (loadError) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-6">
-        <p className="text-fl-muted-2 font-mono text-sm">{tError('body')}</p>
+        <p className="text-fl-muted-2 font-sans text-sm">{tError('body')}</p>
         <button
           onClick={() => {
             setLoadError(false)
             loadLesson()
           }}
-          className="text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+          className="text-fl-accent font-sans text-xs underline"
         >
           {tError('retry')}
         </button>
         <Link
           href="/dashboard"
-          className="text-fl-muted-3 font-mono text-xs tracking-widest uppercase underline"
+          className="text-fl-muted-3 font-sans text-xs underline"
         >
           {t('backToPlan')}
         </Link>
@@ -567,22 +567,22 @@ export default function LessonPage() {
     return (
       <>
         <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 p-6">
-          <div className="border-fl-border bg-fl-surface w-full max-w-xl border px-6 py-10 text-center sm:px-10">
-            <p className="text-fl-label text-fl-muted-2 mb-4 flex items-center justify-center gap-2 font-mono tracking-widest uppercase">
+          <div className="border-fl-border bg-fl-surface w-full max-w-xl rounded-xl border px-6 py-10 text-center sm:px-10">
+            <p className="text-fl-label text-fl-muted-2 mb-4 flex items-center justify-center gap-2 font-sans">
               <Check className="size-4 shrink-0" aria-hidden="true" />
               {tCommon('complete')}
             </p>
-            <p className="text-fl-fg font-mono text-xl font-bold tracking-widest">
+            <p className="text-fl-fg font-sans text-xl font-medium tracking-widest">
               {t('lessonDone')}
             </p>
-            <p className="text-fl-muted-1 mt-3 font-mono text-sm">
+            <p className="text-fl-muted-1 mt-3 font-sans text-sm">
               {lesson?.title}
             </p>
-            <p className="text-fl-success mt-4 font-mono text-sm font-bold">
+            <p className="text-fl-success mt-4 font-sans text-sm font-medium">
               {t('xpEarned', { xp: 20 })}
             </p>
             {exercises.length > 0 && (
-              <p className="text-fl-caption text-fl-muted-1 mt-4 font-mono">
+              <p className="text-fl-caption text-fl-muted-1 mt-4 font-sans">
                 {t('exerciseSummary', {
                   completed: exercises.filter((item) => item.score != null)
                     .length,
@@ -591,11 +591,11 @@ export default function LessonPage() {
               </p>
             )}
             {dayComplete && (
-              <div className="border-fl-accent/30 bg-fl-accent/5 mt-6 border px-6 py-4">
-                <p className="text-fl-accent font-mono text-sm font-bold tracking-widest">
+              <div className="border-fl-accent/30 bg-fl-accent/5 mt-6 rounded-lg border px-6 py-4">
+                <p className="text-fl-accent font-sans text-sm font-medium tracking-widest">
                   {t('dayComplete')}
                 </p>
-                <p className="text-fl-muted-1 mt-1 font-mono text-xs">
+                <p className="text-fl-muted-1 mt-1 font-sans text-xs">
                   {t('dayCompleteMsg')}
                 </p>
               </div>
@@ -603,19 +603,19 @@ export default function LessonPage() {
             <div className="mt-8 flex flex-col items-center gap-4">
               <Link
                 href="/plan"
-                className="bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-8 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground focus-visible:outline-fl-fg rounded-lg px-8 py-3 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {t('backToPlan')}
               </Link>
               <Link
                 href="/dashboard"
-                className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg font-mono text-xs underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg font-sans text-xs underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {tCommon('backToDashboard')}
               </Link>
               <Link
                 href="/progress"
-                className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg font-mono text-xs underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg font-sans text-xs underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {t('viewXpProgress')}
               </Link>
@@ -681,11 +681,45 @@ export default function LessonPage() {
     | Record<string, unknown>
     | undefined
   const isListeningLesson = lesson?.lesson_type === 'listening'
+  const shouldRenderDialogue =
+    isListeningLesson || lesson?.lesson_type === 'conversation'
   const explanationBlocks = explanation ? getLessonTextBlocks(explanation) : []
   const nativeExplanationBlocks = nativeExplanation
     ? getLessonTextBlocks(nativeExplanation)
     : []
+  const sourceSpeakerLabels = explanationBlocks
+    .filter((block) => block.type === 'turn')
+    .map((block) => block.speaker)
   const dialogueTurns = explanation ? getDialogueTurns(explanation) : []
+  const nativeDisplayBlocks = (() => {
+    if (sourceSpeakerLabels.length === 0) return nativeExplanationBlocks
+    const result: typeof nativeExplanationBlocks = []
+    let turnCount = 0
+    for (const block of nativeExplanationBlocks) {
+      if (block.type === 'turn') {
+        turnCount += 1
+        if (turnCount > sourceSpeakerLabels.length) {
+          const previous = result[result.length - 1]
+          if (previous?.type === 'turn') {
+            result[result.length - 1] = {
+              ...previous,
+              text: `${previous.text} ${block.text}`,
+            }
+            continue
+          }
+        }
+      }
+      result.push(block)
+    }
+    return result
+  })()
+  const speakerLabels =
+    sourceSpeakerLabels.length > 0
+      ? sourceSpeakerLabels
+      : dialogueTurns.map((turn) => turn.speaker)
+  const speakerColumnWidth = speakerLabels.length
+    ? `calc(${Math.max(...speakerLabels.map((label) => label?.length ?? 0))}ch + 1rem)`
+    : undefined
   const hasStructuredDialogue = Array.isArray(explanation?.dialogue)
   const isPronunciationCorrect =
     exercise?.exercise_type === 'pronunciation' &&
@@ -694,22 +728,22 @@ export default function LessonPage() {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl space-y-4 p-6">
+      <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
         {!isReview && <FreemiumQuotaBanner feature="lessons" />}
         {/* Lesson header */}
-        <div className="border-fl-border bg-fl-surface border">
+        <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
           <div className="border-fl-border flex items-center justify-between border-b px-6 py-4">
             <div className="flex items-center gap-2">
               <span className="text-fl-label text-fl-muted-2">●</span>
-              <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+              <span className="text-fl-label text-fl-muted-2 font-sans">
                 {t('label')}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-fl-hint text-fl-muted-2 border-fl-border border px-2 py-1 font-mono tracking-widest uppercase">
+              <span className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans">
                 {lesson?.cefr_level}
               </span>
-              <span className="text-fl-hint text-fl-muted-2 border-fl-border border px-2 py-1 font-mono tracking-widest uppercase">
+              <span className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans">
                 {lesson?.lesson_type
                   ? ((
                       {
@@ -728,7 +762,7 @@ export default function LessonPage() {
                 onClick={() =>
                   isReview ? router.push('/plan') : setShowExitConfirm(true)
                 }
-                className="text-fl-muted-3 hover:text-fl-fg ml-1 font-mono text-lg leading-none transition-colors"
+                className="text-fl-muted-3 hover:text-fl-fg ml-1 font-sans text-lg leading-none transition-colors"
                 aria-label={t('exit')}
               >
                 ✕
@@ -736,19 +770,22 @@ export default function LessonPage() {
             </div>
           </div>
           <div className="px-6 py-5">
-            <p className="text-fl-fg font-mono text-base font-bold tracking-wide">
+            <p className="text-fl-fg font-sans text-base font-medium tracking-wide">
               {lesson?.title}
             </p>
             {explanation && (
-              <div className="mt-4 max-w-[70ch] space-y-3">
+              <div className="mx-auto mt-4 w-full max-w-[70ch] space-y-3">
                 {!isListeningLesson &&
                   explanationBlocks.map((block, index) =>
                     block.type === 'turn' ? (
                       <div
                         key={`${block.speaker}-${index}`}
-                        className="border-fl-border bg-fl-bg flex gap-3 border-l-2 px-4 py-2"
+                        className="border-fl-border bg-fl-bg flex items-start gap-0 rounded-lg border px-4 py-2"
                       >
-                        <span className="text-fl-accent shrink-0 font-mono text-xs font-bold">
+                        <span
+                          className="text-fl-accent shrink-0 font-sans text-xs font-medium"
+                          style={{ width: speakerColumnWidth }}
+                        >
                           {block.speaker}
                         </span>
                         <TargetLanguageText
@@ -782,15 +819,19 @@ export default function LessonPage() {
                     )
                   )}
                 {!isListeningLesson &&
+                  shouldRenderDialogue &&
                   hasStructuredDialogue &&
                   dialogueTurns.length > 0 && (
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       {dialogueTurns.map((turn, index) => (
                         <div
                           key={`${turn.speaker}-${index}`}
-                          className="border-fl-border bg-fl-bg flex gap-3 border-l-2 px-4 py-2"
+                          className="border-fl-border bg-fl-bg flex items-start gap-0 rounded-lg border px-4 py-2"
                         >
-                          <span className="text-fl-accent shrink-0 font-mono text-xs font-bold">
+                          <span
+                            className="text-fl-accent shrink-0 font-sans text-xs font-medium"
+                            style={{ width: speakerColumnWidth }}
+                          >
                             {turn.speaker}
                           </span>
                           <TargetLanguageText
@@ -842,7 +883,7 @@ export default function LessonPage() {
                     }[]
                   )?.length > 0 && (
                     <div className="border-fl-border space-y-2 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-fl-label text-fl-muted-3 font-sans">
                         {t('examples')}
                       </p>
                       {(
@@ -881,7 +922,7 @@ export default function LessonPage() {
                 <button
                   type="button"
                   onClick={() => setNativeExplanationOpen((open) => !open)}
-                  className="text-fl-label text-fl-muted-3 hover:text-fl-fg flex w-full items-center justify-between font-mono tracking-widest uppercase transition-colors"
+                  className="text-fl-label text-fl-muted-3 hover:text-fl-fg flex w-full items-center justify-between font-sans transition-colors"
                   aria-expanded={nativeExplanationOpen}
                 >
                   <span>{nativeLanguageName}</span>
@@ -889,15 +930,22 @@ export default function LessonPage() {
                 </button>
                 {nativeExplanationOpen &&
                   (nativeExplanation ? (
-                    <div className="mt-3 max-w-[70ch] space-y-3">
-                      {nativeExplanationBlocks.map((block, index) =>
+                    <div className="mx-auto mt-3 w-full max-w-[70ch] space-y-3">
+                      {nativeDisplayBlocks.map((block, index) =>
                         block.type === 'turn' ? (
                           <div
                             key={`${block.speaker}-${index}`}
-                            className="border-fl-border bg-fl-bg flex gap-3 border-l-2 px-4 py-2"
+                            className="border-fl-border bg-fl-bg flex items-start gap-0 rounded-lg border px-4 py-2"
                           >
-                            <span className="text-fl-accent shrink-0 font-mono text-xs font-bold">
-                              {block.speaker}
+                            <span
+                              className="text-fl-accent shrink-0 font-sans text-xs font-medium"
+                              style={{ width: speakerColumnWidth }}
+                            >
+                              {sourceSpeakerLabels[
+                                nativeDisplayBlocks
+                                  .slice(0, index)
+                                  .filter((item) => item.type === 'turn').length
+                              ] ?? block.speaker}
                             </span>
                             <p className="text-fl-muted-1 text-base leading-relaxed">
                               {block.text}
@@ -934,8 +982,8 @@ export default function LessonPage() {
                           note: string
                         }[]
                       )?.length > 0 && (
-                        <div className="space-y-2">
-                          <p className="text-fl-label text-fl-muted-3 font-mono text-xs tracking-widest uppercase">
+                        <div className="space-y-3">
+                          <p className="text-fl-label text-fl-muted-3 font-sans text-xs">
                             {t('examples')}
                           </p>
                           {(
@@ -972,7 +1020,7 @@ export default function LessonPage() {
                         }[]
                       )?.length > 0 && (
                         <div className="border-fl-border space-y-2 border-t pt-3">
-                          <p className="text-fl-label text-fl-muted-3 font-mono text-xs tracking-widest uppercase">
+                          <p className="text-fl-label text-fl-muted-3 font-sans text-xs">
                             {t('commonTraps')}
                           </p>
                           {(
@@ -1000,7 +1048,7 @@ export default function LessonPage() {
                         }[]
                       )?.length > 0 && (
                         <div className="border-fl-border space-y-2 border-t pt-3">
-                          <p className="text-fl-label text-fl-muted-3 font-mono text-xs tracking-widest uppercase">
+                          <p className="text-fl-label text-fl-muted-3 font-sans text-xs">
                             {t('miniGlossary')}
                           </p>
                           {(
@@ -1013,7 +1061,7 @@ export default function LessonPage() {
                             <div key={i}>
                               <TargetLanguageText
                                 languageCode={targetLanguageCode}
-                                className="text-fl-muted-1 text-sm font-bold"
+                                className="text-fl-muted-1 text-sm font-medium"
                               >
                                 {item.term}
                               </TargetLanguageText>
@@ -1035,7 +1083,7 @@ export default function LessonPage() {
                       <button
                         onClick={generateNativeExplanation}
                         disabled={loadingNativeExplanation}
-                        className="text-fl-hint text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
+                        className="text-fl-hint text-fl-muted-3 hover:text-fl-fg font-sans text-sm transition-colors"
                       >
                         {loadingNativeExplanation
                           ? '...'
@@ -1052,16 +1100,16 @@ export default function LessonPage() {
 
         {/* Exercise */}
         {exercise && (
-          <div className="border-fl-border bg-fl-surface border">
+          <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
             <div className="border-fl-border flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
               <div className="flex items-center gap-2">
                 <span className="text-fl-label text-fl-muted-2">●</span>
-                <span className="text-fl-caption text-fl-muted-1 font-mono tracking-widest uppercase">
+                <span className="text-fl-caption text-fl-muted-1 font-sans">
                   {t('exercise')} {currentExercise + 1} / {exercises.length}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-fl-hint text-fl-muted-2 border-fl-border border px-2 py-1 font-mono tracking-widest uppercase">
+                <span className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans">
                   {(
                     {
                       multiple_choice: t('exerciseTypeMultipleChoice'),
@@ -1076,7 +1124,7 @@ export default function LessonPage() {
                     type="button"
                     onClick={regenerateCurrentExercise}
                     disabled={regeneratingExercise}
-                    className="text-fl-caption text-fl-muted-1 hover:text-fl-fg border-fl-border hover:border-fl-border-2 border px-2 py-1 font-mono tracking-widest uppercase transition-colors disabled:opacity-50"
+                    className="text-fl-caption text-fl-muted-1 hover:text-fl-fg border-fl-border hover:border-fl-border-2 rounded-md border px-2 py-1 font-sans transition-colors disabled:opacity-50"
                   >
                     {regeneratingExercise
                       ? t('regeneratingExercise')
@@ -1111,8 +1159,8 @@ export default function LessonPage() {
                 {exercise.question}
               </TargetLanguageText>
               {freeWriteCriteria.length > 0 && (
-                <div className="border-fl-border bg-fl-bg border px-4 py-3">
-                  <p className="text-fl-label text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+                <div className="border-fl-border bg-fl-bg rounded-lg border px-4 py-3">
+                  <p className="text-fl-label text-fl-muted-3 mb-2 font-sans">
                     {t('criteria')}
                   </p>
                   <ul className="text-fl-muted-1 list-disc space-y-1 pl-5">
@@ -1129,7 +1177,7 @@ export default function LessonPage() {
                 </div>
               )}
               {regenerateError && (
-                <p className="text-fl-error font-mono text-xs">
+                <p className="text-fl-error font-sans text-xs">
                   {regenerateError}
                 </p>
               )}
@@ -1137,10 +1185,10 @@ export default function LessonPage() {
               {nativeLanguageName &&
                 (!isEvaluated ||
                   (isNativeHintOpen && exercise.native_hint)) && (
-                  <div className="border-fl-border bg-fl-bg border px-4 py-3">
+                  <div className="border-fl-border bg-fl-bg rounded-lg border px-4 py-3">
                     {isNativeHintOpen && exercise.native_hint ? (
-                      <div className="space-y-2">
-                        <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest">
+                      <div className="space-y-3">
+                        <p className="text-fl-label text-fl-muted-3 font-sans tracking-widest">
                           {t('hint')}
                         </p>
                         <p className="text-fl-muted-1 max-w-[70ch] text-sm leading-relaxed">
@@ -1152,7 +1200,7 @@ export default function LessonPage() {
                         type="button"
                         onClick={() => showExerciseNativeHint(exercise.id)}
                         disabled={loadingExerciseNativeHintId === exercise.id}
-                        className="text-fl-hint text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors disabled:opacity-50"
+                        className="text-fl-hint text-fl-muted-3 hover:text-fl-fg font-sans text-sm transition-colors disabled:opacity-50"
                       >
                         {loadingExerciseNativeHintId === exercise.id
                           ? '...'
@@ -1165,7 +1213,7 @@ export default function LessonPage() {
                 )}
 
               {hasMultipleChoiceOptions ? (
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {exercise.options!.map((opt) => {
                     const isSelected = answer === opt
                     const isCorrect =
@@ -1177,7 +1225,7 @@ export default function LessonPage() {
                         key={opt}
                         disabled={isEvaluated || isReview}
                         onClick={() => setAnswer(opt)}
-                        className={`flex w-full items-center justify-between gap-3 border px-4 py-3 text-left transition-colors disabled:opacity-100 ${
+                        className={`flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors disabled:opacity-100 ${
                           isCorrect
                             ? 'text-fl-fg border-fl-success/50 bg-fl-success/5'
                             : isWrongSelection
@@ -1220,7 +1268,7 @@ export default function LessonPage() {
                   {/* Target phrase + listen button */}
                   <div
                     className={cn(
-                      'bg-fl-bg flex flex-wrap items-center gap-3 border px-4 py-4',
+                      'bg-fl-bg flex flex-wrap items-center gap-3 rounded-lg border px-4 py-4',
                       !isEvaluated
                         ? 'border-fl-border'
                         : isPronunciationCorrect
@@ -1230,7 +1278,7 @@ export default function LessonPage() {
                   >
                     <TargetLanguageText
                       languageCode={targetLanguageCode}
-                      className="text-fl-fg flex-1 font-bold"
+                      className="text-fl-fg flex-1 font-medium"
                     >
                       {exercise.correct_answer}
                     </TargetLanguageText>
@@ -1266,7 +1314,7 @@ export default function LessonPage() {
                     />
                   )}
                   {evaluating && (
-                    <p className="text-fl-hint text-fl-muted-3 animate-pulse font-mono tracking-widest uppercase">
+                    <p className="text-fl-hint text-fl-muted-3 animate-pulse font-sans">
                       {tCommon('checking')}
                     </p>
                   )}
@@ -1277,7 +1325,7 @@ export default function LessonPage() {
                     <div
                       className={cn(
                         getTargetLanguageTextClass(targetLanguageCode),
-                        'bg-fl-bg text-fl-fg min-h-[90px] w-full border px-4 py-3 pr-10 whitespace-pre-wrap',
+                        'bg-fl-bg text-fl-fg min-h-[90px] w-full rounded-lg border px-4 py-3 pr-10 whitespace-pre-wrap',
                         isAnswerCorrect
                           ? 'border-fl-success/50'
                           : isPartiallyCorrect
@@ -1304,7 +1352,7 @@ export default function LessonPage() {
                     <textarea
                       className={cn(
                         getTargetLanguageTextClass(targetLanguageCode),
-                        'bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 min-h-[90px] w-full resize-y border px-4 py-3 transition-colors focus:outline-none disabled:opacity-100',
+                        'bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 min-h-[90px] w-full resize-y rounded-lg border px-4 py-3 transition-colors focus:outline-none disabled:opacity-100',
                         isEvaluated && 'pr-10',
                         isEvaluated &&
                           (isAnswerCorrect
@@ -1355,12 +1403,12 @@ export default function LessonPage() {
                     <button
                       onClick={() => submitAnswer()}
                       disabled={evaluating || !answer.trim()}
-                      className="bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+                      className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground focus-visible:outline-fl-fg w-full rounded-lg py-3 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                     >
                       {evaluating ? tCommon('checking') : t('submitAnswer')}
                     </button>
                     {submitError && (
-                      <p className="text-fl-error font-mono text-xs">
+                      <p className="text-fl-error font-sans text-xs">
                         {tError('title')}
                       </p>
                     )}
@@ -1369,8 +1417,8 @@ export default function LessonPage() {
               ) : (
                 <div className="space-y-4">
                   {exercise.feedback && (
-                    <div className="border-fl-border border px-4 py-4">
-                      <p className="text-fl-label text-fl-muted-2 mb-2 font-mono tracking-widest uppercase">
+                    <div className="border-fl-border rounded-lg border px-4 py-4">
+                      <p className="text-fl-label text-fl-muted-2 mb-2 font-sans">
                         {t('feedback')}
                       </p>
                       <TargetLanguageText
@@ -1383,15 +1431,15 @@ export default function LessonPage() {
                     </div>
                   )}
                   {exerciseCorrections.length > 0 && (
-                    <div className="border-fl-border border px-4 py-4">
-                      <p className="text-fl-label text-fl-muted-2 mb-2 font-mono tracking-widest uppercase">
+                    <div className="border-fl-border rounded-lg border px-4 py-4">
+                      <p className="text-fl-label text-fl-muted-2 mb-2 font-sans">
                         {t('corrections')}
                       </p>
                       <ul className="space-y-3">
                         {exerciseCorrectionEntries.map(
                           ({ correction, index: correctionIndex }) => (
-                            <li key={correctionIndex} className="space-y-2">
-                              <p className="text-fl-label text-fl-muted-3 mb-1 font-mono tracking-widest uppercase">
+                            <li key={correctionIndex} className="space-y-3">
+                              <p className="text-fl-label text-fl-muted-3 mb-1 font-sans">
                                 {t(
                                   correction.severity === 'major'
                                     ? 'severityMajor'
@@ -1421,8 +1469,8 @@ export default function LessonPage() {
                                 </div>
                               )}
                               {correction.remediated ? (
-                                <div className="border-fl-success/40 bg-fl-success/5 mt-3 border px-3 py-3">
-                                  <p className="text-fl-success font-mono text-xs font-bold tracking-wider uppercase">
+                                <div className="border-fl-success/40 bg-fl-success/5 mt-3 rounded-lg border px-3 py-3">
+                                  <p className="text-fl-success font-sans text-xs font-medium tracking-wider uppercase">
                                     {t('remediationCompleted')}
                                   </p>
                                   {correction.remediation_answer && (
@@ -1439,7 +1487,7 @@ export default function LessonPage() {
                                       {correction.remediation_feedback}
                                     </p>
                                   )}
-                                  <p className="text-fl-success mt-2 font-mono text-xs">
+                                  <p className="text-fl-success mt-2 font-sans text-xs">
                                     {t('remediationScoreRecovered', {
                                       points: Math.round(
                                         (correction.remediation_score_recovery ??
@@ -1452,9 +1500,9 @@ export default function LessonPage() {
                                 !isReview ? (
                                 remediationCorrectionIndex ===
                                 correctionIndex ? (
-                                  <div className="border-fl-border bg-fl-bg mt-3 space-y-3 border p-3">
+                                  <div className="border-fl-border bg-fl-bg mt-3 space-y-3 rounded-lg border p-3">
                                     <div>
-                                      <p className="text-fl-fg font-mono text-xs font-bold tracking-wider uppercase">
+                                      <p className="text-fl-fg font-sans text-xs font-medium tracking-wider uppercase">
                                         {t('remediationTitle')}
                                       </p>
                                       <p className="text-fl-muted-2 mt-1 text-sm">
@@ -1466,7 +1514,7 @@ export default function LessonPage() {
                                         getTargetLanguageTextClass(
                                           targetLanguageCode
                                         ),
-                                        'bg-fl-surface border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 min-h-[76px] w-full resize-y border px-3 py-2 focus:outline-none'
+                                        'bg-fl-surface border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 min-h-[76px] w-full resize-y rounded-lg border px-3 py-2 focus:outline-none'
                                       )}
                                       value={remediationAnswer}
                                       onChange={(event) => {
@@ -1483,7 +1531,7 @@ export default function LessonPage() {
                                     {remediationResult && (
                                       <div
                                         className={cn(
-                                          'border px-3 py-2 text-sm',
+                                          'rounded-md border px-3 py-2 text-sm',
                                           remediationResult.is_correct
                                             ? 'border-fl-success/40 text-fl-success'
                                             : 'border-fl-error-fg/40 text-fl-error-fg'
@@ -1520,14 +1568,14 @@ export default function LessonPage() {
                                           remediationLoading ||
                                           !remediationAnswer.trim()
                                         }
-                                        className="bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-xs font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+                                        className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground focus-visible:outline-fl-fg rounded-lg px-4 py-2 font-sans text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                                       >
                                         {remediationLoading
                                           ? tCommon('checking')
                                           : t('remediationSubmit')}
                                       </button>
                                     )}
-                                    <p className="text-fl-muted-3 font-mono text-xs">
+                                    <p className="text-fl-muted-3 font-sans text-xs">
                                       {t('remediationNoXp')}
                                     </p>
                                   </div>
@@ -1537,7 +1585,7 @@ export default function LessonPage() {
                                     onClick={() =>
                                       startRemediation(correctionIndex)
                                     }
-                                    className="border-fl-border text-fl-muted-1 hover:border-fl-border-2 hover:text-fl-fg mt-3 border px-3 py-2 font-mono text-xs tracking-widest uppercase transition-colors"
+                                    className="border-fl-border text-fl-muted-1 hover:border-fl-border-2 hover:text-fl-fg mt-3 rounded-lg border px-3 py-2 font-sans text-xs transition-colors"
                                   >
                                     {t('remediationAction')}
                                   </button>
@@ -1550,8 +1598,8 @@ export default function LessonPage() {
                     </div>
                   )}
                   {exercise.explanation && (
-                    <div className="border-fl-border border px-4 py-4">
-                      <p className="text-fl-label text-fl-muted-2 mb-2 font-mono tracking-widest uppercase">
+                    <div className="border-fl-border rounded-lg border px-4 py-4">
+                      <p className="text-fl-label text-fl-muted-2 mb-2 font-sans">
                         {t('explanation')}
                       </p>
                       <TargetLanguageText
@@ -1563,7 +1611,7 @@ export default function LessonPage() {
                       </TargetLanguageText>
                       {exercise.native_explanation && nativeLanguageName && (
                         <div className="border-fl-border mt-4 border-t pt-4">
-                          <p className="text-fl-label text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+                          <p className="text-fl-label text-fl-muted-3 mb-2 font-sans">
                             {nativeLanguageName}
                           </p>
                           <p className="text-fl-muted-1 max-w-[70ch] text-base leading-relaxed">
@@ -1581,7 +1629,7 @@ export default function LessonPage() {
                             disabled={
                               loadingExerciseNativeExplanationId === exercise.id
                             }
-                            className="text-fl-hint text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors disabled:opacity-50"
+                            className="text-fl-hint text-fl-muted-3 hover:text-fl-fg font-sans text-sm transition-colors disabled:opacity-50"
                           >
                             {loadingExerciseNativeExplanationId === exercise.id
                               ? '...'
@@ -1594,18 +1642,18 @@ export default function LessonPage() {
                     </div>
                   )}
                   <div className="flex items-center gap-4">
-                    <div className="border-fl-border border px-4 py-2">
-                      <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+                    <div className="border-fl-border rounded-lg border px-4 py-2">
+                      <span className="text-fl-label text-fl-muted-2 font-sans">
                         {tCommon('score')}{' '}
                       </span>
-                      <span className="text-fl-fg font-mono text-sm font-bold">
+                      <span className="text-fl-fg font-sans text-sm font-medium">
                         {exercise.score !== null
                           ? Math.round((exercise.score ?? 0) * 100) + '%'
                           : 'N/A'}
                       </span>
                     </div>
                     {!isReview && (
-                      <span className="text-fl-success font-mono text-xs font-bold">
+                      <span className="text-fl-success font-sans text-xs font-medium">
                         {t('xpEarned', {
                           xp: originalExerciseScore >= 0.5 ? 5 : 1,
                         })}
@@ -1614,14 +1662,14 @@ export default function LessonPage() {
                     {currentExercise < exercises.length - 1 ? (
                       <button
                         onClick={nextExercise}
-                        className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-6 py-2 font-mono text-xs tracking-widest uppercase transition-colors"
+                        className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 rounded-lg border px-6 py-2 font-sans text-xs transition-colors"
                       >
                         {tCommon('next')} →
                       </button>
                     ) : isReview ? (
                       <button
                         onClick={() => router.push('/plan')}
-                        className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-6 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+                        className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg px-6 py-2 font-sans text-sm font-medium transition-colors"
                       >
                         {t('backToPlan')}
                       </button>
@@ -1631,7 +1679,7 @@ export default function LessonPage() {
                       <button
                         onClick={completeLessonHandler}
                         disabled={completingLesson}
-                        className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-6 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                        className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg px-6 py-2 font-sans text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {t('completeLesson')}
                       </button>
@@ -1649,13 +1697,16 @@ export default function LessonPage() {
             []) as LessonVocabularyItem[]
           if (!vocabItems.length) return null
           return (
-            <div className="border-fl-border bg-fl-surface border p-5">
-              <p className="text-fl-label text-fl-muted-2 mb-3 font-mono tracking-widest uppercase">
+            <div className="border-fl-border bg-fl-surface rounded-xl border p-5">
+              <p className="text-fl-label text-fl-muted-2 mb-3 font-sans">
                 {t('vocabulary')}
               </p>
               <div className="space-y-3">
                 {vocabItems.map((item, idx) => (
-                  <div key={idx} className="border-fl-border border px-4 py-3">
+                  <div
+                    key={idx}
+                    className="border-fl-border rounded-lg border px-4 py-3"
+                  >
                     <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         {item.word && (
@@ -1720,8 +1771,8 @@ export default function LessonPage() {
           const grammarRefs = (lesson?.content?.grammar_refs ?? []) as string[]
           if (!grammarRefs.length) return null
           return (
-            <div className="border-fl-border bg-fl-surface border p-5">
-              <p className="text-fl-label text-fl-muted-2 mb-3 font-mono tracking-widest uppercase">
+            <div className="border-fl-border bg-fl-surface rounded-xl border p-5">
+              <p className="text-fl-label text-fl-muted-2 mb-3 font-sans">
                 {t('relatedGrammar')}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -1732,7 +1783,7 @@ export default function LessonPage() {
                     <Link
                       key={slug}
                       href={`/grammar/${slug}`}
-                      className="border-fl-border text-fl-label text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors"
+                      className="border-fl-border text-fl-label text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg rounded-md border px-3 py-1.5 font-sans transition-colors"
                     >
                       ● {topic.title}
                     </Link>

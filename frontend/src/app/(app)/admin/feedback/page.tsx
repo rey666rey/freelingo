@@ -330,7 +330,7 @@ export default function AdminFeedbackPage() {
         eyebrow={`${tAdmin('title')} / ${tAdmin('feedback')}`}
         title={tAdmin('reviewFeedback')}
         actions={
-          <span className="text-fl-hint text-fl-muted-4 self-center font-mono tracking-widest uppercase">
+          <span className="text-xs text-fl-muted-2 self-center font-sans">
             {total} {tAdmin('total')}
           </span>
         }
@@ -353,7 +353,7 @@ export default function AdminFeedbackPage() {
       </div>
 
       {error && (
-        <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs">
+        <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-sans text-sm rounded-xl">
           {error}
         </div>
       )}
@@ -368,7 +368,7 @@ export default function AdminFeedbackPage() {
                 aria-hidden="true"
               />
             )}
-            <span className="text-fl-hint text-fl-muted-4 font-mono tracking-widest uppercase">
+            <span className="text-xs text-fl-muted-2 font-sans">
               {entries.length} / {total}
             </span>
           </div>
@@ -387,12 +387,12 @@ export default function AdminFeedbackPage() {
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
-              className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 min-w-0 flex-1 border px-4 py-2 font-mono text-xs transition-colors focus:outline-none"
+              className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 min-w-0 flex-1 border px-4 py-2 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             />
             <button
               type="button"
               onClick={handleSearch}
-              className="bg-fl-bg border-fl-border text-fl-muted-3 hover:text-fl-fg hover:border-fl-border-2 -ml-px inline-flex w-10 shrink-0 items-center justify-center border transition-colors"
+              className="bg-fl-bg border-fl-border text-fl-muted-3 hover:text-fl-fg hover:border-fl-border-2 -ml-px inline-flex w-10 shrink-0 items-center justify-center border transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               aria-label={tAdmin('feedbackSearchAction')}
             >
               <Search className="size-3.5" aria-hidden="true" />
@@ -402,7 +402,7 @@ export default function AdminFeedbackPage() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
-            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-mono text-xs transition-colors focus:outline-none"
+            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
             aria-label={tAdmin('feedbackTypeFilter')}
           >
             {typeFilterOptions.map((o) => (
@@ -415,7 +415,7 @@ export default function AdminFeedbackPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-mono text-xs transition-colors focus:outline-none"
+            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
             aria-label={t('filterStatus')}
           >
             {statusFilterOptions.map((o) => (
@@ -428,7 +428,7 @@ export default function AdminFeedbackPage() {
           <select
             value={sortFilter}
             onChange={(e) => setSortFilter(e.target.value as SortFilter)}
-            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-mono text-xs transition-colors focus:outline-none"
+            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
             aria-label={t('sortBy')}
           >
             {sortFilterOptions.map((o) => (
@@ -442,7 +442,7 @@ export default function AdminFeedbackPage() {
             type="button"
             onClick={clearFilters}
             disabled={!hasFilters}
-            className="border-fl-border text-fl-label text-fl-muted-2 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center justify-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-30"
+            className="border-fl-border text-sm text-fl-muted-2 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center justify-center gap-2 border px-3 py-2 font-sans transition-colors disabled:cursor-not-allowed disabled:opacity-30 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <FilterX className="size-3.5" aria-hidden="true" />
             {tAdmin('clearFilters')}
@@ -450,7 +450,7 @@ export default function AdminFeedbackPage() {
         </div>
 
         {entries.length === 0 && !loading ? (
-          <p className="text-fl-muted-2 px-6 py-10 text-center font-mono text-xs">
+          <p className="text-fl-muted-2 px-6 py-10 text-center font-sans text-sm">
             {hasFilters ? tAdmin('noFilteredFeedback') : t('noEntries')}
           </p>
         ) : (
@@ -459,19 +459,19 @@ export default function AdminFeedbackPage() {
               <table className="w-full table-fixed border-collapse">
                 <thead>
                   <tr className="border-fl-border border-b">
-                    <th className="text-fl-label text-fl-muted-4 w-[42%] px-5 py-3 text-left font-mono tracking-widest uppercase">
+                    <th className="text-sm text-fl-muted-2 w-[42%] px-5 py-3 text-left font-sans">
                       {tAdmin('feedbackItem')}
                     </th>
-                    <th className="text-fl-label text-fl-muted-4 w-[13%] px-5 py-3 text-left font-mono tracking-widest uppercase">
+                    <th className="text-sm text-fl-muted-2 w-[13%] px-5 py-3 text-left font-sans">
                       {tAdmin('type')}
                     </th>
-                    <th className="text-fl-label text-fl-muted-4 w-[18%] px-5 py-3 text-left font-mono tracking-widest uppercase">
+                    <th className="text-sm text-fl-muted-2 w-[18%] px-5 py-3 text-left font-sans">
                       {tAdmin('status')}
                     </th>
-                    <th className="text-fl-label text-fl-muted-4 w-[13%] px-5 py-3 text-left font-mono tracking-widest uppercase">
+                    <th className="text-sm text-fl-muted-2 w-[13%] px-5 py-3 text-left font-sans">
                       {tAdmin('signals')}
                     </th>
-                    <th className="text-fl-label text-fl-muted-4 w-[14%] px-5 py-3 text-right font-mono tracking-widest uppercase">
+                    <th className="text-sm text-fl-muted-2 w-[14%] px-5 py-3 text-right font-sans">
                       {tAdmin('actions')}
                     </th>
                   </tr>
@@ -483,13 +483,13 @@ export default function AdminFeedbackPage() {
                       className="border-fl-border hover:bg-fl-bg/60 border-b last:border-0"
                     >
                       <td className="px-5 py-4 align-top">
-                        <p className="text-fl-fg line-clamp-1 font-mono text-sm">
+                        <p className="text-fl-fg line-clamp-1 font-sans text-sm">
                           {entry.title}
                         </p>
-                        <p className="text-fl-muted-2 mt-1 line-clamp-2 font-mono text-xs leading-relaxed">
+                        <p className="text-fl-muted-2 mt-1 line-clamp-2 font-sans text-sm leading-relaxed">
                           {entry.description}
                         </p>
-                        <p className="text-fl-label text-fl-muted-4 mt-2 flex flex-wrap items-center gap-x-1 font-mono">
+                        <p className="text-sm text-fl-muted-2 mt-2 flex flex-wrap items-center gap-x-1 font-sans">
                           <span>
                             {t('by')} {entry.author.display_name}
                           </span>
@@ -521,7 +521,7 @@ export default function AdminFeedbackPage() {
                               handleStatusChange(entry, e.target.value)
                             }
                             disabled={savingStatus === entry.id}
-                            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-3 py-2 font-mono text-xs transition-colors focus:outline-none disabled:opacity-50"
+                            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-3 py-2 font-sans text-sm transition-colors focus:outline-none disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                             aria-label={tAdmin('feedbackStatusAction')}
                           >
                             {feedbackStatusOptions.map((option) => (
@@ -533,7 +533,7 @@ export default function AdminFeedbackPage() {
                         </div>
                       </td>
                       <td className="px-5 py-4 align-top">
-                        <div className="text-fl-muted-2 space-y-2 font-mono text-xs">
+                        <div className="text-fl-muted-2 space-y-2 font-sans text-sm">
                           <p>▲ {entry.vote_count}</p>
                           <p>◌ {entry.comment_count}</p>
                         </div>
@@ -542,7 +542,7 @@ export default function AdminFeedbackPage() {
                         <button
                           onClick={() => setDeletePending(entry)}
                           disabled={deletingId === entry.id}
-                          className="border-fl-error/30 text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex size-8 items-center justify-center border transition-colors disabled:opacity-40"
+                          className="border-fl-error/30 text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex size-8 items-center justify-center border transition-colors disabled:opacity-40 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                           aria-label={tAdmin('delete')}
                           title={tAdmin('delete')}
                         >
@@ -584,13 +584,13 @@ export default function AdminFeedbackPage() {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="text-fl-fg font-mono text-sm">
+                    <p className="text-fl-fg font-sans text-sm">
                       {entry.title}
                     </p>
-                    <p className="text-fl-muted-2 mt-1 line-clamp-3 font-mono text-xs leading-relaxed">
+                    <p className="text-fl-muted-2 mt-1 line-clamp-3 font-sans text-sm leading-relaxed">
                       {entry.description}
                     </p>
-                    <p className="text-fl-label text-fl-muted-4 mt-2 flex flex-wrap items-center gap-x-1 font-mono">
+                    <p className="text-sm text-fl-muted-2 mt-2 flex flex-wrap items-center gap-x-1 font-sans">
                       <span>
                         {t('by')} {entry.author.display_name}
                       </span>
@@ -599,7 +599,7 @@ export default function AdminFeedbackPage() {
                     </p>
                   </div>
 
-                  <div className="text-fl-muted-3 flex flex-wrap items-center gap-3 font-mono text-xs">
+                  <div className="text-fl-muted-3 flex flex-wrap items-center gap-3 font-sans text-sm">
                     <span>▲ {entry.vote_count}</span>
                     <span>◌ {entry.comment_count}</span>
                   </div>
@@ -611,7 +611,7 @@ export default function AdminFeedbackPage() {
                         handleStatusChange(entry, e.target.value)
                       }
                       disabled={savingStatus === entry.id}
-                      className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-3 py-2 font-mono text-xs transition-colors focus:outline-none disabled:opacity-50"
+                      className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-3 py-2 font-sans text-sm transition-colors focus:outline-none disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                       aria-label={tAdmin('feedbackStatusAction')}
                     >
                       {feedbackStatusOptions.map((option) => (
@@ -623,7 +623,7 @@ export default function AdminFeedbackPage() {
                     <button
                       onClick={() => setDeletePending(entry)}
                       disabled={deletingId === entry.id}
-                      className="border-fl-error/30 text-fl-label text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex items-center justify-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+                      className="border-fl-error/30 text-sm text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex items-center justify-center gap-2 border px-3 py-2 font-sans transition-colors disabled:opacity-40 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       {deletingId === entry.id ? (
                         <Loader2

@@ -31,20 +31,20 @@ export default function AdaptiveQuizCard({
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center p-6">
-      <div className="border-fl-border bg-fl-surface w-full max-w-lg border">
+      <div className="border-fl-border bg-fl-surface w-full max-w-lg border rounded-xl">
         {/* Header */}
-        <div className="border-fl-border flex items-center justify-between border-b px-6 py-4">
+        <div className="border-fl-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2">
-            <span className="text-fl-label text-fl-muted-3">●</span>
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-3">●</span>
+            <span className="text-sm text-fl-muted-2 font-sans">
               {t('step2', { questionNumber, totalQuestions })}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-fl-hint text-fl-muted-3 border-fl-border border px-2 py-1 font-mono tracking-widest uppercase">
+            <span className="text-xs text-fl-muted-3 border-fl-border border px-2 py-1 font-sans rounded-md">
               {question.difficulty}
             </span>
-            <span className="text-fl-hint text-fl-muted-3 border-fl-border border px-2 py-1 font-mono tracking-widest uppercase">
+            <span className="text-xs text-fl-muted-3 border-fl-border border px-2 py-1 font-sans rounded-md">
               {skillLabelMap[question.skill] ?? question.skill}
             </span>
           </div>
@@ -59,7 +59,7 @@ export default function AdaptiveQuizCard({
         </div>
 
         {/* Question */}
-        <div className="space-y-6 p-8">
+        <div className="space-y-6 p-5 sm:p-8">
           <TargetLanguageText
             as="p"
             languageCode={languageCode}
@@ -76,9 +76,9 @@ export default function AdaptiveQuizCard({
                 <button
                   key={option}
                   onClick={() => onAnswer(option)}
-                  className="border-fl-border text-fl-muted-1 hover:border-fl-border-2 hover:text-fl-fg hover:bg-fl-surface-2 flex w-full items-start gap-3 border px-4 py-3 text-left transition-colors"
+                  className="border-fl-border text-fl-muted-1 hover:border-fl-border-2 hover:text-fl-fg hover:bg-fl-surface-2 flex w-full items-start gap-3 border px-4 py-3 text-left transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
-                  <span className="text-fl-label text-fl-muted-3 shrink-0 font-mono">
+                  <span className="text-sm text-fl-muted-3 shrink-0 font-sans">
                     {labels[i]}.
                   </span>
                   <TargetLanguageText languageCode={languageCode}>
@@ -92,7 +92,7 @@ export default function AdaptiveQuizCard({
           {/* Declared gap — kept apart from A-D so it does not read as a fifth option */}
           <button
             onClick={() => onAnswer(DONT_KNOW_ANSWER)}
-            className="text-fl-caption text-fl-muted-1 hover:text-fl-fg w-full py-3 font-mono tracking-widest uppercase transition-colors"
+            className="text-sm text-fl-muted-1 hover:text-fl-fg w-full py-3 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('dontKnow')}
           </button>

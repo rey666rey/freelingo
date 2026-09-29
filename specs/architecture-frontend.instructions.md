@@ -98,8 +98,12 @@ backend authorization.
 
 ## Visual system
 
-- Preserve solid blue-tinted backgrounds, petroleum-blue identity accents, `fl-*` tokens, functional
-  status colors, and monochrome controls.
+- Use neutral white/gray/graphite surfaces, `fl-*` semantic tokens, functional status colors, and
+  monochrome controls. The shadcn tokens reference the same theme system.
+- Primary controls use paired `primary-hover` and `primary-hover-foreground` tokens for hover and
+  active states in both themes. Do not override an interactive background without checking its text.
+- Shared radii derive from the 10px base radius. Cards use the semantic border color; focus rings
+  use the theme ring token. Shared buttons and scroll reveals respect reduced motion.
 - Do not introduce dot grids or hero gradients.
 - Use Geist Sans through `font-sans` for interface and Latin learned-language text.
 - Use Geist Mono through `font-code` for branding, version labels, and technical text.
@@ -107,6 +111,18 @@ backend authorization.
   `TargetLanguageText`.
 - Reuse established shadcn/ui primitives and domain components before introducing a new abstraction.
 - Preserve responsive desktop/mobile navigation and page behavior.
+- The authenticated navigation uses section icons and rounded active items, with `aria-current` on
+  active route links. Dashboard uses independent statistic and content cards, and navigation CTAs
+  are links rather than buttons nested inside links.
+- Plan and lesson surfaces use the same neutral card and primary-action palette. Resource ownership,
+  action availability, target-language rendering, and learning state remain independent of styling.
+- Practice, reference libraries, chat, account flows, public pages, billing, and administration share
+  rounded panels, rounded controls and tags, readable sentence-case labels, and visible focus rings.
+  Primary actions pair foreground and background changes; nested button labels inherit their color.
+- Flashcards are temporarily hidden from navigation, Dashboard actions, vocabulary saving, the tour,
+  and public feature promotion. `lib/features.ts` disables the word-saving tooltip and redirects
+  flashcard routes to Dashboard. Existing flashcard pages, backend operations, and saved data remain
+  available for future repair; this presentation switch is not an authorization boundary.
 
 ## Internationalization
 

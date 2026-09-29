@@ -308,30 +308,30 @@ export default function PlanPage() {
     units.length > 0 && units.every((u) => (competencies[u.id] ?? 0) >= 0.8)
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* ── Header ── */}
-      <div className="border-fl-border bg-fl-surface border">
+      <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
         <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
           <span className="text-fl-label text-fl-muted-3">●</span>
-          <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+          <span className="text-fl-label text-fl-muted-2 font-sans">
             {t('learningRoadmap')}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-4 px-6 py-4">
           <div>
-            <p className="text-fl-hint text-fl-muted-3 font-mono tracking-widest uppercase">
+            <p className="text-fl-hint text-fl-muted-3 font-sans">
               {langName ? `${langName} — ${t('level')}` : t('level')}
             </p>
-            <p className="text-fl-fg font-mono text-2xl font-bold tracking-widest">
+            <p className="text-fl-fg font-sans text-2xl font-medium tracking-widest">
               {level}
             </p>
           </div>
           <div className="bg-fl-border h-8 w-px" />
           <div>
-            <p className="text-fl-hint text-fl-muted-3 font-mono tracking-widest uppercase">
+            <p className="text-fl-hint text-fl-muted-3 font-sans">
               {t('duration')}
             </p>
-            <p className="text-fl-body text-fl-muted-1 font-mono">
+            <p className="text-fl-body text-fl-muted-1 font-sans">
               {t('durationDetail', {
                 weeks: plan.duration_weeks,
                 days: plan.days_per_week,
@@ -340,10 +340,10 @@ export default function PlanPage() {
           </div>
           <div className="bg-fl-border h-8 w-px" />
           <div>
-            <p className="text-fl-hint text-fl-muted-3 font-mono tracking-widest uppercase">
+            <p className="text-fl-hint text-fl-muted-3 font-sans">
               {t('unitsLabel')}
             </p>
-            <p className="text-fl-body text-fl-muted-1 font-mono">
+            <p className="text-fl-body text-fl-muted-1 font-sans">
               {units.length}
             </p>
           </div>
@@ -351,13 +351,13 @@ export default function PlanPage() {
       </div>
 
       {/* ── Unit list ── */}
-      <div className="space-y-2">
+      <div className="space-y-3">
         {units.length === 0 && (
-          <div className="border-fl-border bg-fl-surface space-y-3 border px-6 py-10 text-center">
-            <p className="text-fl-muted-3 font-mono text-xs tracking-widest uppercase">
+          <div className="border-fl-border bg-fl-surface space-y-3 rounded-xl border px-6 py-10 text-center">
+            <p className="text-fl-muted-3 font-sans text-xs">
               {t('noUnitsForLevel', { level })}
             </p>
-            <p className="text-fl-label text-fl-muted-4 font-mono">
+            <p className="text-fl-label text-fl-muted-4 font-sans">
               {t('noUnitsDesc')}
             </p>
           </div>
@@ -434,15 +434,15 @@ export default function PlanPage() {
 
       {/* ── Pending lessons ── */}
       {pendingLessons.length > 0 && (
-        <div className="border-fl-border bg-fl-surface border">
+        <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
           <div className="border-fl-border space-y-2 border-b px-6 py-4">
             <div className="flex items-center gap-2">
               <span className="text-fl-label text-fl-muted-3">●</span>
-              <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+              <span className="text-fl-label text-fl-muted-2 font-sans">
                 {pendingLessons.length} {t('pendingLessons')}
               </span>
             </div>
-            <p className="text-fl-caption text-fl-muted-1 font-mono">
+            <p className="text-fl-caption text-fl-muted-1 font-sans">
               {t('pendingReassurance')}
             </p>
           </div>
@@ -453,15 +453,15 @@ export default function PlanPage() {
                 className="flex flex-wrap items-center justify-between gap-3 px-6 py-3"
               >
                 <div>
-                  <p className="text-fl-fg font-mono text-xs">{lesson.title}</p>
-                  <p className="text-fl-hint text-fl-muted-3 mt-0.5 font-mono tracking-widest uppercase">
+                  <p className="text-fl-fg font-sans text-xs">{lesson.title}</p>
+                  <p className="text-fl-hint text-fl-muted-3 mt-0.5 font-sans">
                     W{lesson.week_number} D{lesson.day_number} ·{' '}
                     {lesson.lesson_type}
                   </p>
                 </div>
                 <button
                   onClick={() => router.push(`/lesson/${lesson.id}`)}
-                  className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-3 py-1 font-mono text-sm tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground focus-visible:outline-fl-fg rounded-lg px-3 py-1 font-sans text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   {t('resume')}
                 </button>
@@ -478,20 +478,20 @@ export default function PlanPage() {
 
       {/* ── Completion test result ── */}
       {plan.completion_test_taken && (
-        <div className="border-fl-border bg-fl-surface space-y-2 border px-6 py-4">
-          <p className="text-fl-hint text-fl-muted-3 font-mono tracking-widest uppercase">
+        <div className="border-fl-border bg-fl-surface space-y-2 rounded-xl border px-6 py-4">
+          <p className="text-fl-hint text-fl-muted-3 font-sans">
             {t('levelTestResult')}
           </p>
-          <p className="text-fl-body text-fl-fg font-mono">
+          <p className="text-fl-body text-fl-fg font-sans">
             {t('testScore')}{' '}
-            <span className="font-bold">
+            <span className="font-medium">
               {plan.completion_test_score != null
                 ? `${Math.round(plan.completion_test_score * 100)}%`
                 : 'n/a'}
             </span>
           </p>
           {plan.completion_test_recommendation && (
-            <p className="text-fl-label text-fl-muted-1 font-mono">
+            <p className="text-fl-label text-fl-muted-1 font-sans">
               {plan.completion_test_recommendation}
             </p>
           )}

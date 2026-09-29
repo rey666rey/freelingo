@@ -61,22 +61,22 @@ export function Pagination({
 
   return (
     <div
-      className={`border-fl-border bg-fl-surface flex items-center justify-between border px-6 py-3 ${className}`}
+      className={`border-fl-border bg-fl-surface flex items-center justify-between border px-6 py-3 rounded-xl ${className}`}
     >
       <button
         onClick={() => onPageChange(Math.max(0, page - 1))}
         disabled={isFirst || isDisabled}
-        className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-4 py-2 font-mono text-xs tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-20"
+        className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-4 py-2 font-sans text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-20 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {prevLabel}
       </button>
-      <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest">
+      <span className="text-sm text-fl-muted-2 font-sans">
         {info}
       </span>
       <button
         onClick={() => onPageChange(page + 1)}
         disabled={isLast || isDisabled}
-        className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-4 py-2 font-mono text-xs tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-20"
+        className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-4 py-2 font-sans text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-20 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {nextLabel}
       </button>

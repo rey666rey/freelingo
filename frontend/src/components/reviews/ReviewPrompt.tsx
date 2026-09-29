@@ -90,7 +90,7 @@ export function ReviewForm({
     <>
       <div className="space-y-5 px-5 py-5">
         <div>
-          <p className="text-fl-label text-fl-muted-2 mb-3 font-mono tracking-widest uppercase">
+          <p className="text-sm text-fl-muted-2 mb-3 font-sans">
             {t('ratingLabel')}
           </p>
           <div
@@ -106,7 +106,7 @@ export function ReviewForm({
                 aria-checked={rating === value}
                 aria-label={`${value} ${t(value === 1 ? 'star' : 'stars')}`}
                 onClick={() => setRating(value)}
-                className={`border px-3 py-2 transition-colors ${
+                className={`border px-3 py-2 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                   value <= rating
                     ? 'border-yellow-400 text-yellow-400'
                     : 'border-fl-border text-fl-muted-3 hover:text-fl-fg'
@@ -121,7 +121,7 @@ export function ReviewForm({
         <div>
           <label
             htmlFor="review-comment"
-            className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase"
+            className="text-fl-muted-2 mb-2 block font-sans text-sm"
           >
             {t('commentLabel')}
           </label>
@@ -131,12 +131,12 @@ export function ReviewForm({
             onChange={(event) => setComment(event.target.value)}
             maxLength={2000}
             rows={4}
-            className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-accent w-full resize-none border px-3 py-2 font-mono text-sm outline-none"
+            className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-accent w-full resize-none border px-3 py-2 font-sans text-sm outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
             placeholder={t('commentPlaceholder')}
           />
         </div>
 
-        {error && <p className="text-fl-error-fg font-mono text-xs">{error}</p>}
+        {error && <p className="text-fl-error-fg font-sans text-sm">{error}</p>}
       </div>
 
       <div className="flex gap-2 px-5 pb-5">
@@ -144,7 +144,7 @@ export function ReviewForm({
           <button
             type="button"
             onClick={onCancel}
-            className="border-fl-border text-fl-muted-2 hover:text-fl-fg flex-1 border py-3 font-mono text-xs font-bold tracking-widest uppercase transition-colors"
+            className="border-fl-border text-fl-muted-2 hover:text-fl-fg flex-1 border py-3 font-sans text-sm font-bold transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {cancelLabel ?? t('cancel')}
           </button>
@@ -153,7 +153,7 @@ export function ReviewForm({
           type="button"
           onClick={handleSubmit}
           disabled={submitting}
-          className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 flex flex-1 items-center justify-center gap-2 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-60"
+          className="flex flex-1 items-center justify-center gap-2 py-3 font-sans text-sm font-bold transition-colors disabled:opacity-60 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {submitting && <Loader2 className="size-3.5 animate-spin" />}
           {submitLabel ?? t('submit')}
@@ -207,10 +207,10 @@ export function ReviewPrompt({
 
   return (
     <div className="fixed inset-0 z-[180] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="border-fl-border bg-fl-surface w-full max-w-md border shadow-2xl">
+      <div className="border-fl-border bg-fl-surface w-full max-w-md border shadow-2xl rounded-xl">
         <div className="border-fl-border flex items-center justify-between border-b px-5 py-4">
           <div>
-            <p className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <p className="text-sm text-fl-muted-2 font-sans">
               {t('eyebrow')}
             </p>
             <h2 className="text-fl-fg mt-1 font-sans text-lg font-semibold tracking-tight">
@@ -220,7 +220,7 @@ export function ReviewPrompt({
           <button
             type="button"
             onClick={handleCancel}
-            className="text-fl-muted-2 hover:text-fl-fg p-2 transition-colors"
+            className="text-fl-muted-2 hover:text-fl-fg p-2 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             aria-label={t('closeLabel')}
           >
             <X className="size-4" />
@@ -229,13 +229,13 @@ export function ReviewPrompt({
 
         {checking ? (
           <div className="px-5 py-5">
-            <div className="text-fl-muted-2 flex items-center gap-2 font-mono text-xs">
+            <div className="text-fl-muted-2 flex items-center gap-2 font-sans text-sm">
               <Loader2 className="size-4 animate-spin" /> {t('checking')}
             </div>
           </div>
         ) : statusCheckFailed ? (
           <div className="px-5 py-5">
-            <p className="text-fl-error-fg font-mono text-xs">{error}</p>
+            <p className="text-fl-error-fg font-sans text-sm">{error}</p>
           </div>
         ) : (
           <ReviewForm

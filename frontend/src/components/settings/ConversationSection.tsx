@@ -61,17 +61,17 @@ export function ConversationSection({ title }: { title?: string } = {}) {
   }
 
   return (
-    <div className="border-fl-border bg-fl-surface border p-6">
+    <div className="border-fl-border bg-fl-surface border p-6 rounded-xl">
       <div className="border-fl-border mb-5 flex items-center gap-2 border-b pb-4">
-        <span className="text-fl-label text-fl-muted-2">●</span>
-        <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+        <span className="text-sm text-fl-muted-2">●</span>
+        <span className="text-sm text-fl-muted-2 font-sans">
           {title ?? t('sectionConversation')}
         </span>
       </div>
 
       <div className="space-y-5">
         <div>
-          <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+          <label className="text-fl-muted-2 mb-2 block font-sans text-sm">
             {t('conversationMaxDuration')}
           </label>
           <div className="flex gap-2">
@@ -80,9 +80,9 @@ export function ConversationSection({ title }: { title?: string } = {}) {
                 key={val}
                 type="button"
                 onClick={() => setConvMaxDuration(val)}
-                className={`flex-1 border py-3 font-mono text-xs tracking-widest uppercase transition-colors ${
+                className={`flex-1 border py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                   convMaxDuration === val
-                    ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
+                    ? 'border-fl-accent bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground'
                     : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
                 }`}
               >
@@ -93,7 +93,7 @@ export function ConversationSection({ title }: { title?: string } = {}) {
         </div>
 
         <div>
-          <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+          <label className="text-fl-muted-2 mb-2 block font-sans text-sm">
             {t('conversationInactivityTimeout')}
           </label>
           <div className="flex gap-2">
@@ -102,9 +102,9 @@ export function ConversationSection({ title }: { title?: string } = {}) {
                 key={val}
                 type="button"
                 onClick={() => setConvInactivityTimeout(val)}
-                className={`flex-1 border py-3 font-mono text-xs tracking-widest uppercase transition-colors ${
+                className={`flex-1 border py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                   convInactivityTimeout === val
-                    ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
+                    ? 'border-fl-accent bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground'
                     : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
                 }`}
               >
@@ -115,7 +115,7 @@ export function ConversationSection({ title }: { title?: string } = {}) {
         </div>
 
         <div>
-          <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+          <label className="text-fl-muted-2 mb-2 block font-sans text-sm">
             {t('conversationSpeechPause')}
           </label>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -124,9 +124,9 @@ export function ConversationSection({ title }: { title?: string } = {}) {
                 key={val}
                 type="button"
                 onClick={() => setConvSpeechPause(val)}
-                className={`border py-3 font-mono text-xs tracking-widest uppercase transition-colors ${
+                className={`border py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                   convSpeechPause === val
-                    ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
+                    ? 'border-fl-accent bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground'
                     : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
                 }`}
               >
@@ -140,14 +140,14 @@ export function ConversationSection({ title }: { title?: string } = {}) {
               </button>
             ))}
           </div>
-          <p className="text-fl-hint text-fl-muted-4 mt-2 font-mono">
+          <p className="text-xs text-fl-muted-2 mt-2 font-sans">
             {t('conversationSpeechPauseHint')}
           </p>
         </div>
 
         {convMessage && (
           <div
-            className={`border px-4 py-3 font-mono text-xs ${convMessage.type === 'ok' ? 'border-fl-border text-fl-muted-1' : 'border-fl-error/40 text-fl-error'}`}
+            className={`border px-4 py-3 font-sans text-sm rounded-xl ${convMessage.type === 'ok' ? 'border-fl-border text-fl-muted-1' : 'border-fl-error/40 text-fl-error'}`}
           >
             {convMessage.type === 'ok' ? '✓ ' : '✕ '}
             {convMessage.text}
@@ -157,7 +157,7 @@ export function ConversationSection({ title }: { title?: string } = {}) {
         <button
           onClick={handleSaveConversation}
           disabled={savingConv}
-          className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+          className="w-full py-3 font-sans text-sm font-bold transition-colors disabled:opacity-40 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {savingConv ? t('saving') : t('saveConversation')}
         </button>

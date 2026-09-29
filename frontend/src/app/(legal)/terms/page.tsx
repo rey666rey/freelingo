@@ -49,44 +49,44 @@ export default function TermsPage() {
         <h1 className="text-fl-fg font-code text-xl font-bold tracking-widest uppercase">
           FreeLingo
         </h1>
-        <p className="text-fl-caption text-fl-muted-2 mt-1 font-mono tracking-widest uppercase">
+        <p className="text-sm text-fl-muted-2 mt-1 font-sans">
           {tCommon('tagline')}
         </p>
       </div>
 
-      <div className="border-fl-border bg-fl-surface space-y-8 border p-8">
+      <div className="border-fl-border bg-fl-surface space-y-8 border p-8 rounded-xl">
         <div className="border-fl-border flex items-center gap-2 border-b pb-4">
-          <span className="text-fl-label text-fl-muted-2">●</span>
-          <span className="text-fl-muted-2 font-mono text-xs tracking-widest uppercase">
+          <span className="text-sm text-fl-muted-2">●</span>
+          <span className="text-fl-muted-2 font-sans text-xs">
             {t('pageTitle')}
           </span>
         </div>
 
-        <p className="text-fl-hint text-fl-muted-2 font-mono tracking-wide">
+        <p className="text-sm text-fl-muted-2 font-sans">
           {t('updated')}
         </p>
 
         <section className="space-y-3">
-          <h2 className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
+          <h2 className="text-fl-fg font-sans text-lg font-semibold tracking-tight">
             {t('s1Title')}
           </h2>
-          <p className="text-fl-fg-2 font-mono text-sm leading-relaxed">
+          <p className="text-fl-fg-2 font-sans text-sm leading-relaxed">
             {t('s1Body')}
           </p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
+          <h2 className="text-fl-fg font-sans text-lg font-semibold tracking-tight">
             {t('s2Title')}
           </h2>
-          <p className="text-fl-fg-2 font-mono text-sm leading-relaxed">
+          <p className="text-fl-fg-2 font-sans text-sm leading-relaxed">
             {t('s2Intro')}
           </p>
           <ul className="space-y-1 pl-4">
             {s2Items.map((item) => (
               <li
                 key={item}
-                className="text-fl-fg-2 flex gap-2 font-mono text-sm leading-relaxed"
+                className="text-fl-fg-2 flex gap-2 font-sans text-sm leading-relaxed"
               >
                 <span className="text-fl-muted-2 flex-shrink-0">—</span>
                 <span>{item}</span>
@@ -107,29 +107,29 @@ export default function TermsPage() {
           { title: t('s11Title'), body: t('s11Body') },
         ].map((section) => (
           <section key={section.title} className="space-y-3">
-            <h2 className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
+            <h2 className="text-fl-fg font-sans text-lg font-semibold tracking-tight">
               {section.title}
             </h2>
-            <p className="text-fl-fg-2 font-mono text-sm leading-relaxed">
+            <p className="text-fl-fg-2 font-sans text-sm leading-relaxed">
               {section.body}
             </p>
           </section>
         ))}
 
-        <p className="text-fl-muted-2 font-mono text-xs tracking-wide">
+        <p className="text-fl-muted-2 font-sans text-sm">
           {t('linkContact')}
         </p>
 
         <div className="border-fl-border flex gap-6 border-t pt-4">
           <Link
             href={privacyHref}
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+            className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('linkPrivacy')}
           </Link>
           <Link
             href={backHref}
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+            className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {backLabel}
           </Link>

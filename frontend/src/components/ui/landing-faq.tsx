@@ -10,8 +10,6 @@ const FAQ_KEYS = [
   'q_assessment',
   'q_studyPlan',
   'q_resources',
-  'q_flashcards',
-  'q_vocabulary',
   'q_tutor',
   'q_voice',
   'q_listening',
@@ -35,14 +33,13 @@ export function LandingFAQ() {
         t('workflowStep2'),
         t('workflowStep3'),
         t('workflowStep4'),
-        t('workflowStep5'),
         t('workflowStep6'),
       ]
       return (
         <ol className="list-none space-y-1">
           {steps.map((step, i) => (
             <li key={i} className="flex items-start gap-3">
-              <span className="text-fl-label text-fl-muted-4 mt-0.5 shrink-0 font-mono">
+              <span className="text-sm text-fl-muted-2 mt-0.5 shrink-0 font-sans">
                 {i + 1}.
               </span>
               <span>{step}</span>
@@ -72,7 +69,7 @@ export function LandingFAQ() {
   }
 
   return (
-    <div className="border-fl-border border">
+    <div className="border-fl-border overflow-hidden rounded-xl border">
       {FAQ_KEYS.map((key, i) => (
         <div
           key={key}
@@ -80,10 +77,10 @@ export function LandingFAQ() {
         >
           <button
             onClick={() => setOpen(open === i ? null : i)}
-            className="hover:bg-fl-surface flex w-full items-center justify-between px-5 py-4 text-left transition-colors"
+            className="hover:bg-fl-surface flex w-full items-center justify-between px-5 py-4 text-left transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <span className="text-fl-fg pr-4 font-sans text-sm">{t(key)}</span>
-            <span className="text-fl-muted-2 shrink-0 font-mono text-sm">
+            <span className="text-fl-muted-2 shrink-0 font-sans text-sm">
               {open === i ? '−' : '+'}
             </span>
           </button>

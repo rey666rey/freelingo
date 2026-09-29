@@ -34,18 +34,18 @@ export function CookieBanner() {
   return (
     <div className="border-fl-border bg-fl-surface fixed right-0 bottom-0 left-0 z-50 border-t">
       <div className="mx-auto flex max-w-5xl flex-col items-start gap-4 px-6 py-4 sm:flex-row sm:items-center">
-        <p className="text-fl-fg-2 flex-1 font-mono text-xs leading-relaxed">
+        <p className="text-fl-fg-2 flex-1 font-sans text-sm leading-relaxed">
           {t('message')}{' '}
           <Link
             href="/privacy"
-            className="text-fl-fg hover:text-fl-fg-bright underline"
+            className="text-fl-fg hover:text-fl-fg-bright underline rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('learnMore')}
           </Link>
         </p>
         <button
           onClick={accept}
-          className="bg-fl-fg text-fl-bg hover:bg-fl-fg-bright flex-shrink-0 px-6 py-2 font-mono text-sm tracking-widest whitespace-nowrap uppercase transition-colors"
+          className="flex-shrink-0 px-6 py-2 font-sans text-sm whitespace-nowrap transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {t('accept')}
         </button>

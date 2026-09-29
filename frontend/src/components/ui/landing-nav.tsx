@@ -62,7 +62,7 @@ export function LandingNav({
       <a
         href="#features"
         onClick={() => setOpen(false)}
-        className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+        className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {navFeatures}
       </a>
@@ -70,7 +70,7 @@ export function LandingNav({
         <a
           href="#reviews"
           onClick={() => setOpen(false)}
-          className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+          className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {navReviews}
         </a>
@@ -79,7 +79,7 @@ export function LandingNav({
         <a
           href="#pricing"
           onClick={() => setOpen(false)}
-          className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+          className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {navPricing}
         </a>
@@ -87,14 +87,14 @@ export function LandingNav({
       <a
         href="#faq"
         onClick={() => setOpen(false)}
-        className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+        className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {navFAQ}
       </a>
       <Link
         href={hasSession ? '/dashboard' : '/login'}
         onClick={() => setOpen(false)}
-        className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+        className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {hasSession ? dashboard : signIn}
       </Link>
@@ -117,7 +117,7 @@ export function LandingNav({
         {/* Mobile hamburger */}
         <button
           onClick={() => setOpen(!open)}
-          className="text-fl-muted-2 hover:text-fl-fg md:hidden"
+          className="text-fl-muted-2 hover:text-fl-fg md:hidden rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           aria-label="Toggle menu"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

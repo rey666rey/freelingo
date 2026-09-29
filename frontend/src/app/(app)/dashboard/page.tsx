@@ -194,14 +194,14 @@ export default function DashboardPage() {
   if (loadError) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-        <p className="text-fl-muted-2 font-mono text-sm">{tError('body')}</p>
+        <p className="text-fl-muted-2 font-sans text-sm">{tError('body')}</p>
         <button
           onClick={() => {
             setLoadError(false)
             setLoading(true)
             loadData()
           }}
-          className="text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+          className="text-fl-accent font-sans text-xs underline"
         >
           {tError('retry')}
         </button>
@@ -239,26 +239,26 @@ export default function DashboardPage() {
     <>
       <OnboardingTour />
       <WhatsNew />
-      <div className="mx-auto max-w-4xl p-6">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
         {/* Header */}
-        <div className="border-fl-border mb-6 border-b pb-4">
-          <p className="text-fl-label text-fl-muted-2 mb-1 font-mono tracking-widest uppercase">
+        <div className="mb-8">
+          <p className="text-fl-label text-fl-muted-2 mb-1 font-sans">
             {t('welcomeBack')}
           </p>
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <h1 className="text-fl-fg font-mono text-2xl font-bold tracking-tight">
+              <h1 className="text-fl-fg font-sans text-[26px] font-medium tracking-tight">
                 {user?.displayName || user?.username}
               </h1>
               {activeLanguage && (
-                <p className="text-fl-muted-1 mt-2 font-mono text-sm">
+                <p className="text-fl-muted-1 mt-2 font-sans text-sm">
                   {tTarget(activeLanguage.code)}
                   {cefrLevel ? ` (${cefrLevel})` : ''}
                 </p>
               )}
             </div>
             {hasPlan && totalDays > 0 && (
-              <p className="text-fl-hint text-fl-muted-2 font-mono tracking-widest uppercase">
+              <p className="text-fl-hint text-fl-muted-2 font-sans">
                 {t('dayProgress', {
                   current: Math.min(progressDay + 1, totalDays),
                   total: totalDays,
@@ -271,13 +271,13 @@ export default function DashboardPage() {
         <DashboardAnnouncement />
 
         {/* Next step */}
-        <div className="border-fl-border bg-fl-surface mb-8 border p-5">
+        <div className="border-fl-border bg-fl-surface mb-6 rounded-xl border p-6 sm:p-8">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <p className="text-fl-label text-fl-muted-2 font-sans">
               {t('nextStep')}
             </p>
             {hasPlan && todayLessons.length > 0 && (
-              <div className="text-fl-caption font-mono">
+              <div className="text-fl-caption font-sans">
                 <p className="text-fl-muted-1">{t('planDayGoal')}</p>
                 <p className="text-fl-fg mt-1">
                   {t('completedToday', {
@@ -291,62 +291,65 @@ export default function DashboardPage() {
           {!hasPlan ? (
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="text-fl-fg font-mono text-xl font-bold tracking-tight">
+                <h2 className="text-fl-fg font-sans text-xl font-medium tracking-tight">
                   {t('startWithAssessment')}
                 </h2>
-                <p className="text-fl-muted-2 mt-2 max-w-xl font-mono text-sm">
+                <p className="text-fl-muted-2 mt-2 max-w-xl font-sans text-sm">
                   {t('assessmentCreatesPlan')}
                 </p>
               </div>
-              <Link href="/assessment">
-                <button className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-                  {t('takeAssessmentArrow')}
-                </button>
+              <Link
+                href="/assessment"
+                className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground focus-visible:outline-fl-fg inline-flex min-h-10 items-center justify-center rounded-lg px-4 py-2 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {t('takeAssessmentArrow')}
               </Link>
             </div>
           ) : nextLesson ? (
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-fl-hint text-fl-muted-2 mb-2 font-mono tracking-widest uppercase">
+                <p className="text-fl-hint text-fl-muted-2 mb-2 font-sans">
                   {t('lessonReady')}
                 </p>
-                <h2 className="text-fl-fg font-mono text-xl font-bold tracking-tight">
+                <h2 className="text-fl-fg font-sans text-xl font-medium tracking-tight">
                   {nextLesson.title}
                 </h2>
-                <p className="text-fl-muted-2 mt-2 font-mono text-sm">
+                <p className="text-fl-muted-2 mt-2 font-sans text-sm">
                   {tPlan(`lessonTypes.${nextLesson.lessonType}`)} ·{' '}
                   {nextLesson.estimatedMinutes}min
                 </p>
               </div>
-              <Link href={`/lesson/${nextLesson.id}`}>
-                <button className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-                  {t('startLesson')}
-                </button>
+              <Link
+                href={`/lesson/${nextLesson.id}`}
+                className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground focus-visible:outline-fl-fg inline-flex min-h-10 items-center justify-center rounded-lg px-4 py-2 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {t('startLesson')}
               </Link>
             </div>
           ) : (
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="text-fl-fg font-mono text-xl font-bold tracking-tight">
+                <h2 className="text-fl-fg font-sans text-xl font-medium tracking-tight">
                   {t('allCaughtUp')}
                 </h2>
-                <p className="text-fl-muted-2 mt-2 font-mono text-sm">
+                <p className="text-fl-muted-2 mt-2 font-sans text-sm">
                   {pendingCount > 0
                     ? t('pendingStillAvailable', { count: pendingCount })
                     : t('noPendingToday')}
                 </p>
               </div>
-              <Link href="/plan">
-                <button className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-                  {t('goToMyPlan')}
-                </button>
+              <Link
+                href="/plan"
+                className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground focus-visible:outline-fl-fg inline-flex min-h-10 items-center justify-center rounded-lg px-4 py-2 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {t('goToMyPlan')}
               </Link>
             </div>
           )}
         </div>
 
         {/* Stats row */}
-        <div className="bg-fl-border mb-8 grid grid-cols-2 gap-px sm:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             { label: t('streak'), value: `${streak}d`, accent: streak > 0 },
             { label: t('xp'), value: xp, accent: false },
@@ -369,17 +372,20 @@ export default function DashboardPage() {
                   : t('noExercisesYet'),
             },
           ].map((stat) => (
-            <div key={stat.label} className="bg-fl-surface px-5 py-5">
-              <p className="text-fl-caption text-fl-muted-1 mb-2 font-mono tracking-widest uppercase">
+            <div
+              key={stat.label}
+              className="border-fl-border bg-fl-surface rounded-xl border p-5"
+            >
+              <p className="text-fl-caption text-fl-muted-1 mb-2 font-sans">
                 {stat.label}
               </p>
               <p
-                className={`font-mono text-3xl font-bold tracking-tight ${stat.accent ? 'text-fl-accent' : 'text-fl-fg'}`}
+                className={`font-sans text-3xl font-medium tracking-tight ${stat.accent ? 'text-fl-accent' : 'text-fl-fg'}`}
               >
                 {stat.value}
               </p>
               {'detail' in stat && stat.detail && (
-                <p className="text-fl-caption text-fl-muted-1 mt-2 font-mono">
+                <p className="text-fl-caption text-fl-muted-1 mt-2 font-sans">
                   {stat.detail}
                 </p>
               )}
@@ -387,18 +393,18 @@ export default function DashboardPage() {
           ))}
         </div>
 
-        <div className="bg-fl-border mb-8 grid gap-px sm:grid-cols-2">
+        <div className="mb-6 grid gap-4 lg:grid-cols-2">
           {/* Plan progress */}
-          <div className="bg-fl-surface p-5">
+          <div className="border-fl-border bg-fl-surface rounded-xl border p-5">
             <div className="mb-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <span className="text-fl-label text-fl-muted-2">●</span>
-                <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+                <span className="text-fl-label text-fl-muted-2 font-sans">
                   {t('planProgress')}
                 </span>
               </div>
               {hasPlan && totalDays > 0 && (
-                <span className="text-fl-caption text-fl-muted-1 shrink-0 font-mono tracking-widest">
+                <span className="text-fl-caption text-fl-muted-1 shrink-0 font-sans tracking-widest">
                   {planCompletion}%
                 </span>
               )}
@@ -411,20 +417,20 @@ export default function DashboardPage() {
                     style={{ width: `${planCompletion}%` }}
                   />
                 </div>
-                <div className="bg-fl-border grid grid-cols-2 gap-px">
-                  <div className="bg-fl-bg p-3">
-                    <p className="text-fl-hint text-fl-muted-2 mb-1 font-mono tracking-widest uppercase">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-fl-surface-2 rounded-lg p-3">
+                    <p className="text-fl-hint text-fl-muted-2 mb-1 font-sans">
                       {t('currentDay')}
                     </p>
-                    <p className="text-fl-fg font-mono text-lg font-bold">
+                    <p className="text-fl-fg font-sans text-lg font-medium">
                       {Math.min(progressDay + 1, totalDays)} / {totalDays}
                     </p>
                   </div>
-                  <div className="bg-fl-bg p-3">
-                    <p className="text-fl-hint text-fl-muted-2 mb-1 font-mono tracking-widest uppercase">
+                  <div className="bg-fl-surface-2 rounded-lg p-3">
+                    <p className="text-fl-hint text-fl-muted-2 mb-1 font-sans">
                       {t('daysRemaining')}
                     </p>
-                    <p className="text-fl-fg font-mono text-lg font-bold">
+                    <p className="text-fl-fg font-sans text-lg font-medium">
                       {daysRemaining}
                     </p>
                   </div>
@@ -432,16 +438,16 @@ export default function DashboardPage() {
                 {vocabularyTotal > 0 && (
                   <div className="mt-4">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-fl-hint text-fl-muted-2 font-mono tracking-widest uppercase">
+                      <p className="text-fl-hint text-fl-muted-2 font-sans">
                         {t('vocabularyProgress', {
                           level: vocabularyLevel ?? cefrLevel ?? '',
                         })}
                       </p>
-                      <p className="text-fl-label text-fl-muted-2 font-mono">
+                      <p className="text-fl-label text-fl-muted-2 font-sans">
                         {vocabularyProgressPct}%
                       </p>
                     </div>
-                    <p className="text-fl-caption text-fl-muted-1 mt-2 font-mono">
+                    <p className="text-fl-caption text-fl-muted-1 mt-2 font-sans">
                       {t('vocabularyWords', {
                         mastered: vocabularyMastered,
                         total: vocabularyTotal,
@@ -457,18 +463,18 @@ export default function DashboardPage() {
                 )}
               </>
             ) : (
-              <p className="text-fl-muted-2 font-mono text-xs">
+              <p className="text-fl-muted-2 font-sans text-xs">
                 {t('startWithAssessment')}
               </p>
             )}
           </div>
 
           {/* Today's lessons */}
-          <div className="bg-fl-surface p-5">
+          <div className="border-fl-border bg-fl-surface rounded-xl border p-5">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-fl-label text-fl-muted-2">●</span>
-                <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+                <span className="text-fl-label text-fl-muted-2 font-sans">
                   {t('today')}
                 </span>
               </div>
@@ -485,7 +491,7 @@ export default function DashboardPage() {
                   return (
                     <div
                       key={i}
-                      className={`border px-4 py-3 ${
+                      className={`rounded-lg border px-4 py-3 ${
                         isNext
                           ? 'border-fl-accent/60 bg-fl-accent/5'
                           : 'border-fl-border'
@@ -493,16 +499,16 @@ export default function DashboardPage() {
                     >
                       <div className="flex items-center justify-between gap-4">
                         <div>
-                          <p className="text-fl-fg font-mono text-xs">
+                          <p className="text-fl-fg font-sans text-xs">
                             {lesson.title}
                           </p>
-                          <p className="text-fl-label text-fl-muted-2 mt-0.5 font-mono tracking-wider uppercase">
+                          <p className="text-fl-label text-fl-muted-2 mt-0.5 font-sans">
                             {tPlan(`lessonTypes.${lesson.lessonType}`)} ·{' '}
                             {lesson.estimatedMinutes}min
                           </p>
                         </div>
                         {isDone ? (
-                          <span className="text-fl-label text-fl-muted-2 inline-flex items-center gap-1.5 font-mono tracking-widest uppercase">
+                          <span className="text-fl-label text-fl-muted-2 inline-flex items-center gap-1.5 font-sans">
                             <Check
                               className="size-4 shrink-0"
                               aria-hidden="true"
@@ -510,16 +516,15 @@ export default function DashboardPage() {
                             {t('lessonDone')}
                           </span>
                         ) : lesson.id ? (
-                          <Link href={`/lesson/${lesson.id}`}>
-                            <button
-                              className={`text-fl-caption focus-visible:outline-fl-fg px-3 py-1 font-mono tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                                isNext
-                                  ? 'text-fl-bg bg-fl-fg hover:bg-fl-fg/90 font-bold'
-                                  : 'text-fl-fg border-fl-border hover:border-fl-border-2 border'
-                              }`}
-                            >
-                              {t('startLesson')}
-                            </button>
+                          <Link
+                            href={`/lesson/${lesson.id}`}
+                            className={`text-fl-caption focus-visible:outline-fl-fg inline-flex min-h-9 items-center justify-center rounded-lg px-3 py-1 font-sans transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                              isNext
+                                ? 'bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground font-medium'
+                                : 'text-fl-fg border-fl-border hover:border-fl-border-2 border'
+                            }`}
+                          >
+                            {t('startLesson')}
                           </Link>
                         ) : null}
                       </div>
@@ -530,12 +535,12 @@ export default function DashboardPage() {
                   <button
                     onClick={skipDay}
                     disabled={skipping}
-                    className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+                    className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-sans transition-colors disabled:opacity-40"
                   >
                     {skipping ? '...' : t('skipDay')}
                   </button>
                   {skipError && (
-                    <p className="text-fl-error mt-1 font-mono text-xs">
+                    <p className="text-fl-error mt-1 font-sans text-xs">
                       {tError('title')}
                     </p>
                   )}
@@ -543,14 +548,15 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                <p className="text-fl-muted-2 font-mono text-xs">
+                <p className="text-fl-muted-2 font-sans text-xs">
                   {hasPlan ? t('allCaughtUp') : t('startWithAssessment')}
                 </p>
                 {!hasPlan && (
-                  <Link href="/assessment">
-                    <button className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-                      {t('takeAssessmentArrow')}
-                    </button>
+                  <Link
+                    href="/assessment"
+                    className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground focus-visible:outline-fl-fg inline-flex min-h-10 items-center justify-center rounded-lg px-4 py-2 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    {t('takeAssessmentArrow')}
                   </Link>
                 )}
               </div>
@@ -558,15 +564,15 @@ export default function DashboardPage() {
           </div>
 
           {/* Recent performance */}
-          <div className="bg-fl-surface p-5 sm:col-span-2">
+          <div className="border-fl-border bg-fl-surface rounded-xl border p-5 lg:col-span-2">
             <div className="mb-4">
               <div className="mb-2 flex items-center gap-2">
                 <span className="text-fl-label text-fl-muted-2">●</span>
-                <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+                <span className="text-fl-label text-fl-muted-2 font-sans">
                   {t('recentPerformance')}
                 </span>
               </div>
-              <p className="text-fl-muted-3 font-mono text-xs">
+              <p className="text-fl-muted-3 font-sans text-xs">
                 {t('recentPerformanceDescription')}
               </p>
             </div>
@@ -575,14 +581,14 @@ export default function DashboardPage() {
                 {skillEntries.map(({ skill, value }) => (
                   <div key={skill}>
                     <div className="mb-1 flex justify-between">
-                      <span className="text-fl-label text-fl-muted-1 font-mono tracking-widest uppercase">
+                      <span className="text-fl-label text-fl-muted-1 font-sans">
                         {tPlan(`lessonTypes.${skill}`)}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                        <span className="text-fl-label text-fl-muted-3 font-sans">
                           {getPerformanceLabel(value)}
                         </span>
-                        <span className="text-fl-label text-fl-muted-2 font-mono">
+                        <span className="text-fl-label text-fl-muted-2 font-sans">
                           {Math.round(value * 100)}%
                         </span>
                       </div>
@@ -597,7 +603,7 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-fl-muted-2 font-mono text-xs">
+              <p className="text-fl-muted-2 font-sans text-xs">
                 {t('noSkills')}
               </p>
             )}
@@ -605,14 +611,14 @@ export default function DashboardPage() {
         </div>
 
         {showPremiumBanner && (
-          <div className="border-fl-border bg-fl-surface mb-6 border p-5">
+          <div className="border-fl-border bg-fl-surface mb-6 rounded-xl border p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex gap-3">
-                <span className="text-fl-accent font-mono text-sm leading-none">
+                <span className="text-fl-accent font-sans text-sm leading-none">
                   ★
                 </span>
                 <div>
-                  <p className="text-fl-label text-fl-muted-2 mb-2 font-mono tracking-widest uppercase">
+                  <p className="text-fl-label text-fl-muted-2 mb-2 font-sans">
                     {freemiumTrialActive
                       ? t('freemiumTrialTitle', { days: freemiumTrialDaysLeft })
                       : t(
@@ -621,7 +627,7 @@ export default function DashboardPage() {
                             : 'premiumBannerTitle'
                         )}
                   </p>
-                  <p className="text-fl-muted-2 font-mono text-xs leading-relaxed">
+                  <p className="text-fl-muted-2 font-sans text-xs leading-relaxed">
                     {freemiumTrialActive
                       ? t('freemiumTrialDesc', { days: freemiumTrialDaysLeft })
                       : paymentRecovery
@@ -635,7 +641,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               {!freemiumTrialActive && (
-                <span className="text-fl-label text-fl-accent border-fl-accent/30 border px-3 py-1.5 font-mono tracking-widest whitespace-nowrap uppercase">
+                <span className="text-fl-label text-fl-accent border-fl-accent/30 border px-3 py-1.5 font-sans tracking-widest whitespace-nowrap uppercase">
                   {paymentRecovery
                     ? t('premiumBannerPastDueCta')
                     : t(
@@ -652,12 +658,12 @@ export default function DashboardPage() {
                   <button
                     onClick={handleManageSubscription}
                     disabled={portalLoading}
-                    className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full px-4 py-2.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50 sm:w-auto"
+                    className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground w-full px-4 py-2.5 font-sans text-sm font-medium transition-colors disabled:opacity-50 sm:w-auto"
                   >
                     {portalLoading ? '...' : tBilling('updatePayment')}
                   </button>
                   {portalError && (
-                    <p className="text-fl-hint mt-3 font-mono text-red-500">
+                    <p className="text-fl-hint mt-3 font-sans text-red-500">
                       {portalError}
                     </p>
                   )}
@@ -671,33 +677,32 @@ export default function DashboardPage() {
         {/* Quick actions */}
         <div className="flex flex-wrap gap-2">
           {hasPlan && (
-            <Link href="/plan">
-              <button className="text-fl-bg bg-fl-fg hover:bg-fl-accent/90 px-4 py-2 font-mono text-sm tracking-widest uppercase transition-colors">
-                {t('goToMyPlan')}
-              </button>
+            <Link
+              href="/plan"
+              className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground inline-flex min-h-10 items-center justify-center rounded-lg px-4 py-2 font-sans text-sm transition-colors"
+            >
+              {t('goToMyPlan')}
             </Link>
           )}
           {pendingCount > 0 && (
-            <Link href="/plan">
-              <button className="text-fl-fg border-fl-accent/50 hover:border-fl-accent border px-4 py-2 font-mono text-xs tracking-widest uppercase transition-colors">
-                {pendingCount} {t('pendingLessons')} →
-              </button>
+            <Link
+              href="/plan"
+              className="text-fl-fg border-fl-accent/50 hover:border-fl-accent inline-flex min-h-10 items-center justify-center rounded-lg border px-4 py-2 font-sans text-xs transition-colors"
+            >
+              {pendingCount} {t('pendingLessons')} →
             </Link>
           )}
-          <Link href="/flashcards">
-            <button className="text-fl-fg border-fl-border hover:border-fl-border-2 border px-4 py-2 font-mono text-xs tracking-widest uppercase transition-colors">
-              {tNav('flashcards')}
-            </button>
+          <Link
+            href="/chat"
+            className="text-fl-fg border-fl-border hover:border-fl-border-2 inline-flex min-h-10 items-center justify-center rounded-lg border px-4 py-2 font-sans text-xs transition-colors"
+          >
+            {tNav('tutor')}
           </Link>
-          <Link href="/chat">
-            <button className="text-fl-fg border-fl-border hover:border-fl-border-2 border px-4 py-2 font-mono text-xs tracking-widest uppercase transition-colors">
-              {tNav('tutor')}
-            </button>
-          </Link>
-          <Link href="/assessment">
-            <button className="text-fl-fg border-fl-border hover:border-fl-border-2 border px-4 py-2 font-mono text-xs tracking-widest uppercase transition-colors">
-              {tNav('assessment')}
-            </button>
+          <Link
+            href="/assessment"
+            className="text-fl-fg border-fl-border hover:border-fl-border-2 inline-flex min-h-10 items-center justify-center rounded-lg border px-4 py-2 font-sans text-xs transition-colors"
+          >
+            {tNav('assessment')}
           </Link>
         </div>
       </div>

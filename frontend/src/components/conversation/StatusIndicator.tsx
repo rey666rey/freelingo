@@ -60,11 +60,11 @@ export default function StatusIndicator({
   return (
     <div className="flex items-center gap-2">
       <span
-        className={`text-fl-label ${dotClass} ${pulse ? 'animate-pulse' : ''}`}
+        className={`text-sm ${dotClass}  ${pulse ? 'animate-pulse' : ''}`}
       >
         ●
       </span>
-      <span className="text-fl-fg font-mono text-xs font-semibold tracking-wide uppercase">
+      <span className="text-fl-fg font-sans text-xs font-semibold">
         {label}
       </span>
     </div>

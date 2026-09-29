@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { apiFetch } from '@/lib/api'
+import { FLASHCARDS_ENABLED } from '@/lib/features'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -38,44 +39,46 @@ export function WordTooltip({
     wordSaveError: string
   }
 }) {
+  if (!FLASHCARDS_ENABLED) return null
+
   return (
     <div
       style={{ left: pos.x, top: pos.y }}
       className="pointer-events-auto fixed z-50 -translate-x-1/2 -translate-y-full"
     >
-      <div className="border-fl-border bg-fl-surface flex items-center gap-3 border px-3 py-2 font-mono text-xs shadow-lg">
+      <div className="border-fl-border bg-fl-surface flex items-center gap-3 border px-3 py-2 font-sans text-sm shadow-lg rounded-xl">
         <span className="text-fl-fg font-bold">{word}</span>
         {saveState === 'idle' && (
           <button
             onClick={onSave}
-            className="text-fl-muted-2 hover:text-fl-fg border-fl-border border px-2 py-0.5 tracking-widest uppercase transition-colors"
+            className="text-fl-muted-2 hover:text-fl-fg border-fl-border border px-2 py-0.5 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {labels.saveWord}
           </button>
         )}
         {saveState === 'saving' && (
-          <span className="text-fl-muted-3 animate-pulse tracking-widest uppercase">
+          <span className="text-fl-muted-3 animate-pulse">
             ...
           </span>
         )}
         {saveState === 'saved' && (
-          <span className="tracking-widest text-green-400 uppercase">
+          <span className="text-green-400">
             ✓ {labels.wordSaved}
           </span>
         )}
         {saveState === 'exists' && (
-          <span className="text-fl-muted-2 tracking-widest uppercase">
+          <span className="text-fl-muted-2">
             ✓ {labels.wordAlreadySaved}
           </span>
         )}
         {saveState === 'error' && (
-          <span className="tracking-widest text-red-400 uppercase">
+          <span className="text-red-400">
             {labels.wordSaveError}
           </span>
         )}
         <button
           onClick={onDismiss}
-          className="text-fl-muted-3 hover:text-fl-fg ml-1 transition-colors"
+          className="text-fl-muted-3 hover:text-fl-fg ml-1 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           aria-label="dismiss"
         >
           ✕
@@ -135,6 +138,7 @@ export function useWordSave() {
   )
 
   function handleTextSelection(context: string, cefrLevel = 'B1') {
+    if (!FLASHCARDS_ENABLED) return
     const selectionId = ++selectionIdRef.current
     window.setTimeout(() => {
       if (selectionId !== selectionIdRef.current) return

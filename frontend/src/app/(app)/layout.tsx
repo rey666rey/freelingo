@@ -2,6 +2,20 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import {
+  House,
+  Route,
+  ChartNoAxesCombined,
+  MessageCircle,
+  Headphones,
+  BookOpen,
+  Mic,
+  ClipboardCheck,
+  Library,
+  Languages,
+  BookText,
+  Settings,
+} from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useAuthStore, isSubscribed } from '@/store/auth'
@@ -22,24 +36,25 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
   const mainNavItems = [
-    { href: '/dashboard', label: tNav('home') },
-    { href: '/plan', label: tNav('myPlan') },
-    { href: '/progress', label: tNav('progress') },
-    { href: '/flashcards', label: tNav('flashcards') },
-    { href: '/chat', label: tNav('tutor') },
-    { href: '/listening', label: tNav('listening') },
-    { href: '/reading', label: tNav('reading') },
-    { href: '/conversation', label: tNav('conversation') },
-    { href: '/assessment', label: tNav('assessment') },
+    { href: '/dashboard', label: tNav('home'), icon: House },
+    { href: '/plan', label: tNav('myPlan'), icon: Route },
+    { href: '/progress', label: tNav('progress'), icon: ChartNoAxesCombined },
+    { href: '/chat', label: tNav('tutor'), icon: MessageCircle },
+    { href: '/listening', label: tNav('listening'), icon: Headphones },
+    { href: '/reading', label: tNav('reading'), icon: BookOpen },
+    { href: '/conversation', label: tNav('conversation'), icon: Mic },
+    { href: '/assessment', label: tNav('assessment'), icon: ClipboardCheck },
   ]
 
   const resourceNavItems = [
-    { href: '/grammar', label: tNav('grammar') },
-    { href: '/vocabulary', label: tNav('vocabulary') },
-    { href: '/phrasebook', label: tNav('phrasebook') },
+    { href: '/grammar', label: tNav('grammar'), icon: Library },
+    { href: '/vocabulary', label: tNav('vocabulary'), icon: Languages },
+    { href: '/phrasebook', label: tNav('phrasebook'), icon: BookText },
   ]
 
-  const bottomNavItems = [{ href: '/settings', label: tNav('settings') }]
+  const bottomNavItems = [
+    { href: '/settings', label: tNav('settings'), icon: Settings },
+  ]
 
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
@@ -172,11 +187,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="bg-fl-bg flex min-h-screen md:h-screen md:overflow-hidden">
       {/* Sidebar */}
-      <aside className="border-fl-border bg-fl-bg hidden w-52 shrink-0 flex-col border-r px-0 py-0 md:flex">
+      <aside className="border-fl-border bg-sidebar hidden w-60 shrink-0 flex-col border-r px-0 py-0 md:flex">
         {/* Logo area */}
         <div className="border-fl-border flex items-center gap-2 border-b px-5 py-5">
           <span className="text-fl-label text-fl-muted-2">●</span>
-          <span className="text-fl-fg font-code text-sm font-bold tracking-widest uppercase">
+          <span className="text-fl-fg font-code text-sm font-bold">
             FreeLingo
           </span>
         </div>
@@ -187,7 +202,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 overflow-y-auto py-4">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {/* Main items */}
           {mainNavItems.map((item) => {
             const active =
@@ -196,17 +211,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-5 py-3 font-mono text-sm tracking-wide wrap-anywhere transition-colors ${
+                aria-current={active ? 'page' : undefined}
+                className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   active
-                    ? 'text-fl-fg bg-fl-surface-2 border-fl-accent border-l-2'
-                    : 'text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface border-l-2 border-transparent'
+                    ? 'text-fl-fg bg-fl-surface-2 font-medium'
+                    : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
                 }`}
               >
-                <span
-                  className={`text-fl-label ${active ? 'text-fl-accent' : 'text-fl-muted-4'}`}
-                >
-                  ●
-                </span>
+                <item.icon className="size-4 shrink-0" aria-hidden="true" />
                 {item.label}
                 {showPremiumBadge && PREMIUM_HREFS.has(item.href) && (
                   <span className="text-fl-accent ml-auto text-xs">★</span>
@@ -219,7 +231,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="mt-2">
             <button
               onClick={() => setResourcesOpen((o) => !o)}
-              className="text-fl-muted-4 hover:text-fl-muted-2 flex w-full items-center justify-between border-l-2 border-transparent px-5 py-2 font-mono text-sm tracking-wide wrap-anywhere uppercase transition-colors"
+              aria-expanded={resourcesOpen}
+              className="text-fl-muted-4 hover:text-fl-muted-2 flex w-full items-center justify-between border-l-2 border-transparent px-5 py-2 font-sans text-sm tracking-wide wrap-anywhere transition-colors"
             >
               <span>{tNav('resources')}</span>
               <span className="text-fl-label">{resourcesOpen ? '▴' : '▾'}</span>
@@ -232,17 +245,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-3 py-2.5 pr-5 pl-8 font-mono text-sm tracking-wide wrap-anywhere transition-colors ${
+                    aria-current={active ? 'page' : undefined}
+                    className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg py-2 pr-3 pl-6 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 ${
                       active
-                        ? 'text-fl-fg bg-fl-surface-2 border-fl-accent border-l-2'
-                        : 'text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface border-l-2 border-transparent'
+                        ? 'text-fl-fg bg-fl-surface-2 font-medium'
+                        : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
                     }`}
                   >
-                    <span
-                      className={`text-fl-label ${active ? 'text-fl-accent' : 'text-fl-muted-4'}`}
-                    >
-                      ·
-                    </span>
+                    <item.icon className="size-4 shrink-0" aria-hidden="true" />
                     {item.label}
                   </Link>
                 )
@@ -258,17 +268,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 px-5 py-3 font-mono text-sm tracking-wide wrap-anywhere transition-colors ${
+                  aria-current={active ? 'page' : undefined}
+                  className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
                     active
-                      ? 'text-fl-fg bg-fl-surface-2 border-fl-accent border-l-2'
-                      : 'text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface border-l-2 border-transparent'
+                      ? 'text-fl-fg bg-fl-surface-2 font-medium'
+                      : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
                   }`}
                 >
-                  <span
-                    className={`text-fl-label ${active ? 'text-fl-fg' : 'text-fl-muted-4'}`}
-                  >
-                    ●
-                  </span>
+                  <item.icon className="size-4 shrink-0" aria-hidden="true" />
                   {item.label}
                 </Link>
               )
@@ -278,10 +285,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           {user?.role === 'admin' && (
             <Link
               href="/admin"
-              className={`flex items-center gap-3 px-5 py-3 font-mono text-sm tracking-wide wrap-anywhere transition-colors ${
+              className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
                 pathname.startsWith('/admin')
-                  ? 'text-fl-fg bg-fl-surface-2 border-fl-accent border-l-2'
-                  : 'text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface border-l-2 border-transparent'
+                  ? 'text-fl-fg bg-fl-surface-2 font-medium'
+                  : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
               }`}
             >
               <span className="text-fl-label text-fl-muted-4">●</span>
@@ -303,7 +310,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   className="h-full w-full object-cover"
                   fallback={
                     <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-                      <span className="text-fl-muted-1 font-mono text-xs select-none">
+                      <span className="text-fl-muted-1 font-sans text-xs select-none">
                         {(user?.displayName ||
                           user?.username ||
                           '?')[0].toUpperCase()}
@@ -313,7 +320,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 />
               ) : (
                 <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-                  <span className="text-fl-muted-1 font-mono text-xs select-none">
+                  <span className="text-fl-muted-1 font-sans text-xs select-none">
                     {(user?.displayName ||
                       user?.username ||
                       '?')[0].toUpperCase()}
@@ -322,14 +329,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               )}
             </div>
             <div className="min-w-0">
-              <p className="text-fl-caption text-fl-muted-2 truncate font-mono tracking-widest uppercase">
+              <p className="text-fl-caption text-fl-muted-2 truncate font-sans">
                 {user?.displayName || user?.username}
               </p>
-              <p className="text-fl-label text-fl-muted-4 truncate font-mono">
+              <p className="text-fl-label text-fl-muted-4 truncate font-sans">
                 @{user?.username?.toLowerCase()}
               </p>
               {trialDaysLeft > 0 && (
-                <p className="text-fl-label text-fl-accent truncate font-mono text-xs">
+                <p className="text-fl-label text-fl-accent truncate font-sans text-xs">
                   ★ {tBilling('trialDays', { days: trialDaysLeft })}
                 </p>
               )}
@@ -340,7 +347,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </p>
           <button
             onClick={() => setLogoutConfirm(true)}
-            className="text-fl-muted-2 hover:text-fl-fg w-full text-left font-mono text-xs tracking-widest uppercase transition-colors"
+            className="text-fl-muted-2 hover:text-fl-fg w-full text-left font-sans text-xs transition-colors"
           >
             {tCommon('logout')}
           </button>
@@ -350,12 +357,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Mobile top bar */}
       <div className="border-fl-border bg-fl-bg fixed top-0 right-0 left-0 z-50 border-b md:hidden">
         <div className="flex items-center justify-between px-4 py-3">
-          <span className="text-fl-fg font-code text-xs font-bold tracking-widest uppercase">
+          <span className="text-fl-fg font-code text-xs font-bold">
             FreeLingo
           </span>
           <button
             onClick={() => setMobileMenuOpen((o) => !o)}
-            className="text-fl-muted-2 hover:text-fl-fg p-1 font-mono transition-colors"
+            aria-expanded={mobileMenuOpen}
+            className="text-fl-muted-2 hover:text-fl-fg p-1 font-sans transition-colors"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           >
             <span className="text-base leading-none">
@@ -377,18 +385,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-5 py-3 font-mono text-sm tracking-wide wrap-anywhere uppercase transition-colors ${
+                  className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
                     active
-                      ? 'text-fl-fg bg-fl-surface-2 border-fl-accent border-l-2'
-                      : 'text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface border-l-2 border-transparent'
+                      ? 'text-fl-fg bg-fl-surface-2 font-medium'
+                      : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
                   }`}
                 >
-                  <span
-                    className={`text-fl-label ${active ? 'text-fl-fg' : 'text-fl-muted-4'}`}
-                  >
-                    ●
-                  </span>
+                  <item.icon className="size-4 shrink-0" aria-hidden="true" />
                   {item.label}
                   {showPremiumBadge && PREMIUM_HREFS.has(item.href) && (
                     <span className="text-fl-accent ml-auto text-xs">★</span>
@@ -401,7 +406,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div>
               <button
                 onClick={() => setResourcesOpen((o) => !o)}
-                className="text-fl-muted-4 hover:text-fl-muted-2 flex w-full items-center justify-between border-l-2 border-transparent px-5 py-2 font-mono text-sm tracking-wide wrap-anywhere uppercase transition-colors"
+                aria-expanded={resourcesOpen}
+                className="text-fl-muted-4 hover:text-fl-muted-2 flex w-full items-center justify-between border-l-2 border-transparent px-5 py-2 font-sans text-sm tracking-wide wrap-anywhere transition-colors"
               >
                 <span>{tNav('resources')}</span>
                 <span className="text-fl-label">
@@ -417,18 +423,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     <Link
                       key={item.href}
                       href={item.href}
+                      aria-current={active ? 'page' : undefined}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center gap-3 py-2.5 pr-5 pl-8 font-mono text-sm tracking-wide wrap-anywhere uppercase transition-colors ${
+                      className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg py-2 pr-3 pl-6 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 ${
                         active
-                          ? 'text-fl-fg bg-fl-surface-2 border-fl-accent border-l-2'
-                          : 'text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface border-l-2 border-transparent'
+                          ? 'text-fl-fg bg-fl-surface-2 font-medium'
+                          : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
                       }`}
                     >
-                      <span
-                        className={`text-fl-label ${active ? 'text-fl-fg' : 'text-fl-muted-4'}`}
-                      >
-                        ·
-                      </span>
+                      <item.icon
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                      />
                       {item.label}
                     </Link>
                   )
@@ -443,18 +449,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-5 py-3 font-mono text-sm tracking-wide wrap-anywhere uppercase transition-colors ${
+                  className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
                     active
-                      ? 'text-fl-fg bg-fl-surface-2 border-fl-accent border-l-2'
-                      : 'text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface border-l-2 border-transparent'
+                      ? 'text-fl-fg bg-fl-surface-2 font-medium'
+                      : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
                   }`}
                 >
-                  <span
-                    className={`text-fl-label ${active ? 'text-fl-fg' : 'text-fl-muted-4'}`}
-                  >
-                    ●
-                  </span>
+                  <item.icon className="size-4 shrink-0" aria-hidden="true" />
                   {item.label}
                 </Link>
               )
@@ -464,10 +467,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <Link
                 href="/admin"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-5 py-3 font-mono text-sm tracking-wide wrap-anywhere uppercase transition-colors ${
+                className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   pathname.startsWith('/admin')
-                    ? 'text-fl-fg bg-fl-surface-2 border-fl-accent border-l-2'
-                    : 'text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface border-l-2 border-transparent'
+                    ? 'text-fl-fg bg-fl-surface-2 font-medium'
+                    : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
                 }`}
               >
                 <span className="text-fl-label text-fl-muted-4">●</span>
@@ -486,7 +489,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       className="h-full w-full object-cover"
                       fallback={
                         <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-                          <span className="text-fl-hint text-fl-muted-1 font-mono select-none">
+                          <span className="text-fl-hint text-fl-muted-1 font-sans select-none">
                             {(user?.displayName ||
                               user?.username ||
                               '?')[0].toUpperCase()}
@@ -496,7 +499,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     />
                   ) : (
                     <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-                      <span className="text-fl-hint text-fl-muted-1 font-mono select-none">
+                      <span className="text-fl-hint text-fl-muted-1 font-sans select-none">
                         {(user?.displayName ||
                           user?.username ||
                           '?')[0].toUpperCase()}
@@ -505,16 +508,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-fl-caption text-fl-muted-2 truncate font-mono tracking-widest uppercase">
+                  <p className="text-fl-caption text-fl-muted-2 truncate font-sans">
                     {user?.displayName || user?.username}
                   </p>
-                  <p className="text-fl-label text-fl-muted-4 truncate font-mono">
+                  <p className="text-fl-label text-fl-muted-4 truncate font-sans">
                     @{user?.username?.toLowerCase()}
                   </p>
                 </div>
               </div>
               {trialDaysLeft > 0 && (
-                <p className="text-fl-label text-fl-accent mb-2 font-mono text-xs">
+                <p className="text-fl-label text-fl-accent mb-2 font-sans text-xs">
                   ★ {tBilling('trialDays', { days: trialDaysLeft })}
                 </p>
               )}
@@ -526,7 +529,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   setMobileMenuOpen(false)
                   setLogoutConfirm(true)
                 }}
-                className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+                className="text-fl-muted-2 hover:text-fl-fg font-sans text-xs transition-colors"
               >
                 {tCommon('logout')}
               </button>
@@ -536,21 +539,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Main */}
-      <main className="flex min-h-[100dvh] flex-1 flex-col overflow-hidden pt-14 md:min-h-screen md:pt-0">
+      <main className="flex min-h-[100dvh] min-w-0 flex-1 flex-col overflow-hidden pt-14 md:min-h-screen md:pt-0">
         {/* Email verification banner */}
         {user && user.is_verified === false && (
           <div className="border-fl-border bg-fl-surface flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2">
-            <span className="text-fl-muted-1 font-mono text-xs tracking-wide">
+            <span className="text-fl-muted-1 font-sans text-xs tracking-wide">
               ● {tCommon('verifyEmailBanner')}
             </span>
             {resendSent ? (
-              <span className="text-fl-muted-2 font-mono text-xs">
+              <span className="text-fl-muted-2 font-sans text-xs">
                 {tCommon('verifyEmailSent')}
               </span>
             ) : (
               <button
                 onClick={handleResendVerification}
-                className="text-fl-accent font-mono text-xs underline transition-all hover:no-underline"
+                className="text-fl-accent font-sans text-xs underline transition-all hover:no-underline"
               >
                 {tCommon('resendVerification')}
               </button>

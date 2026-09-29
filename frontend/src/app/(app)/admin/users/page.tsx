@@ -431,7 +431,7 @@ export default function AdminUsersPage() {
   }
 
   const inputCls =
-    'w-full bg-fl-bg border border-fl-border px-4 py-3 font-mono text-xs text-fl-fg placeholder:text-fl-muted-4 focus:outline-none focus:border-fl-border-2 transition-colors'
+    'w-full bg-fl-bg border border-fl-border px-4 py-3 font-sans text-sm text-fl-fg placeholder:text-fl-muted-3 focus:outline-none focus:border-fl-border-2 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0'
 
   const hasFilters =
     searchTerm ||
@@ -454,7 +454,7 @@ export default function AdminUsersPage() {
             <button
               onClick={generateInvite}
               disabled={actionBusy === 'invite'}
-              className="border-fl-border text-fl-label text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+              className="border-fl-border text-sm text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center gap-2 border px-3 py-2 font-sans transition-colors disabled:opacity-40 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {actionBusy === 'invite' ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -465,7 +465,7 @@ export default function AdminUsersPage() {
             </button>
             <button
               onClick={openCreateUser}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-flex items-center gap-2 px-3 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+              className="inline-flex items-center gap-2 px-3 py-2 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <Plus className="size-3.5" aria-hidden="true" />
               {t('createUserBtn')}
@@ -477,14 +477,14 @@ export default function AdminUsersPage() {
       <AdminNav />
 
       {inviteUrl && (
-        <div className="border-fl-border bg-fl-surface border px-5 py-4">
+        <div className="border-fl-border bg-fl-surface border px-5 py-4 rounded-xl">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <p className="text-sm text-fl-muted-2 font-sans">
               {t('inviteLink')}
             </p>
             <button
               onClick={copyInvite}
-              className="border-fl-border text-fl-label text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center gap-2 border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors"
+              className="border-fl-border text-sm text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center gap-2 border px-3 py-1.5 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {inviteCopied ? (
                 <Check className="size-3.5" aria-hidden="true" />
@@ -494,25 +494,25 @@ export default function AdminUsersPage() {
               {inviteCopied ? t('inviteCopied') : t('copyLink')}
             </button>
           </div>
-          <p className="text-fl-muted-1 font-mono text-xs break-all">
+          <p className="text-fl-muted-1 font-sans text-sm break-all">
             {inviteUrl}
           </p>
-          <p className="text-fl-hint text-fl-muted-4 mt-2 font-mono">
+          <p className="text-sm text-fl-muted-2 mt-2 font-sans">
             {t('inviteExpiry')}
           </p>
         </div>
       )}
 
       {error && (
-        <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs">
+        <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-sans text-sm rounded-xl">
           {error}
         </div>
       )}
 
-      <div className="border-fl-border bg-fl-surface border">
+      <div className="border-fl-border bg-fl-surface border rounded-xl">
         <div className="border-fl-border flex flex-wrap items-center gap-2 border-b px-5 py-4">
-          <span className="text-fl-label text-fl-muted-2">●</span>
-          <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+          <span className="text-sm text-fl-muted-2">●</span>
+          <span className="text-sm text-fl-muted-2 font-sans">
             {t('users')}
           </span>
           {loading && (
@@ -521,7 +521,7 @@ export default function AdminUsersPage() {
               aria-hidden="true"
             />
           )}
-          <span className="text-fl-hint text-fl-muted-4 ml-auto font-mono tracking-widest uppercase">
+          <span className="text-xs text-fl-muted-2 ml-auto font-sans">
             {total} {t('total')}
           </span>
         </div>
@@ -545,12 +545,12 @@ export default function AdminUsersPage() {
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
-              className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 min-w-0 flex-1 border px-4 py-2 font-mono text-xs transition-colors focus:outline-none"
+              className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 min-w-0 flex-1 border px-4 py-2 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             />
             <button
               type="button"
               onClick={handleSearch}
-              className="bg-fl-bg border-fl-border text-fl-muted-3 hover:text-fl-fg hover:border-fl-border-2 -ml-px inline-flex w-10 shrink-0 items-center justify-center border transition-colors"
+              className="bg-fl-bg border-fl-border text-fl-muted-3 hover:text-fl-fg hover:border-fl-border-2 -ml-px inline-flex w-10 shrink-0 items-center justify-center border transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               aria-label={t('searchAction')}
             >
               <Search className="size-3.5" aria-hidden="true" />
@@ -559,7 +559,7 @@ export default function AdminUsersPage() {
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-mono text-xs transition-colors focus:outline-none"
+            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
             aria-label={t('roleFilter')}
           >
             <option value="">{t('allRoles')}</option>
@@ -572,7 +572,7 @@ export default function AdminUsersPage() {
           <select
             value={activeFilter}
             onChange={(e) => setActiveFilter(e.target.value)}
-            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-mono text-xs transition-colors focus:outline-none"
+            className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
             aria-label={t('statusFilter')}
           >
             <option value="">{t('allStatuses')}</option>
@@ -586,7 +586,7 @@ export default function AdminUsersPage() {
             <select
               value={subscriptionFilter}
               onChange={(e) => setSubscriptionFilter(e.target.value)}
-              className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-mono text-xs transition-colors focus:outline-none"
+              className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 appearance-none border px-4 py-2 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
               aria-label={t('subscriptionFilter')}
             >
               <option value="">{t('allSubscriptions')}</option>
@@ -601,7 +601,7 @@ export default function AdminUsersPage() {
             type="button"
             onClick={clearFilters}
             disabled={!hasFilters}
-            className="border-fl-border text-fl-label text-fl-muted-2 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center justify-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-30"
+            className="border-fl-border text-sm text-fl-muted-2 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center justify-center gap-2 border px-3 py-2 font-sans transition-colors disabled:cursor-not-allowed disabled:opacity-30 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <FilterX className="size-3.5" aria-hidden="true" />
             {t('clearFilters')}
@@ -609,7 +609,7 @@ export default function AdminUsersPage() {
         </div>
 
         {users.length === 0 ? (
-          <p className="text-fl-muted-2 px-6 py-10 text-center font-mono text-xs">
+          <p className="text-fl-muted-2 px-6 py-10 text-center font-sans text-sm">
             {t('noUsers')}
           </p>
         ) : (
@@ -619,31 +619,31 @@ export default function AdminUsersPage() {
                 <thead>
                   <tr className="border-fl-border border-b">
                     <th
-                      className={`text-fl-label text-fl-muted-4 px-5 py-3 text-left font-mono tracking-widest uppercase ${stripeEnabled ? 'w-[25%]' : 'w-[30%]'}`}
+                      className={`text-sm text-fl-muted-2 px-5 py-3 text-left font-sans ${stripeEnabled ? 'w-[25%]' : 'w-[30%]'}`}
                     >
                       {t('userColumn')}
                     </th>
                     <th
-                      className={`text-fl-label text-fl-muted-4 px-5 py-3 text-left font-mono tracking-widest uppercase ${stripeEnabled ? 'w-[25%]' : 'w-[30%]'}`}
+                      className={`text-sm text-fl-muted-2 px-5 py-3 text-left font-sans ${stripeEnabled ? 'w-[25%]' : 'w-[30%]'}`}
                     >
                       {t('fieldEmail')}
                     </th>
                     <th
-                      className={`text-fl-label text-fl-muted-4 px-5 py-3 text-left font-mono tracking-widest uppercase ${stripeEnabled ? 'w-[12.5%]' : 'w-[15%]'}`}
+                      className={`text-sm text-fl-muted-2 px-5 py-3 text-left font-sans ${stripeEnabled ? 'w-[12.5%]' : 'w-[15%]'}`}
                     >
                       {t('role')}
                     </th>
                     <th
-                      className={`text-fl-label text-fl-muted-4 px-5 py-3 text-left font-mono tracking-widest uppercase ${stripeEnabled ? 'w-[12.5%]' : 'w-[15%]'}`}
+                      className={`text-sm text-fl-muted-2 px-5 py-3 text-left font-sans ${stripeEnabled ? 'w-[12.5%]' : 'w-[15%]'}`}
                     >
                       {t('status')}
                     </th>
                     {stripeEnabled && (
-                      <th className="text-fl-label text-fl-muted-4 w-[15%] px-5 py-3 text-left font-mono tracking-widest uppercase">
+                      <th className="text-sm text-fl-muted-2 w-[15%] px-5 py-3 text-left font-sans">
                         {t('fieldSubscription')}
                       </th>
                     )}
-                    <th className="text-fl-label text-fl-muted-4 w-[10%] px-5 py-3 text-right font-mono tracking-widest uppercase">
+                    <th className="text-sm text-fl-muted-2 w-[10%] px-5 py-3 text-right font-sans">
                       {t('actions')}
                     </th>
                   </tr>
@@ -655,20 +655,20 @@ export default function AdminUsersPage() {
                       className="border-fl-border hover:bg-fl-bg/60 border-b last:border-0"
                     >
                       <td className="px-5 py-4 align-middle">
-                        <p className="text-fl-fg truncate font-mono text-sm">
+                        <p className="text-fl-fg truncate font-sans text-sm">
                           {u.display_name}
                         </p>
-                        <p className="text-fl-label text-fl-muted-3 truncate font-mono">
+                        <p className="text-sm text-fl-muted-3 truncate font-sans">
                           #{u.id} / @{u.username.toLowerCase()} /{' '}
                           {u.native_language}
                         </p>
                       </td>
-                      <td className="text-fl-muted-2 truncate px-5 py-4 align-middle font-mono text-xs">
+                      <td className="text-fl-muted-2 truncate px-5 py-4 align-middle font-sans text-sm">
                         {u.email || '—'}
                       </td>
                       <td className="px-5 py-4 align-middle">
                         <span
-                          className={`text-fl-hint border px-2 py-0.5 font-mono tracking-widest uppercase ${
+                          className={`text-xs border px-2 py-0.5 font-sans rounded-md ${
                             u.role === 'admin'
                               ? 'border-fl-fg/40 text-fl-fg'
                               : 'border-fl-border text-fl-muted-2'
@@ -679,7 +679,7 @@ export default function AdminUsersPage() {
                       </td>
                       <td className="px-5 py-4 align-middle">
                         <span
-                          className={`text-fl-hint border px-2 py-0.5 font-mono tracking-widest uppercase ${
+                          className={`text-xs border px-2 py-0.5 font-sans rounded-md ${
                             u.is_active
                               ? 'border-green-500/40 text-green-400'
                               : 'border-fl-error/30 text-fl-error-fg'
@@ -691,7 +691,7 @@ export default function AdminUsersPage() {
                       {stripeEnabled && (
                         <td className="px-5 py-4 align-middle">
                           <span
-                            className={`text-fl-hint border px-2 py-0.5 font-mono tracking-widest uppercase ${statusBadgeClass(u.subscription_status)}`}
+                            className={`text-xs border px-2 py-0.5 font-sans rounded-md ${statusBadgeClass(u.subscription_status)}`}
                           >
                             {subscriptionLabel(u.subscription_status, tBilling)}
                           </span>
@@ -701,7 +701,7 @@ export default function AdminUsersPage() {
                         <div className="flex justify-end gap-1">
                           <Link
                             href={`/admin/users/${u.id}`}
-                            className="border-fl-border text-fl-muted-2 hover:text-fl-fg hover:border-fl-border-2 inline-flex size-8 items-center justify-center border transition-colors"
+                            className="border-fl-border text-fl-muted-2 hover:text-fl-fg hover:border-fl-border-2 inline-flex size-8 items-center justify-center border transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                             aria-label={t('viewStats')}
                           >
                             <ExternalLink
@@ -712,7 +712,7 @@ export default function AdminUsersPage() {
                           <button
                             onClick={() => setActivePending(u)}
                             disabled={u.id === currentUserId}
-                            className={`inline-flex size-8 items-center justify-center border transition-colors ${
+                            className={`inline-flex size-8 items-center justify-center border transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                               u.id === currentUserId
                                 ? 'cursor-not-allowed opacity-20'
                                 : u.is_active
@@ -745,7 +745,7 @@ export default function AdminUsersPage() {
                           <button
                             onClick={() => setDeletePending(u)}
                             disabled={u.id === currentUserId}
-                            className="border-fl-error/30 text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex size-8 items-center justify-center border transition-colors disabled:cursor-not-allowed disabled:opacity-20"
+                            className="border-fl-error/30 text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex size-8 items-center justify-center border transition-colors disabled:cursor-not-allowed disabled:opacity-20 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                             aria-label={t('delete')}
                             title={
                               u.id === currentUserId
@@ -778,11 +778,11 @@ export default function AdminUsersPage() {
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-fl-fg font-mono text-sm">
+                      <span className="text-fl-fg font-sans text-sm">
                         {u.display_name}
                       </span>
                       <span
-                        className={`text-fl-hint border px-2 py-0.5 font-mono tracking-widest uppercase ${
+                        className={`text-xs border px-2 py-0.5 font-sans rounded-md ${
                           u.role === 'admin'
                             ? 'border-fl-fg/40 text-fl-fg'
                             : 'border-fl-border text-fl-muted-2'
@@ -791,7 +791,7 @@ export default function AdminUsersPage() {
                         {u.role === 'admin' ? t('roleAdmin') : t('roleUser')}
                       </span>
                       <span
-                        className={`text-fl-hint border px-2 py-0.5 font-mono tracking-widest uppercase ${
+                        className={`text-xs border px-2 py-0.5 font-sans rounded-md ${
                           u.is_active
                             ? 'border-green-500/40 text-green-400'
                             : 'border-fl-error/30 text-fl-error-fg'
@@ -800,14 +800,14 @@ export default function AdminUsersPage() {
                         {u.is_active ? t('active') : t('inactive')}
                       </span>
                     </div>
-                    <p className="text-fl-label text-fl-muted-2 font-mono break-all">
-                      <span className="text-fl-muted-4">#{u.id}</span> /{' '}
+                    <p className="text-sm text-fl-muted-2 font-sans break-all">
+                      <span className="text-fl-muted-2">#{u.id}</span> /{' '}
                       {u.username.toLowerCase()} {u.email ? `/ ${u.email}` : ''}{' '}
                       / {u.native_language}
                     </p>
                     {stripeEnabled && (
                       <span
-                        className={`text-fl-hint inline-flex border px-2 py-0.5 font-mono tracking-widest uppercase ${statusBadgeClass(u.subscription_status)}`}
+                        className={`text-xs inline-flex border px-2 py-0.5 font-sans rounded-md ${statusBadgeClass(u.subscription_status)}`}
                       >
                         {subscriptionLabel(u.subscription_status, tBilling)}
                       </span>
@@ -816,7 +816,7 @@ export default function AdminUsersPage() {
                   <div className="flex flex-wrap gap-2">
                     <Link
                       href={`/admin/users/${u.id}`}
-                      className="border-fl-border text-fl-label text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors"
+                      className="border-fl-border text-sm text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center gap-2 border px-3 py-2 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       <ExternalLink className="size-3.5" aria-hidden="true" />
                       {t('viewStats')}
@@ -824,7 +824,7 @@ export default function AdminUsersPage() {
                     <button
                       onClick={() => setActivePending(u)}
                       disabled={u.id === currentUserId}
-                      className={`text-fl-label inline-flex items-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors ${
+                      className={`text-sm inline-flex items-center gap-2 border px-3 py-2 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                         u.id === currentUserId
                           ? 'cursor-not-allowed opacity-20'
                           : u.is_active
@@ -843,7 +843,7 @@ export default function AdminUsersPage() {
                     <button
                       onClick={() => setDeletePending(u)}
                       disabled={u.id === currentUserId}
-                      className="border-fl-error/30 text-fl-label text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex items-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-20"
+                      className="border-fl-error/30 text-sm text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex items-center gap-2 border px-3 py-2 font-sans transition-colors disabled:cursor-not-allowed disabled:opacity-20 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       {actionBusy === `delete-${u.id}` && (
                         <Loader2
@@ -876,7 +876,7 @@ export default function AdminUsersPage() {
           onClick={() => setShowCreate(false)}
         >
           <div
-            className="border-fl-border bg-fl-surface max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto border shadow-2xl"
+            className="border-fl-border bg-fl-surface max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto border shadow-2xl rounded-xl"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -892,14 +892,14 @@ export default function AdminUsersPage() {
                   />
                   <h2
                     id="admin-create-user-title"
-                    className="text-fl-fg font-mono text-sm tracking-widest uppercase"
+                    className="text-fl-fg font-sans text-lg font-semibold tracking-tight"
                   >
                     {t('createUser')}
                   </h2>
                 </div>
                 <p
                   id="admin-create-user-description"
-                  className="text-fl-muted-2 mt-2 font-mono text-xs"
+                  className="text-fl-muted-2 mt-2 font-sans text-sm"
                 >
                   {t('createUserSheetDesc')}
                 </p>
@@ -907,7 +907,7 @@ export default function AdminUsersPage() {
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="text-fl-muted-2 hover:text-fl-fg p-1 transition-colors"
+                className="text-fl-muted-2 hover:text-fl-fg p-1 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 aria-label={tCommon('cancel')}
               >
                 <X className="size-4" aria-hidden="true" />
@@ -920,7 +920,7 @@ export default function AdminUsersPage() {
               className="space-y-4 px-6 py-5"
             >
               {error && (
-                <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs">
+                <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-sans text-sm rounded-xl">
                   {error}
                 </div>
               )}
@@ -951,7 +951,7 @@ export default function AdminUsersPage() {
                 },
               ].map(({ key, label, required, type }) => (
                 <label key={key} className="block">
-                  <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
+                  <span className="text-fl-muted-3 mb-1 block font-sans text-xs">
                     {label}
                   </span>
                   <input
@@ -981,7 +981,7 @@ export default function AdminUsersPage() {
                 </label>
               ))}
               <label className="block">
-                <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
+                <span className="text-fl-muted-3 mb-1 block font-sans text-xs">
                   {t('fieldNativeLanguage')}
                 </span>
                 <select
@@ -1001,7 +1001,7 @@ export default function AdminUsersPage() {
                 </select>
               </label>
               <label className="block">
-                <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
+                <span className="text-fl-muted-3 mb-1 block font-sans text-xs">
                   {t('fieldTargetLanguage')}
                 </span>
                 <select
@@ -1019,7 +1019,7 @@ export default function AdminUsersPage() {
                 </select>
               </label>
               <label className="block">
-                <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
+                <span className="text-fl-muted-3 mb-1 block font-sans text-xs">
                   {t('fieldRole')}
                 </span>
                 <select
@@ -1040,7 +1040,7 @@ export default function AdminUsersPage() {
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg border py-3 font-mono text-xs font-bold tracking-widest uppercase transition-colors"
+                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg border py-3 font-sans text-sm font-bold transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {tCommon('cancel')}
               </button>
@@ -1048,7 +1048,7 @@ export default function AdminUsersPage() {
                 type="submit"
                 form="admin-create-user-form"
                 disabled={createSaving}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-flex items-center justify-center gap-2 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 py-3 font-sans text-sm font-bold transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {createSaving && (
                   <Loader2

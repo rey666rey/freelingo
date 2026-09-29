@@ -122,7 +122,7 @@ export function DialogueAudioPlayer({
       onClick={handleClick}
       aria-label={state === 'playing' ? t('ariaStop') : t('ariaListen')}
       title={state === 'playing' ? t('stop') : t('listen')}
-      className={`border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg border px-3 py-2 font-mono text-xs tracking-widest uppercase transition-colors disabled:opacity-40 ${className}`}
+      className={`border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg border px-3 py-2 font-sans text-sm transition-colors disabled:opacity-40 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${className}`}
       disabled={state === 'loading'}
     >
       {label}

@@ -105,35 +105,35 @@ export default function MyLanguagesPage() {
       {/* Toast */}
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 top-16 z-50 flex justify-center">
-          <div className="animate-in fade-in slide-in-from-top-2 border-fl-border bg-fl-surface text-fl-muted-1 pointer-events-auto border px-4 py-2 font-mono text-xs tracking-widest uppercase shadow-lg">
+          <div className="animate-in fade-in slide-in-from-top-2 border-fl-border bg-fl-surface text-fl-muted-1 pointer-events-auto border px-4 py-2 font-sans text-sm shadow-lg rounded-xl">
             {toast}
           </div>
         </div>
       )}
 
       {/* Breadcrumb */}
-      <nav className="text-fl-label text-fl-muted-3 mb-8 flex items-center gap-2 font-mono">
+      <nav className="text-sm text-fl-muted-3 mb-8 flex items-center gap-2 font-sans">
         <Link
           href="/settings"
-          className="hover:text-fl-fg tracking-widest uppercase transition-colors"
+          className="hover:text-fl-fg transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {tSettings('title')}
         </Link>
         <span>›</span>
-        <span className="text-fl-fg tracking-widest uppercase">
+        <span className="text-fl-fg">
           {t('myLanguages')}
         </span>
       </nav>
 
       {/* Header + Add button */}
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-fl-fg font-mono text-xl font-bold tracking-widest uppercase">
+        <h1 className="text-fl-fg font-sans text-xl font-semibold tracking-tight">
           {t('myLanguages')}
         </h1>
         {unusedCodes.length > 0 && (
           <button
             onClick={() => setAddModalOpen(true)}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+            className="px-4 py-2 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             + {t('addLanguage')}
           </button>
@@ -144,8 +144,8 @@ export default function MyLanguagesPage() {
       {loading ? (
         <PageLoading />
       ) : userLanguages.length === 0 ? (
-        <div className="border-fl-border bg-fl-surface border px-6 py-10 text-center">
-          <p className="text-fl-muted-2 font-mono text-sm">
+        <div className="border-fl-border bg-fl-surface border px-6 py-10 text-center rounded-xl">
+          <p className="text-fl-muted-2 font-sans text-sm">
             {t('noLanguages')}
           </p>
         </div>
@@ -166,7 +166,7 @@ export default function MyLanguagesPage() {
               return (
                 <div
                   key={ulang.target_language}
-                  className={`bg-fl-surface border p-5 ${
+                  className={`bg-fl-surface border p-5 rounded-xl ${
                     isActive ? 'border-fl-accent/50' : 'border-fl-border'
                   }`}
                 >
@@ -181,15 +181,15 @@ export default function MyLanguagesPage() {
                         className="shrink-0 object-cover"
                       />
                     )}
-                    <span className="text-fl-fg flex-1 font-mono text-sm font-bold">
+                    <span className="text-fl-fg flex-1 font-sans text-sm font-bold">
                       {tTarget(ulang.target_language)}
                     </span>
                     {isActive ? (
-                      <span className="text-fl-label bg-fl-accent/20 text-fl-accent px-2 py-0.5 font-mono text-xs tracking-widest uppercase">
+                      <span className="text-sm bg-fl-accent/20 text-fl-accent px-2 py-0.5 font-sans text-xs">
                         {t('activeLanguage')}
                       </span>
                     ) : plan?.cefr_level ? (
-                      <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+                      <span className="text-sm text-fl-muted-2 font-sans">
                         {plan.cefr_level}
                       </span>
                     ) : null}
@@ -197,7 +197,7 @@ export default function MyLanguagesPage() {
 
                   {/* Stats */}
                   {plan && (
-                    <div className="text-fl-muted-1 mb-3 flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs">
+                    <div className="text-fl-muted-1 mb-3 flex flex-wrap gap-x-6 gap-y-1 font-sans text-sm">
                       <span>
                         {t('levelLabel')}: {plan.cefr_level ?? '—'}
                       </span>
@@ -225,7 +225,7 @@ export default function MyLanguagesPage() {
                     {isActive ? (
                       <button
                         onClick={() => router.push(`/plan`)}
-                        className="text-fl-label text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+                        className="text-sm text-fl-muted-2 hover:text-fl-fg font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       >
                         {t('viewDetails')} →
                       </button>
@@ -234,7 +234,7 @@ export default function MyLanguagesPage() {
                         <button
                           onClick={() => handleSwitch(ulang)}
                           disabled={switchingCode === ulang.target_language}
-                          className="text-fl-bg bg-fl-fg hover:bg-fl-accent/90 px-3 py-1 font-mono text-xs tracking-widest uppercase transition-colors disabled:opacity-40"
+                          className="hover:bg-fl-accent/90 px-3 py-1 font-sans text-sm transition-colors disabled:opacity-40 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         >
                           {switchingCode === ulang.target_language
                             ? '...'
@@ -243,7 +243,7 @@ export default function MyLanguagesPage() {
                         {hasMultiple && (
                           <button
                             onClick={() => setDeleteTarget(ulang)}
-                            className="text-fl-label text-fl-muted-3 hover:text-fl-error font-mono text-xs tracking-widest uppercase transition-colors"
+                            className="text-sm text-fl-muted-3 hover:text-fl-error font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                           >
                             {t('removeLanguage')}
                           </button>
@@ -260,8 +260,8 @@ export default function MyLanguagesPage() {
       {/* Add language modal */}
       {addModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-fl-bg border-fl-border w-full max-w-lg border p-6 shadow-xl">
-            <h2 className="text-fl-fg mb-4 font-mono text-sm font-bold tracking-widest uppercase">
+          <div className="bg-fl-bg border-fl-border w-full max-w-lg border p-6 shadow-xl rounded-xl">
+            <h2 className="text-fl-fg mb-4 font-sans text-lg font-semibold tracking-tight">
               {t('selectLanguage')}
             </h2>
             <TargetLanguageSelector
@@ -272,14 +272,14 @@ export default function MyLanguagesPage() {
             <div className="mt-5 flex justify-end gap-2">
               <button
                 onClick={() => setAddModalOpen(false)}
-                className="text-fl-label text-fl-muted-3 hover:text-fl-fg px-4 py-2 font-mono text-xs tracking-widest uppercase transition-colors"
+                className="text-sm text-fl-muted-3 hover:text-fl-fg px-4 py-2 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {tCommon('cancel')}
               </button>
               <button
                 onClick={handleAdd}
                 disabled={!addingCode}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+                className="px-4 py-2 font-sans text-sm font-bold transition-colors disabled:opacity-40 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('addLanguage')}
               </button>

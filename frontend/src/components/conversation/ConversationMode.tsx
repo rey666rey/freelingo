@@ -55,11 +55,11 @@ function QuotaBar({
   const exceeded = !unlimited && limit > 0 && used >= limit
   return (
     <div className="flex items-center gap-3">
-      <span className="text-fl-hint text-fl-muted-4 w-36 shrink-0 font-mono tracking-widest uppercase">
+      <span className="text-xs text-fl-muted-2 w-36 shrink-0 font-sans">
         {label}
       </span>
       {unlimited ? (
-        <span className="text-fl-hint text-fl-muted-2 font-mono">∞</span>
+        <span className="text-xs text-fl-muted-2 font-sans">∞</span>
       ) : (
         <>
           <div className="bg-fl-surface-2 h-1 flex-1 overflow-hidden">
@@ -69,7 +69,7 @@ function QuotaBar({
             />
           </div>
           <span
-            className={`text-fl-hint font-mono tabular-nums ${exceeded ? 'text-fl-error' : 'text-fl-muted-2'}`}
+            className={`text-xs font-sans tabular-nums ${exceeded ? 'text-fl-error' : 'text-fl-muted-2'}`}
           >
             {used}&thinsp;/&thinsp;{limit}
           </span>
@@ -121,18 +121,18 @@ function QuotaPill({
     <div className="w-full">
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`text-fl-hint flex w-full items-center justify-between border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
+        className={`text-sm flex w-full items-center justify-between border px-3 py-1.5 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
           alert
             ? 'border-fl-error/50 text-fl-error hover:border-fl-error'
             : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-muted-1'
         }`}
       >
         <span>● {text}</span>
-        <span className="text-fl-muted-4">{open ? '▴' : '▾'}</span>
+        <span className="text-fl-muted-2">{open ? '▴' : '▾'}</span>
       </button>
 
       {open && (
-        <div className="border-fl-border bg-fl-surface space-y-1.5 border border-t-0 px-4 py-3">
+        <div className="border-fl-border bg-fl-surface space-y-1.5 border border-t-0 px-4 py-3 rounded-xl">
           <QuotaBar
             label={t('quotaSessions')}
             used={quota.sessions_this_week}
@@ -193,21 +193,21 @@ function TrialPremiumCta() {
   }
 
   return (
-    <div className="border-fl-border bg-fl-surface mb-4 border p-5 text-center">
-      <p className="text-fl-label text-fl-muted-2 mb-2 font-mono tracking-widest uppercase">
+    <div className="border-fl-border bg-fl-surface mb-4 border p-5 text-center rounded-xl">
+      <p className="text-sm text-fl-muted-2 mb-2 font-sans">
         {tConversation('trialCtaLabel')}
       </p>
-      <h2 className="text-fl-fg mb-2 font-mono text-base font-bold">
+      <h2 className="text-fl-fg mb-2 font-sans text-lg font-semibold tracking-tight">
         {tConversation('trialCtaTitle')}
       </h2>
-      <p className="text-fl-muted-1 mb-5 font-mono text-sm leading-relaxed">
+      <p className="text-fl-muted-1 mb-5 font-sans text-sm leading-relaxed">
         {tConversation('trialCtaDesc')}
       </p>
       <div className="flex flex-col gap-3">
         <button
           onClick={() => handleCheckout('yearly')}
           disabled={loading !== null}
-          className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full px-4 py-3 font-mono text-sm tracking-widest uppercase transition-colors disabled:opacity-50"
+          className="w-full px-4 py-3 font-sans text-sm transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {loading === 'yearly' ? (
             '...'
@@ -225,7 +225,7 @@ function TrialPremiumCta() {
         <button
           onClick={() => handleCheckout('monthly')}
           disabled={loading !== null}
-          className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 w-full border px-4 py-3 font-mono text-sm tracking-widest uppercase transition-colors disabled:opacity-50"
+          className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 w-full border px-4 py-3 font-sans text-sm transition-colors disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {loading === 'monthly'
             ? '...'
@@ -233,11 +233,11 @@ function TrialPremiumCta() {
         </button>
       </div>
       {error && (
-        <p className="text-fl-hint mt-4 font-mono text-red-500">{error}</p>
+        <p className="text-sm mt-4 font-sans text-red-500">{error}</p>
       )}
       <button
         onClick={() => router.push('/plan')}
-        className="text-fl-muted-4 hover:text-fl-muted-2 mt-5 w-full font-mono text-xs tracking-widest uppercase transition-colors"
+        className="text-fl-muted-2 hover:text-fl-muted-2 mt-5 w-full font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {t('paywallSkip')}
       </button>
@@ -1117,17 +1117,17 @@ export default function ConversationMode({
       {/* Header */}
       <div className="border-fl-border mb-6 flex items-end justify-between border-b pb-4">
         <div>
-          <p className="text-fl-label text-fl-muted-2 mb-1 font-mono tracking-widest uppercase">
+          <p className="text-sm text-fl-muted-2 mb-1 font-sans">
             {t('subtitle')}
           </p>
-          <h1 className="text-fl-fg font-mono text-2xl font-bold tracking-tight">
+          <h1 className="text-fl-fg font-sans text-2xl tracking-tight font-semibold">
             {t('title')}
           </h1>
         </div>
         {onClose && (
           <button
             onClick={onClose}
-            className="text-fl-hint text-fl-muted-2 hover:text-fl-fg font-mono tracking-widest uppercase transition-colors"
+            className="text-sm text-fl-muted-2 hover:text-fl-fg font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             ← {tCommon('back')}
           </button>
@@ -1135,7 +1135,7 @@ export default function ConversationMode({
       </div>
 
       {trialMode && (
-        <div className="border-fl-accent/40 bg-fl-surface text-fl-muted-1 mb-4 border px-4 py-3 text-center font-mono text-xs tracking-widest uppercase">
+        <div className="border-fl-accent/40 bg-fl-surface text-fl-muted-1 mb-4 border px-4 py-3 text-center font-sans text-sm rounded-xl">
           {t('trialBanner', {
             minutes: Math.round((voiceTrialDurationSeconds ?? 300) / 60),
           })}
@@ -1147,7 +1147,7 @@ export default function ConversationMode({
       {/* Transcript area */}
       <div className="mb-4 min-h-0 flex-1 space-y-3 overflow-y-auto px-2">
         {transcript.length === 0 && !streamingText && status === 'live' && (
-          <p className="text-fl-label text-fl-muted-4 py-8 text-center font-mono">
+          <p className="text-sm text-fl-muted-2 py-8 text-center font-sans">
             {t('tapToStart')}
           </p>
         )}
@@ -1192,12 +1192,12 @@ export default function ConversationMode({
 
       {/* Status message */}
       {errorMsg && (
-        <div className="border-fl-error/40 bg-fl-surface text-fl-error mb-4 border px-4 py-3 font-mono text-xs">
+        <div className="border-fl-error/40 bg-fl-surface text-fl-error mb-4 border px-4 py-3 font-sans text-sm rounded-xl">
           ✕ {errorMsg}
         </div>
       )}
       {status === 'ended' && (
-        <div className="border-fl-border bg-fl-surface text-fl-muted-2 mb-4 border px-4 py-3 font-mono text-xs">
+        <div className="border-fl-border bg-fl-surface text-fl-muted-2 mb-4 border px-4 py-3 font-sans text-sm rounded-xl">
           {t('sessionEnded')}
         </div>
       )}
@@ -1208,7 +1208,7 @@ export default function ConversationMode({
         !sessionActive &&
         (status === 'ready' || status === 'ended' || status === 'error') && (
           <div className="mb-4">
-            <p className="text-fl-hint text-fl-muted-3 mb-3 text-center font-mono tracking-widest uppercase">
+            <p className="text-sm text-fl-muted-3 mb-3 text-center font-sans">
               {t('startersHint')}
             </p>
             <div className="flex flex-wrap justify-center gap-2">
@@ -1223,7 +1223,7 @@ export default function ConversationMode({
                       },
                     ])
                   }
-                  className="text-fl-muted-1 border-fl-border hover:border-fl-border-2 hover:text-fl-fg border px-3 py-2 font-mono text-xs tracking-wide transition-colors"
+                  className="text-fl-muted-1 border-fl-border hover:border-fl-border-2 hover:text-fl-fg border px-3 py-2 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {topic}
                 </button>
@@ -1243,7 +1243,7 @@ export default function ConversationMode({
         {/* Quota pill — freemium gets a simplified voice counter, premium gets full quota bars */}
         {freemiumVoiceRemaining != null && freemiumVoiceLimit != null ? (
           <span
-            className={`text-fl-label font-mono tracking-widest uppercase ${freemiumVoiceRemaining <= 0 ? 'text-red-500' : 'text-fl-muted-2'}`}
+            className={`text-sm font-sans ${freemiumVoiceRemaining <= 0 ? 'text-red-500' : 'text-fl-muted-2'}`}
           >
             {t('freemiumVoiceRemaining', {
               remaining: freemiumVoiceRemaining,

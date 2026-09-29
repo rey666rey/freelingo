@@ -18,12 +18,12 @@ export function AdminPageHeader({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
         <div className="mb-2 flex items-center gap-2">
-          <span className="text-fl-label text-fl-muted-2">●</span>
-          <span className="text-fl-muted-1 font-mono text-xs tracking-widest uppercase">
+          <span className="text-sm text-fl-muted-2">●</span>
+          <span className="text-fl-muted-1 font-sans text-xs">
             {eyebrow}
           </span>
         </div>
-        <h1 className="text-fl-fg font-mono text-xl font-semibold tracking-normal">
+        <h1 className="text-fl-fg font-sans text-xl font-semibold tracking-normal tracking-tight">
           {title}
         </h1>
       </div>
@@ -42,13 +42,13 @@ export function AdminPanel({
   children: ReactNode
 }) {
   return (
-    <div className="border-fl-border bg-fl-surface border">
+    <div className="border-fl-border bg-fl-surface border rounded-xl">
       {(title || meta) && (
         <div className="border-fl-border flex flex-wrap items-center gap-2 border-b px-5 py-4">
           {title && (
             <>
-              <span className="text-fl-label text-fl-muted-2">●</span>
-              <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+              <span className="text-sm text-fl-muted-2">●</span>
+              <span className="text-sm text-fl-muted-2 font-sans">
                 {title}
               </span>
             </>
@@ -71,12 +71,12 @@ export function AdminMetric({
   icon: LucideIcon
 }) {
   return (
-    <div className="border-fl-border bg-fl-surface flex items-center justify-between gap-3 border px-4 py-3">
+    <div className="border-fl-border bg-fl-surface flex items-center justify-between gap-3 border px-4 py-3 rounded-xl">
       <div className="min-w-0">
-        <p className="text-fl-label text-fl-muted-4 mb-1 font-mono tracking-widest uppercase">
+        <p className="text-sm text-fl-muted-2 mb-1 font-sans">
           {label}
         </p>
-        <p className="text-fl-fg truncate font-mono text-lg">{value}</p>
+        <p className="text-fl-fg truncate font-sans text-lg">{value}</p>
       </div>
       <Icon className="text-fl-muted-3 size-5 shrink-0" aria-hidden="true" />
     </div>
@@ -100,7 +100,7 @@ export function AdminBadge({
 
   return (
     <span
-      className={`text-fl-hint inline-flex border px-2 py-0.5 font-mono tracking-widest uppercase ${toneClass}`}
+      className={`text-xs inline-flex border px-2 py-0.5 font-sans rounded-md ${toneClass}`}
     >
       {children}
     </span>

@@ -65,21 +65,21 @@ export default function UnitDrawer({
     <div className="bg-fl-bg/80 fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-sm sm:items-center sm:p-4">
       <div
         ref={ref}
-        className="border-fl-border bg-fl-surface max-h-[80vh] w-full overflow-y-auto border sm:max-w-xl"
+        className="border-fl-border bg-fl-surface max-h-[80vh] w-full overflow-y-auto rounded-t-xl border sm:max-w-xl sm:rounded-xl"
       >
         {/* Header */}
         <div className="border-fl-border bg-fl-surface sticky top-0 z-10 flex items-center justify-between border-b px-6 py-4">
           <div>
-            <span className="text-fl-hint text-fl-muted-3 font-mono tracking-widest uppercase">
+            <span className="text-fl-hint text-fl-muted-3 font-sans">
               {unit.level} · {t('unitLabel')}
             </span>
-            <p className="text-fl-body text-fl-fg mt-0.5 font-mono">
+            <p className="text-fl-body text-fl-fg mt-0.5 font-sans">
               {unit.title}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-fl-muted-3 hover:text-fl-fg font-mono text-lg leading-none transition-colors"
+            className="text-fl-muted-3 hover:text-fl-fg font-sans text-lg leading-none transition-colors"
             aria-label={tCommon('close')}
           >
             ✕
@@ -89,14 +89,14 @@ export default function UnitDrawer({
         {/* Grammar points */}
         {unit.grammar_points.length > 0 && (
           <div className="border-fl-border border-b px-6 py-4">
-            <p className="text-fl-hint text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+            <p className="text-fl-hint text-fl-muted-3 mb-2 font-sans">
               {t('grammarCovered')}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {unit.grammar_points.map((gp) => (
                 <span
                   key={gp}
-                  className="text-fl-hint border-fl-border text-fl-muted-1 border px-2 py-1 font-mono"
+                  className="text-fl-hint border-fl-border text-fl-muted-1 rounded-md border px-2 py-1 font-sans"
                 >
                   {gp}
                 </span>
@@ -108,14 +108,14 @@ export default function UnitDrawer({
         {/* Lessons */}
         <div>
           <div className="border-fl-border border-b px-6 py-3">
-            <p className="text-fl-hint text-fl-muted-3 font-mono tracking-widest uppercase">
+            <p className="text-fl-hint text-fl-muted-3 font-sans">
               {t('lessonsHeader', { count: lessons.length })}
             </p>
           </div>
           <div className="divide-fl-border divide-y">
             {lessons.length === 0 ? (
               <div className="px-6 py-6">
-                <p className="text-fl-label text-fl-muted-3 font-mono">
+                <p className="text-fl-label text-fl-muted-3 font-sans">
                   {t('noLessons')}
                 </p>
               </div>
@@ -130,7 +130,7 @@ export default function UnitDrawer({
                     aria-label={t(
                       lesson.completed ? 'completed' : 'lessonPending'
                     )}
-                    className={`w-4 shrink-0 font-mono text-base ${lesson.completed ? 'text-fl-fg' : 'text-fl-muted-3'}`}
+                    className={`w-4 shrink-0 font-sans text-base ${lesson.completed ? 'text-fl-fg' : 'text-fl-muted-3'}`}
                   >
                     {lesson.completed ? (
                       <Check className="size-4" aria-hidden="true" />
@@ -140,11 +140,11 @@ export default function UnitDrawer({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p
-                      className={`text-fl-label font-mono ${lesson.completed ? 'text-fl-muted-2 line-through' : 'text-fl-muted-1'}`}
+                      className={`text-fl-label font-sans ${lesson.completed ? 'text-fl-muted-2 line-through' : 'text-fl-muted-1'}`}
                     >
                       {lesson.title}
                     </p>
-                    <p className="text-fl-hint text-fl-muted-3 mt-0.5 font-mono">
+                    <p className="text-fl-hint text-fl-muted-3 mt-0.5 font-sans">
                       {t('weekDay', { week: lesson.week, day: lesson.day })} ·{' '}
                       {lessonTypeLabel[lesson.lesson_type] ??
                         lesson.lesson_type}
@@ -153,7 +153,7 @@ export default function UnitDrawer({
                   {lesson.id != null && lesson.action && (
                     <button
                       onClick={() => onStartLesson(lesson.id!)}
-                      className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 min-w-24 shrink-0 px-3 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+                      className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground min-w-24 shrink-0 rounded-lg px-3 py-2 font-sans text-sm font-medium transition-colors"
                     >
                       {lesson.action === 'review'
                         ? t('reviewLesson')
@@ -172,7 +172,7 @@ export default function UnitDrawer({
         <div className="border-fl-border bg-fl-surface sticky bottom-0 border-t px-6 py-4">
           <button
             onClick={onClose}
-            className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg w-full border py-3 font-mono text-xs tracking-widest uppercase transition-colors"
+            className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg w-full rounded-lg border py-3 font-sans text-xs transition-colors"
           >
             {tCommon('close')}
           </button>

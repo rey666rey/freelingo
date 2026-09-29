@@ -86,18 +86,18 @@ export function ContactFormModal({ open, onClose }: ContactFormModalProps) {
       onClick={onClose}
     >
       <div
-        className="border-fl-border bg-fl-surface w-full max-w-md border shadow-2xl"
+        className="border-fl-border bg-fl-surface w-full max-w-md border shadow-2xl rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-          <span className="text-fl-label text-fl-muted-2">●</span>
-          <span className="text-fl-label text-fl-muted-2 flex-1 font-mono tracking-widest uppercase">
+          <span className="text-sm text-fl-muted-2">●</span>
+          <span className="text-sm text-fl-muted-2 flex-1 font-sans">
             {t('title')}
           </span>
           <button
             onClick={onClose}
-            className="text-fl-label text-fl-muted-3 hover:text-fl-fg font-mono transition-colors"
+            className="text-sm text-fl-muted-3 hover:text-fl-fg font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             aria-label={tCommon('close')}
           >
             ✕
@@ -107,7 +107,7 @@ export function ContactFormModal({ open, onClose }: ContactFormModalProps) {
         {status === 'success' ? (
           /* Success state */
           <div className="flex flex-col items-center gap-3 px-6 py-10">
-            <span className="text-fl-success font-mono text-sm tracking-widest uppercase">
+            <span className="text-fl-success font-sans text-sm">
               ✓ {t('sent')}
             </span>
           </div>
@@ -117,7 +117,7 @@ export function ContactFormModal({ open, onClose }: ContactFormModalProps) {
             <div className="flex flex-col gap-4 px-6 py-6">
               {/* Email */}
               <div className="flex flex-col gap-1">
-                <label className="text-fl-muted-3 font-mono text-xs tracking-widest uppercase">
+                <label className="text-fl-muted-3 font-sans text-sm">
                   {t('labelEmail')}
                 </label>
                 <input
@@ -126,14 +126,14 @@ export function ContactFormModal({ open, onClose }: ContactFormModalProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={isLoading}
-                  className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 border px-3 py-2 font-mono text-xs transition-colors focus:outline-none disabled:opacity-50"
+                  className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 border px-3 py-2 font-sans text-sm transition-colors focus:outline-none disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                   placeholder={t('placeholderEmail')}
                 />
               </div>
 
               {/* Subject */}
               <div className="flex flex-col gap-1">
-                <label className="text-fl-muted-3 font-mono text-xs tracking-widest uppercase">
+                <label className="text-fl-muted-3 font-sans text-sm">
                   {t('labelSubject')}
                 </label>
                 <input
@@ -143,14 +143,14 @@ export function ContactFormModal({ open, onClose }: ContactFormModalProps) {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   disabled={isLoading}
-                  className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 border px-3 py-2 font-mono text-xs transition-colors focus:outline-none disabled:opacity-50"
+                  className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 border px-3 py-2 font-sans text-sm transition-colors focus:outline-none disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                   placeholder={t('placeholderSubject')}
                 />
               </div>
 
               {/* Description */}
               <div className="flex flex-col gap-1">
-                <label className="text-fl-muted-3 font-mono text-xs tracking-widest uppercase">
+                <label className="text-fl-muted-3 font-sans text-sm">
                   {t('labelDescription')}
                 </label>
                 <textarea
@@ -160,14 +160,14 @@ export function ContactFormModal({ open, onClose }: ContactFormModalProps) {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   disabled={isLoading}
-                  className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 min-h-[98px] resize-y border px-3 py-2 font-mono text-xs transition-colors focus:outline-none disabled:opacity-50"
+                  className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 min-h-[98px] resize-y border px-3 py-2 font-sans text-sm transition-colors focus:outline-none disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                   placeholder={t('placeholderDescription')}
                 />
               </div>
 
               {/* Error */}
               {status === 'error' && (
-                <p className="text-fl-error-fg font-mono text-xs leading-relaxed">
+                <p className="text-fl-error-fg font-sans text-sm leading-relaxed">
                   {errorMsg}
                 </p>
               )}
@@ -179,14 +179,14 @@ export function ContactFormModal({ open, onClose }: ContactFormModalProps) {
                 type="button"
                 onClick={onClose}
                 disabled={isLoading}
-                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border py-3 font-mono text-xs font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border py-3 font-sans text-sm font-bold transition-colors disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {tCommon('cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="bg-fl-fg text-fl-bg hover:bg-fl-fg-bright flex-1 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                className="flex-1 py-3 font-sans text-sm font-bold transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {isLoading ? (
                   <>

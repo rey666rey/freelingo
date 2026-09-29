@@ -46,13 +46,12 @@ export const metadata: Metadata = {
     template: '%s | FreeLingo',
   },
   description:
-    'FreeLingo is a self-hosted AI-powered language learning platform with voice conversation, flashcards, grammar lessons, and a personal AI tutor.',
+    'FreeLingo is a self-hosted AI-powered language learning platform with voice conversation, grammar lessons, and a personal AI tutor.',
   keywords: [
     'English learning',
     'AI language tutor',
     'self-hosted',
     'voice conversation',
-    'flashcards',
     'CEFR',
     'language learning app',
     'learn English online',
@@ -78,7 +77,7 @@ export const metadata: Metadata = {
     siteName: 'FreeLingo',
     title: 'FreeLingo: AI-powered language learning',
     description:
-      'Learn languages with an AI tutor, voice conversations, flashcards, and structured lessons. Self-hosted and privacy-friendly.',
+      'Learn languages with an AI tutor, voice conversations, and structured lessons. Self-hosted and privacy-friendly.',
     images: [
       {
         url: '/og-image-v2.png',
@@ -92,7 +91,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'FreeLingo: AI-powered language learning',
     description:
-      'Learn languages with an AI tutor, voice conversations, flashcards, and structured lessons.',
+      'Learn languages with an AI tutor, voice conversations, and structured lessons.',
     images: ['/logo.png'],
   },
 }
@@ -109,7 +108,7 @@ export default async function RootLayout({
     <html
       suppressHydrationWarning
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSansJP.variable} ${notoSansKR.variable} ${notoSansSC.variable} h-full antialiased`}
+      className={`${geistSans.variable}  ${geistMono.variable}  ${notoSansJP.variable}  ${notoSansKR.variable}  ${notoSansSC.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

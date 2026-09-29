@@ -28,9 +28,9 @@ export default function TargetLanguageSelector({
           key={lang.code}
           type="button"
           onClick={() => onChange(lang.code)}
-          className={`flex items-center gap-2 border px-3 py-3 font-mono text-xs tracking-widest uppercase transition-colors ${
+          className={`flex items-center gap-2 border px-3 py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
             value === lang.code
-              ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
+              ? 'border-fl-accent bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground'
               : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
           }`}
         >

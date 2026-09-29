@@ -52,7 +52,7 @@ function StatusIcon({
           ? {
               label: 'unitLocked',
               Icon: Circle,
-              className: 'text-fl-muted-3 size-4',
+              className: 'text-muted-foreground size-4',
             }
           : {
               label: 'unitAvailable',
@@ -90,9 +90,9 @@ export default function UnitCard({
 
   return (
     <div
-      className={`w-full border transition-colors ${
+      className={`w-full overflow-hidden rounded-xl border transition-colors ${
         status.locked
-          ? 'border-fl-border opacity-40'
+          ? 'border-fl-border bg-fl-surface-2'
           : status.active
             ? 'border-fl-fg bg-fl-surface'
             : 'border-fl-border bg-fl-surface'
@@ -102,7 +102,7 @@ export default function UnitCard({
       <button
         onClick={onClick}
         disabled={status.locked}
-        className={`group focus-visible:outline-fl-fg w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        className={`group focus-visible:outline-fl-fg w-full rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 ${
           status.locked
             ? 'cursor-default'
             : status.active
@@ -117,13 +117,13 @@ export default function UnitCard({
           <StatusIcon status={status} id={statusId} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="text-fl-hint text-fl-muted-3 shrink-0 font-mono tracking-widest uppercase">
+              <span className="text-fl-hint text-fl-muted-3 shrink-0 font-sans">
                 {String(index + 1).padStart(2, '0')}
               </span>
               <span
-                className={`text-fl-caption truncate font-mono ${
+                className={`font-sans text-sm font-medium break-words ${
                   status.locked
-                    ? 'text-fl-muted-3'
+                    ? 'text-muted-foreground'
                     : 'text-fl-fg-2 group-hover:text-fl-fg'
                 }`}
               >
@@ -132,27 +132,27 @@ export default function UnitCard({
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
               {status.active && !status.isLevelTest && (
-                <span className="text-fl-hint text-fl-accent border-fl-accent/30 border px-1.5 py-0.5 font-mono tracking-widest uppercase">
+                <span className="text-fl-hint text-fl-accent border-fl-accent/30 rounded-md border px-1.5 py-0.5 font-sans">
                   {t('currentUnit')}
                 </span>
               )}
-              <span className="text-fl-caption text-fl-muted-1 font-mono">
+              <span className="text-fl-caption text-fl-muted-1 font-sans">
                 {t('nLessons', { count: lessonCount })}
               </span>
               {grammarCount > 0 && (
-                <span className="text-fl-caption text-fl-muted-1 font-mono">
+                <span className="text-fl-caption text-fl-muted-1 font-sans">
                   {t('nGrammar', { count: grammarCount })}
                 </span>
               )}
               {status.isLevelTest && (
-                <span className="text-fl-hint text-fl-muted-2 border-fl-border border px-1.5 py-0.5 font-mono tracking-widest uppercase">
+                <span className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-1.5 py-0.5 font-sans">
                   {t('levelTestLabel')}
                 </span>
               )}
             </div>
           </div>
           {!status.locked && (
-            <span className="text-fl-caption text-fl-muted-1 shrink-0 font-mono">
+            <span className="text-fl-caption text-fl-muted-1 shrink-0 font-sans">
               {barWidth}%
             </span>
           )}
@@ -174,7 +174,7 @@ export default function UnitCard({
         <div className="border-fl-fg/30 flex justify-end border-t px-4 py-2.5">
           <button
             onClick={onStartLesson}
-            className="bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground focus-visible:outline-fl-fg rounded-lg px-4 py-2 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {lessonAction === 'continue' ? t('resume') : tCommon('start')} →
           </button>

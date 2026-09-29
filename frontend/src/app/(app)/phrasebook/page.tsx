@@ -80,15 +80,15 @@ function CategoryCard({
   }
 
   return (
-    <div className="border-fl-border bg-fl-surface border">
+    <div className="border-fl-border bg-fl-surface border rounded-xl">
       <div className="border-fl-border flex items-center gap-3 border-b px-5 py-4">
         <span className="text-xl">{cat.icon}</span>
         <div className="min-w-0 flex-1">
-          <p className="text-fl-fg truncate font-mono text-xs font-bold tracking-wide">
+          <p className="text-fl-fg truncate font-sans text-sm font-bold">
             {cat.situation}
           </p>
         </div>
-        <span className="border-fl-border text-fl-label text-fl-muted-3 shrink-0 border px-2 py-0.5 font-mono tracking-widest uppercase">
+        <span className="border-fl-border text-sm text-fl-muted-3 shrink-0 border px-2 py-0.5 font-sans rounded-md">
           {cat.level}
         </span>
       </div>
@@ -98,7 +98,7 @@ function CategoryCard({
           <button
             type="button"
             onClick={() => setNativeHelpOpen((open) => !open)}
-            className="text-fl-label text-fl-muted-3 hover:text-fl-fg flex w-full items-center justify-between font-mono tracking-widest uppercase transition-colors"
+            className="text-sm text-fl-muted-3 hover:text-fl-fg flex w-full items-center justify-between font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             aria-expanded={nativeHelpOpen}
           >
             <span>
@@ -109,7 +109,7 @@ function CategoryCard({
           {nativeHelpOpen && (
             <div className="mt-3 space-y-3">
               {loadingNativeHelp ? (
-                <p className="text-fl-muted-3 font-mono text-xs">
+                <p className="text-fl-muted-3 font-sans text-sm">
                   {tCommon('nativeHelpLoading', {
                     language: nativeLanguageName,
                   })}
@@ -122,7 +122,7 @@ function CategoryCard({
 
                   {nativeHelp.usage_tips.length > 0 && (
                     <div className="space-y-1">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpUsageTips')}
                       </p>
                       <ul className="space-y-1">
@@ -141,7 +141,7 @@ function CategoryCard({
 
                   {nativeHelp.register_notes.length > 0 && (
                     <div className="border-fl-border space-y-1 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpRegisterNotes')}
                       </p>
                       {nativeHelp.register_notes.map((note, i) => (
@@ -157,7 +157,7 @@ function CategoryCard({
 
                   {nativeHelp.phrase_notes.length > 0 && (
                     <div className="border-fl-border space-y-2 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpPhraseNotes')}
                       </p>
                       {nativeHelp.phrase_notes.map((item, i) => (
@@ -178,7 +178,7 @@ function CategoryCard({
 
                   {nativeHelp.common_traps.length > 0 && (
                     <div className="border-fl-border space-y-2 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpCommonTraps')}
                       </p>
                       {nativeHelp.common_traps.map((trap, i) => (
@@ -196,7 +196,7 @@ function CategoryCard({
 
                   {nativeHelp.mini_glossary.length > 0 && (
                     <div className="border-fl-border space-y-2 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpMiniGlossary')}
                       </p>
                       {nativeHelp.mini_glossary.map((item, i) => (
@@ -224,7 +224,7 @@ function CategoryCard({
                 <button
                   type="button"
                   onClick={generateNativeHelp}
-                  className="text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
+                  className="text-fl-muted-3 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {nativeHelpError
                     ? tCommon('retry')
@@ -251,7 +251,7 @@ function CategoryCard({
               </TargetLanguageText>
               <div className="flex shrink-0 items-center gap-1">
                 <span
-                  className={`text-fl-label font-mono tracking-widest uppercase ${REGISTER_COLORS[phrase.register]}`}
+                  className={`text-sm font-sans ${REGISTER_COLORS[phrase.register]}`}
                 >
                   {t(phrase.register)}
                 </span>
@@ -295,7 +295,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="text-fl-label text-fl-muted-4 hover:text-fl-fg px-1 font-mono transition-colors"
+      className="text-sm text-fl-muted-2 hover:text-fl-fg px-1 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       title="Copy"
       aria-label="Copy phrase"
     >
@@ -357,10 +357,10 @@ export default function PhrasebookPage() {
   if (loadError) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-        <p className="text-fl-muted-2 font-mono text-sm">{tCommon('error')}</p>
+        <p className="text-fl-muted-2 font-sans text-sm">{tCommon('error')}</p>
         <button
           onClick={() => fetchCategories(activeLanguage?.code ?? 'en-GB')}
-          className="text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+          className="text-fl-accent font-sans text-sm underline rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {tCommon('retry')}
         </button>
@@ -372,16 +372,15 @@ export default function PhrasebookPage() {
     activeLevel !== 'All' || activeRegister !== 'All' || !!search
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 p-6">
-      <div className="border-fl-border bg-fl-surface border">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8">
+      <div className="border-fl-border bg-fl-surface border rounded-xl">
         <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-          <span className="text-fl-label text-fl-muted-3">{'\u25cf'}</span>
-          <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+          <h1 className="text-fl-fg font-sans text-2xl font-semibold tracking-tight">
             {t('title')}
-          </span>
+          </h1>
         </div>
         <div className="space-y-4 px-6 py-5">
-          <p className="text-fl-muted-2 font-mono text-xs leading-relaxed">
+          <p className="text-fl-muted-2 font-sans text-sm leading-relaxed">
             {t('statsLine', {
               situationCount: categories.length,
               phraseCount: totalPhrases,
@@ -395,12 +394,12 @@ export default function PhrasebookPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('searchPlaceholder')}
-              className="border-fl-border bg-fl-surface-2 text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-fg w-full border px-3 py-2 font-mono text-xs focus:outline-none"
+              className="border-fl-border bg-fl-surface-2 text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-fg w-full border px-3 py-2 font-sans text-sm focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
             />
           </div>
 
           <div className="space-y-2">
-            <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+            <p className="text-sm text-fl-muted-3 font-sans">
               {t('level')}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -408,7 +407,7 @@ export default function PhrasebookPage() {
                 <button
                   key={lvl}
                   onClick={() => setActiveLevel(lvl)}
-                  className={`text-fl-label border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
+                  className={`text-sm border px-3 py-1.5 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                     activeLevel === lvl
                       ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
                       : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
@@ -421,7 +420,7 @@ export default function PhrasebookPage() {
           </div>
 
           <div className="space-y-2">
-            <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+            <p className="text-sm text-fl-muted-3 font-sans">
               {t('register')}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -429,7 +428,7 @@ export default function PhrasebookPage() {
                 <button
                   key={reg}
                   onClick={() => setActiveRegister(reg)}
-                  className={`text-fl-label border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
+                  className={`text-sm border px-3 py-1.5 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                     activeRegister === reg
                       ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
                       : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
@@ -444,7 +443,7 @@ export default function PhrasebookPage() {
       </div>
 
       {hasActiveFilters && (
-        <p className="text-fl-label text-fl-muted-3 font-mono">
+        <p className="text-sm text-fl-muted-3 font-sans">
           {t('situationsShown', { count: filteredCategories.length })}
         </p>
       )}
@@ -455,7 +454,7 @@ export default function PhrasebookPage() {
         return (
           <section key={level} className="space-y-3">
             <div className="flex items-center gap-3">
-              <span className="text-fl-fg font-mono text-base font-bold tracking-widest">
+              <span className="text-fl-fg font-sans text-base font-bold">
                 {level}
               </span>
               <div className="bg-fl-border h-px flex-1" />
@@ -476,8 +475,8 @@ export default function PhrasebookPage() {
       })}
 
       {filteredCategories.length === 0 && (
-        <div className="border-fl-border bg-fl-surface space-y-4 border px-6 py-10 text-center">
-          <p className="text-fl-muted-3 font-mono text-xs tracking-widest uppercase">
+        <div className="border-fl-border bg-fl-surface space-y-4 border px-6 py-10 text-center rounded-xl">
+          <p className="text-fl-muted-3 font-sans text-sm">
             {t('noResults')}
           </p>
           {hasActiveFilters && (
@@ -487,7 +486,7 @@ export default function PhrasebookPage() {
                 setActiveRegister('All')
                 setSearch('')
               }}
-              className="text-fl-label border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg border px-4 py-2 font-mono tracking-widest uppercase transition-colors"
+              className="text-sm border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg border px-4 py-2 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {tCommon('clearFilters')}
             </button>

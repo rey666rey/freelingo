@@ -64,10 +64,10 @@ function VerifyEmailContent() {
             FreeLingo
           </h1>
         </div>
-        <div className="border-fl-border bg-fl-surface space-y-6 border p-8 text-center">
+        <div className="border-fl-border bg-fl-surface space-y-6 border p-8 text-center rounded-xl">
           <div className="flex items-center justify-center gap-2">
-            <span className="text-fl-label text-fl-muted-2">●</span>
-            <span className="text-fl-caption text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-2">●</span>
+            <span className="text-sm text-fl-muted-2 font-sans">
               {t('title')}
             </span>
           </div>
@@ -76,10 +76,10 @@ function VerifyEmailContent() {
 
           {status === 'success' && (
             <>
-              <p className="text-fl-fg font-mono text-sm">{t('success')}</p>
+              <p className="text-fl-fg font-sans text-sm">{t('success')}</p>
               <Link
                 href="/login"
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 block w-full py-3 text-center font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+                className="block w-full py-3 text-center font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('goToLogin')}
               </Link>
@@ -88,16 +88,16 @@ function VerifyEmailContent() {
 
           {status === 'error' && (
             <>
-              <p className="text-fl-error font-mono text-xs">{t('error')}</p>
+              <p className="text-fl-error font-sans text-sm">{t('error')}</p>
               <button
                 onClick={verify}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 block w-full py-3 text-center font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+                className="block w-full py-3 text-center font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {tCommon('retry')}
               </button>
               <Link
                 href="/login"
-                className="text-fl-muted-2 hover:text-fl-fg block font-mono text-xs underline transition-colors"
+                className="text-fl-muted-2 hover:text-fl-fg block font-sans text-sm underline transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('goToLogin')}
               </Link>

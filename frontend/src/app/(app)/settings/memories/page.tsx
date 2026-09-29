@@ -120,31 +120,31 @@ export default function SettingsMemoriesPage() {
     <div className="mx-auto max-w-4xl p-6">
       <nav
         aria-label={t('memoryBreadcrumb')}
-        className="text-fl-label text-fl-muted-3 mb-8 flex items-center gap-2 font-mono"
+        className="text-sm text-fl-muted-3 mb-8 flex items-center gap-2 font-sans"
       >
         <Link
           href="/settings"
-          className="hover:text-fl-fg tracking-widest uppercase transition-colors"
+          className="hover:text-fl-fg transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {t('title')}
         </Link>
         <span aria-hidden="true">›</span>
-        <h1 className="text-fl-fg tracking-widest uppercase">
+        <h1 className="text-fl-fg font-semibold tracking-tight">
           {t('sectionMemory')}
         </h1>
       </nav>
 
-      <div className="border-fl-border bg-fl-surface border p-6">
+      <div className="border-fl-border bg-fl-surface border p-6 rounded-xl">
         <div className="border-fl-border mb-4 flex items-center gap-2 border-b pb-4">
-          <span aria-hidden="true" className="text-fl-label text-fl-muted-2">
+          <span aria-hidden="true" className="text-sm text-fl-muted-2">
             ●
           </span>
-          <h2 className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+          <h2 className="text-lg text-fl-muted-2 font-sans font-semibold tracking-tight">
             {t('sectionMemory')}
           </h2>
         </div>
 
-        <p className="text-fl-muted-2 mb-5 font-mono text-sm leading-relaxed">
+        <p className="text-fl-muted-2 mb-5 font-sans text-sm leading-relaxed">
           {t('memoryDescription')}
         </p>
 
@@ -155,7 +155,7 @@ export default function SettingsMemoriesPage() {
         >
           <label
             htmlFor="memory-content"
-            className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase"
+            className="text-fl-muted-2 mb-2 block font-sans text-sm"
           >
             {t('memoryInputLabel')}
           </label>
@@ -168,16 +168,16 @@ export default function SettingsMemoriesPage() {
             required
             aria-describedby="memory-hint"
             placeholder={t('memoryInputPlaceholder')}
-            className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 mb-2 w-full resize-y border p-3 font-mono text-sm outline-none"
+            className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 mb-2 w-full resize-y border p-3 font-sans text-sm outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
           />
           <div className="flex items-center justify-between gap-4">
-            <p id="memory-hint" className="text-fl-muted-3 font-mono text-xs">
+            <p id="memory-hint" className="text-fl-muted-3 font-sans text-sm">
               {t('memoryInputHint', { max: 200 })}
             </p>
             <button
               type="submit"
               disabled={loading || loadError || mutating || !content.trim()}
-              className="bg-fl-fg text-fl-bg hover:bg-fl-fg-bright flex min-w-28 items-center justify-center gap-2 px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-w-28 items-center justify-center gap-2 px-4 py-2 font-sans text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {adding && (
                 <Loader2
@@ -194,7 +194,7 @@ export default function SettingsMemoriesPage() {
           {message && (
             <p
               role={message.type === 'error' ? 'alert' : 'status'}
-              className={`mb-4 font-mono text-xs ${message.type === 'error' ? 'text-fl-error-fg' : 'text-fl-success'}`}
+              className={`mb-4 font-sans text-sm ${message.type === 'error' ? 'text-fl-error-fg' : 'text-fl-success'}`}
             >
               {message.text}
             </p>
@@ -204,19 +204,19 @@ export default function SettingsMemoriesPage() {
         {loading ? (
           <PageLoading fullScreen={false} />
         ) : loadError ? (
-          <div role="alert" className="border-fl-error/40 border p-4">
-            <p className="text-fl-error-fg mb-3 font-mono text-xs">
+          <div role="alert" className="border-fl-error/40 border p-4 rounded-xl">
+            <p className="text-fl-error-fg mb-3 font-sans text-sm">
               {t('memoryLoadError')}
             </p>
             <button
               onClick={() => void loadMemories()}
-              className="border-fl-border text-fl-muted-1 hover:text-fl-fg border px-4 py-2 font-mono text-xs tracking-widest uppercase"
+              className="border-fl-border text-fl-muted-1 hover:text-fl-fg border px-4 py-2 font-sans text-sm rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {tCommon('retry')}
             </button>
           </div>
         ) : memories.length === 0 ? (
-          <p className="text-fl-hint text-fl-muted-2 font-mono">
+          <p className="text-sm text-fl-muted-2 font-sans">
             {t('memoryEmpty')}
           </p>
         ) : (
@@ -225,13 +225,13 @@ export default function SettingsMemoriesPage() {
               {memories.map((memory) => (
                 <li
                   key={memory.id}
-                  className="border-fl-border flex items-start justify-between gap-3 border p-3"
+                  className="border-fl-border flex items-start justify-between gap-3 border p-3 rounded-xl"
                 >
                   <div className="flex-1 space-y-1">
-                    <p className="text-fl-muted-1 font-mono text-xs leading-relaxed">
+                    <p className="text-fl-muted-1 font-sans text-sm leading-relaxed">
                       {memory.content}
                     </p>
-                    <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                    <p className="text-sm text-fl-muted-3 font-sans">
                       {sourceLabel(memory.source)}
                     </p>
                   </div>
@@ -242,7 +242,7 @@ export default function SettingsMemoriesPage() {
                       content: memory.content,
                     })}
                     aria-busy={deletingId === memory.id}
-                    className="text-fl-muted-2 hover:text-fl-error shrink-0 p-2 transition-colors disabled:opacity-50"
+                    className="text-fl-muted-2 hover:text-fl-error shrink-0 p-2 transition-colors disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {deletingId === memory.id ? (
                       <Loader2
@@ -262,7 +262,7 @@ export default function SettingsMemoriesPage() {
                 setClearConfirm(true)
               }}
               disabled={mutating}
-              className="text-fl-hint text-fl-muted-2 border-fl-border hover:text-fl-error hover:border-fl-error/40 w-full border py-2 font-mono tracking-widest uppercase transition-colors"
+              className="text-sm text-fl-muted-2 border-fl-border hover:text-fl-error hover:border-fl-error/40 w-full border py-2 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {t('memoryClearAll')}
             </button>

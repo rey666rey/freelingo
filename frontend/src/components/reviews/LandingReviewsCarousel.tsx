@@ -12,7 +12,7 @@ function Stars({ rating, label }: { rating: number; label: string }) {
       {[1, 2, 3, 4, 5].map((star) => (
         <Star
           key={star}
-          className={`size-4 ${star <= rating ? 'fill-yellow-400 text-yellow-400' : 'text-fl-muted-4'}`}
+          className={`size-4 ${star <= rating ? 'fill-yellow-400 text-yellow-400' : 'text-fl-muted-2'}`}
           aria-hidden="true"
         />
       ))}
@@ -66,19 +66,19 @@ export function LandingReviewsCarousel({
       aria-labelledby="reviews-title"
     >
       <div className="mb-8 flex flex-col gap-3 text-center">
-        <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+        <span className="text-sm text-fl-muted-2 font-sans">
           {t('eyebrow')}
         </span>
         <h2
           id="reviews-title"
-          className="text-fl-fg font-sans text-2xl font-bold tracking-tight md:text-4xl"
+          className="text-fl-fg font-sans text-2xl tracking-tight md:text-4xl font-semibold"
         >
           {t('title')}
         </h2>
-        <p className="text-fl-muted-1 mx-auto max-w-2xl font-mono text-xs leading-relaxed">
+        <p className="text-fl-muted-1 mx-auto max-w-2xl font-sans text-sm leading-relaxed">
           {t('subtitle')}
         </p>
-        <div className="border-fl-border bg-fl-surface/60 text-fl-label text-fl-muted-2 mx-auto inline-flex items-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase">
+        <div className="border-fl-border bg-fl-surface/60 text-sm text-fl-muted-2 mx-auto inline-flex items-center gap-2 border px-3 py-2 font-sans rounded-xl">
           <Star
             className="size-3.5 fill-yellow-400 text-yellow-400"
             aria-hidden="true"
@@ -99,14 +99,14 @@ export function LandingReviewsCarousel({
         {reviews.map((review) => (
           <article
             key={review.id}
-            className="border-fl-border bg-fl-surface flex min-h-52 w-[280px] flex-none snap-start flex-col border p-5 sm:w-[340px]"
+            className="border-fl-border bg-fl-surface flex min-h-52 w-[280px] flex-none snap-start flex-col border p-5 sm:w-[340px] rounded-xl"
           >
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-fl-fg font-sans text-sm font-semibold tracking-tight">
+                <h3 className="text-fl-fg font-sans text-base font-semibold tracking-tight">
                   {review.user_display_name}
                 </h3>
-                <p className="text-fl-hint text-fl-muted-3 mt-1 font-mono tracking-widest uppercase">
+                <p className="text-sm text-fl-muted-3 mt-1 font-sans">
                   {t('learningLanguage', {
                     language: languageLabel(review.target_language),
                   })}
@@ -117,7 +117,7 @@ export function LandingReviewsCarousel({
                 label={t('starsLabel', { rating: review.rating })}
               />
             </div>
-            <p className="text-fl-muted-1 line-clamp-6 font-mono text-xs leading-relaxed">
+            <p className="text-fl-muted-1 line-clamp-6 font-sans text-sm leading-relaxed">
               {review.comment || t('ratingOnly')}
             </p>
           </article>

@@ -16,22 +16,22 @@ function SetCard({ s, wordsLabel }: { s: VocabularySet; wordsLabel: string }) {
   return (
     <Link
       href={`/vocabulary/${s.id}`}
-      className="border-fl-border bg-fl-surface hover:border-fl-border-2 hover:bg-fl-surface-2 group block border transition-colors"
+      className="border-fl-border bg-fl-surface hover:border-fl-border-2 hover:bg-fl-surface-2 group block border transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <div className="space-y-2 px-4 py-4">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-fl-fg group-hover:text-fl-fg-bright font-mono text-xs leading-snug font-bold tracking-wide transition-colors">
+          <p className="text-fl-fg group-hover:text-fl-fg-bright font-sans text-sm leading-snug font-bold transition-colors">
             {s.topic}
           </p>
-          <span className="border-fl-border text-fl-label text-fl-muted-3 shrink-0 border px-1.5 py-0.5 font-mono tracking-widest uppercase">
+          <span className="border-fl-border text-sm text-fl-muted-3 shrink-0 border px-1.5 py-0.5 font-sans rounded-md">
             {s.level}
           </span>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+          <span className="text-sm text-fl-muted-3 font-sans">
             {s.words.length} {wordsLabel}
           </span>
-          <span className="text-fl-label text-fl-muted-4 font-mono tracking-widest uppercase">
+          <span className="text-sm text-fl-muted-2 font-sans">
             {s.unit_ref}
           </span>
         </div>
@@ -72,17 +72,16 @@ export default function VocabularyIndexPage() {
   const usedLevels = [...new Set(vocabSets.map((s) => s.level))] as CEFRLevel[]
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 p-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8">
       {/* Header */}
-      <div className="border-fl-border bg-fl-surface border">
+      <div className="border-fl-border bg-fl-surface border rounded-xl">
         <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-          <span className="text-fl-label text-fl-muted-3">●</span>
-          <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+          <h1 className="text-fl-fg font-sans text-2xl font-semibold tracking-tight">
             {t('title')}
-          </span>
+          </h1>
         </div>
         <div className="space-y-4 px-6 py-5">
-          <p className="text-fl-muted-2 font-mono text-xs leading-relaxed">
+          <p className="text-fl-muted-2 font-sans text-sm leading-relaxed">
             {vocabSets.length} {t('sets')} · {totalWords} {t('words')}
             {usedLevels.length > 0 && (
               <>
@@ -97,13 +96,13 @@ export default function VocabularyIndexPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('searchPlaceholder')}
-            className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 w-full max-w-sm border px-4 py-2.5 font-mono text-xs transition-colors focus:outline-none"
+            className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 w-full max-w-sm border px-4 py-2.5 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
           />
           {/* Level filter */}
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setActiveLevel('All')}
-              className={`text-fl-label border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
+              className={`text-sm border px-3 py-1.5 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                 activeLevel === 'All'
                   ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
                   : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
@@ -117,7 +116,7 @@ export default function VocabularyIndexPage() {
                 onClick={() =>
                   setActiveLevel(activeLevel === level ? 'All' : level)
                 }
-                className={`text-fl-label border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
+                className={`text-sm border px-3 py-1.5 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                   activeLevel === level
                     ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
                     : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
@@ -137,11 +136,11 @@ export default function VocabularyIndexPage() {
         return (
           <section key={level} className="space-y-3">
             <div className="flex items-center gap-3">
-              <span className="text-fl-fg font-mono text-base font-bold tracking-widest">
+              <span className="text-fl-fg font-sans text-base font-bold">
                 {level}
               </span>
               <div className="bg-fl-border h-px flex-1" />
-              <span className="text-fl-label text-fl-muted-3 font-mono">
+              <span className="text-sm text-fl-muted-3 font-sans">
                 {sets.length} set{sets.length !== 1 ? 's' : ''} ·{' '}
                 {sets.reduce((a, s) => a + s.words.length, 0)} {t('words')}
               </span>
@@ -156,8 +155,8 @@ export default function VocabularyIndexPage() {
       })}
 
       {filtered.length === 0 && (
-        <div className="border-fl-border bg-fl-surface space-y-4 border px-6 py-10 text-center">
-          <p className="text-fl-muted-3 font-mono text-xs tracking-widest uppercase">
+        <div className="border-fl-border bg-fl-surface space-y-4 border px-6 py-10 text-center rounded-xl">
+          <p className="text-fl-muted-3 font-sans text-sm">
             {t('noResults')}
           </p>
           {(search || activeLevel !== 'All') && (
@@ -166,7 +165,7 @@ export default function VocabularyIndexPage() {
                 setSearch('')
                 setActiveLevel('All')
               }}
-              className="text-fl-label border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg border px-4 py-2 font-mono tracking-widest uppercase transition-colors"
+              className="text-sm border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg border px-4 py-2 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {tCommon('clearFilters')}
             </button>

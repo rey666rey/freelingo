@@ -322,23 +322,23 @@ export default function ChatPage() {
         {sidebarOpen && (
           <aside className="border-fl-border bg-fl-bg fixed top-14 bottom-0 left-0 z-20 flex w-56 shrink-0 flex-col overflow-hidden border-r md:relative md:top-auto md:bottom-auto md:left-auto md:z-auto">
             <div className="border-fl-border flex items-center justify-between border-b px-4 py-3">
-              <span className="text-fl-hint text-fl-muted-2 font-mono tracking-widest uppercase">
+              <span className="text-xs text-fl-muted-2 font-sans">
                 {t('conversations')}
               </span>
               <button
                 onClick={newChat}
-                className="text-fl-label text-fl-muted-1 hover:text-fl-fg font-mono tracking-widest uppercase transition-colors"
+                className="text-sm text-fl-muted-1 hover:text-fl-fg font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 title={t('newConversation')}
               >
                 + {t('newConversation')}
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 space-y-1 overflow-y-auto p-2">
               {loadingConvs ? (
                 <PageLoading fullScreen={false} className="block px-4 py-4" />
               ) : convLoadError ? (
                 <div className="flex flex-col items-center gap-3 px-4 py-6">
-                  <p className="text-fl-error font-mono text-xs">
+                  <p className="text-fl-error font-sans text-sm">
                     {tCommon('error')}
                   </p>
                   <button
@@ -355,13 +355,13 @@ export default function ChatPage() {
                         })
                         .finally(() => setLoadingConvs(false))
                     }}
-                    className="border-fl-border text-fl-label text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-4 py-2 font-mono tracking-widest uppercase transition-colors"
+                    className="border-fl-border text-sm text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-4 py-2 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {tCommon('retry')}
                   </button>
                 </div>
               ) : conversations.length === 0 ? (
-                <p className="text-fl-label text-fl-muted-4 px-4 py-4 font-mono">
+                <p className="text-sm text-fl-muted-2 px-4 py-4 font-sans">
                   {t('noConversation')}
                 </p>
               ) : (
@@ -371,12 +371,12 @@ export default function ChatPage() {
                     onClick={() => selectConversation(c.id)}
                     className={`group border-fl-surface-2 flex cursor-pointer items-center justify-between border-b px-4 py-3 transition-colors ${
                       activeId === c.id
-                        ? 'bg-fl-surface-2 border-l-fl-fg border-l-2'
-                        : 'hover:bg-fl-surface border-l-2 border-l-transparent'
+                        ? 'bg-fl-surface-2 border-l-fl-fg border-l-2 rounded-xl'
+                        : 'hover:bg-fl-surface border-l-2 border-l-transparent rounded-xl'
                     }`}
                   >
                     <span
-                      className={`text-fl-label truncate pr-1 font-mono leading-tight ${activeId === c.id ? 'text-fl-fg' : 'text-fl-muted-1'}`}
+                      className={`text-sm truncate pr-1 font-sans leading-tight ${activeId === c.id ? 'text-fl-fg' : 'text-fl-muted-1'}`}
                     >
                       {c.source === 'voice' && (
                         <span
@@ -393,7 +393,7 @@ export default function ChatPage() {
                         e.stopPropagation()
                         setDeletePending(c.id)
                       }}
-                      className="text-fl-label text-fl-error-fg hover:text-fl-error shrink-0 font-mono opacity-0 transition-all group-hover:opacity-100"
+                      className="text-sm text-fl-error-fg hover:text-fl-error shrink-0 font-sans opacity-0 transition-all group-hover:opacity-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       title="Delete"
                     >
                       ✕
@@ -406,20 +406,20 @@ export default function ChatPage() {
         )}
 
         {/* Main chat area */}
-        <div className="flex flex-1 flex-col overflow-hidden">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {/* Header */}
           <div className="border-fl-border bg-fl-bg flex shrink-0 items-center gap-2 border-b px-5 py-4">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="text-fl-label text-fl-muted-2 hover:text-fl-fg mr-1 text-lg transition-colors"
+              className="text-sm text-fl-muted-2 hover:text-fl-fg mr-1 text-lg transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               title={
                 sidebarOpen ? t('toggleSidebarHide') : t('toggleSidebarShow')
               }
             >
               {sidebarOpen ? '◀' : '☰'}
             </button>
-            <span className="text-fl-label text-fl-muted-3">●</span>
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-3">●</span>
+            <span className="text-sm text-fl-muted-2 font-sans">
               {activeId
                 ? (conversations.find((c) => c.id === activeId)?.title ??
                   t('title'))
@@ -427,11 +427,11 @@ export default function ChatPage() {
             </span>
             {sending ? (
               <div className="ml-auto flex flex-col items-end gap-0.5">
-                <span className="text-fl-hint text-fl-muted-3 animate-pulse font-mono tracking-widest uppercase">
+                <span className="text-xs text-fl-muted-3 animate-pulse font-sans">
                   {t('thinking')}
                 </span>
                 {sendingWarn && (
-                  <span className="text-fl-hint font-mono tracking-widest text-amber-500 uppercase">
+                  <span className="text-xs font-sans text-amber-500">
                     {t('takingLonger')}
                   </span>
                 )}
@@ -439,7 +439,7 @@ export default function ChatPage() {
             ) : messages.length > 0 ? (
               <button
                 onClick={continueInVoice}
-                className="text-fl-hint text-fl-muted-2 hover:text-fl-fg ml-auto font-mono tracking-widest uppercase transition-colors"
+                className="text-sm text-fl-muted-2 hover:text-fl-fg ml-auto font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('continueInVoice')}
               </button>
@@ -449,17 +449,17 @@ export default function ChatPage() {
           <FreemiumQuotaBanner feature="chat" />
 
           {/* Messages */}
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
             {loadingMsgs ? (
               <div className="flex h-full items-center justify-center">
                 <PageLoading fullScreen={false} />
               </div>
             ) : messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-                <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                <p className="text-sm text-fl-muted-3 font-sans">
                   {t('title')}
                 </p>
-                <p className="text-fl-muted-2 max-w-xs font-mono text-xs leading-relaxed">
+                <p className="text-fl-muted-2 max-w-xs font-sans text-sm leading-relaxed">
                   {t('subtitle', {
                     language: activeLanguage
                       ? tLang(activeLanguage.code)
@@ -492,7 +492,7 @@ export default function ChatPage() {
                         className="h-full w-full object-cover"
                         fallback={
                           <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-                            <span className="text-fl-hint text-fl-muted-1 font-mono select-none">
+                            <span className="text-xs text-fl-muted-1 font-sans select-none">
                               {(user?.displayName ||
                                 user?.username ||
                                 '?')[0].toUpperCase()}
@@ -502,7 +502,7 @@ export default function ChatPage() {
                       />
                     ) : (
                       <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-                        <span className="text-fl-hint text-fl-muted-1 font-mono select-none">
+                        <span className="text-xs text-fl-muted-1 font-sans select-none">
                           {(user?.displayName ||
                             user?.username ||
                             '?')[0].toUpperCase()}
@@ -510,11 +510,11 @@ export default function ChatPage() {
                       </div>
                     )}
                   </div>
-                  <div className={`max-w-[75%] min-w-[10rem] text-left`}>
+                  <div className="min-w-0 max-w-[85%] text-left sm:max-w-[75%]">
                     <TargetLanguageText
                       as="div"
                       languageCode={targetLanguageCode}
-                      className={`word-selectable max-w-[70ch] border px-4 py-3 text-left ${
+                      className={`word-selectable max-w-[70ch] border px-4 py-3 text-left rounded-xl ${
                         msg.role === 'user'
                           ? 'bg-fl-accent text-fl-accent-fg border-fl-accent'
                           : 'bg-fl-surface text-fl-fg-2 border-fl-border'
@@ -545,7 +545,7 @@ export default function ChatPage() {
               ))
             )}
             {error && (
-              <div className="text-fl-label text-fl-error-fg border-fl-error/30 border px-4 py-2 font-mono">
+              <div className="text-sm text-fl-error-fg border-fl-error/30 border px-4 py-2 font-sans rounded-xl">
                 ✕{' '}
                 {error === 'No active study plan found'
                   ? tCommon('noActivePlan')
@@ -572,17 +572,17 @@ export default function ChatPage() {
                     }
                     disabled={sending || loadingMsgs}
                     placeholder={t('placeholder')}
-                    className="bg-fl-surface border-fl-border text-fl-fg placeholder:text-fl-border-2 focus:border-fl-border-2 flex-1 border px-4 py-3 font-mono text-base transition-colors focus:outline-none disabled:opacity-40"
+                    className="bg-fl-surface border-fl-border text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 flex-1 border px-4 py-3 font-sans text-base transition-colors focus:outline-none disabled:opacity-40 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                   />
                   <button
                     onClick={sendMessage}
                     disabled={sending || !input.trim() || loadingMsgs}
-                    className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-5 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-30"
+                    className="px-5 font-sans text-sm font-bold transition-colors disabled:opacity-30 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {sending ? '...' : t('send')}
                   </button>
                 </div>
-                <p className="text-fl-hint text-fl-border-2 mt-2 font-mono tracking-wide">
+                <p className="text-sm text-fl-muted-2 mt-2 font-sans">
                   {t('enterToSend')}
                 </p>
               </>

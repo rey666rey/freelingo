@@ -117,11 +117,11 @@ export function PaywallBanner({
   return (
     <div className={containerClass}>
       {compact ? (
-        <div className="border-fl-border bg-fl-surface mx-auto w-full max-w-md border p-8">
+        <div className="border-fl-border bg-fl-surface mx-auto w-full max-w-md border p-8 rounded-xl">
           <PaywallContent />
         </div>
       ) : (
-        <div className="border-fl-border bg-fl-surface w-full max-w-md border p-8">
+        <div className="border-fl-border bg-fl-surface w-full max-w-md border p-8 rounded-xl">
           <PaywallContent />
         </div>
       )}
@@ -136,13 +136,13 @@ export function PaywallBanner({
           aria-hidden="true"
         />
 
-        <p className="text-fl-label text-fl-muted-2 mb-2 font-mono tracking-widest uppercase">
+        <p className="text-sm text-fl-muted-2 mb-2 font-sans">
           {t('paywallLabel')}
         </p>
-        <h2 className="text-fl-fg mb-3 font-mono text-base font-bold">
+        <h2 className="text-fl-fg mb-3 font-sans text-lg font-semibold tracking-tight">
           {t(paymentRecovery ? 'premiumBannerPastDueTitle' : context.title)}
         </h2>
-        <p className="text-fl-muted-1 mb-6 font-mono text-sm leading-relaxed">
+        <p className="text-fl-muted-1 mb-6 font-sans text-sm leading-relaxed">
           {paymentRecovery
             ? t('premiumBannerPastDueDesc')
             : t(
@@ -156,7 +156,7 @@ export function PaywallBanner({
           <button
             onClick={handleManageBilling}
             disabled={portalLoading}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full px-4 py-3 font-mono text-sm tracking-widest uppercase transition-colors disabled:opacity-50"
+            className="w-full px-4 py-3 font-sans text-sm transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {portalLoading ? '...' : t('updatePayment')}
           </button>
@@ -165,7 +165,7 @@ export function PaywallBanner({
             <button
               onClick={() => handleCheckout('yearly')}
               disabled={loading !== null}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full px-4 py-3 font-mono text-sm tracking-widest uppercase transition-colors disabled:opacity-50"
+              className="w-full px-4 py-3 font-sans text-sm transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {loading === 'yearly' ? (
                 '...'
@@ -173,7 +173,7 @@ export function PaywallBanner({
                 <span className="flex flex-col items-center gap-0.5 leading-relaxed">
                   <span>{yearlyCta.main}</span>
                   {yearlyCta.savings && (
-                    <span className="text-fl-accent-fg text-xs">
+                    <span className="text-xs">
                       {yearlyCta.savings}
                     </span>
                   )}
@@ -183,7 +183,7 @@ export function PaywallBanner({
             <button
               onClick={() => handleCheckout('monthly')}
               disabled={loading !== null}
-              className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 w-full border px-4 py-3 font-mono text-sm tracking-widest uppercase transition-colors disabled:opacity-50"
+              className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 w-full border px-4 py-3 font-sans text-sm transition-colors disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {loading === 'monthly'
                 ? '...'
@@ -193,18 +193,18 @@ export function PaywallBanner({
         )}
 
         {error && (
-          <p className="text-fl-hint mt-4 font-mono text-red-500">{error}</p>
+          <p className="text-sm mt-4 font-sans text-red-500">{error}</p>
         )}
 
         {!paymentRecovery && (
-          <p className="text-fl-hint text-fl-muted-3 mt-6 font-mono tracking-widest uppercase">
+          <p className="text-sm text-fl-muted-3 mt-6 font-sans">
             {t(trialEligible ? 'paywallNoCharge' : 'paywallNoChargeTrialUsed')}
           </p>
         )}
 
         <button
           onClick={() => router.push('/dashboard')}
-          className="text-fl-muted-4 hover:text-fl-muted-2 mt-5 w-full font-mono text-xs tracking-widest uppercase transition-colors"
+          className="text-fl-muted-2 hover:text-fl-muted-2 mt-5 w-full font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {t('paywallSkip')}
         </button>

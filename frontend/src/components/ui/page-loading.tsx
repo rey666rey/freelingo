@@ -42,7 +42,7 @@ export function PageLoading({
   if (!fullScreen) {
     return (
       <span
-        className={`text-fl-muted-2 animate-pulse font-mono text-xs tracking-widest uppercase ${className}`}
+        className={`text-fl-muted-2 animate-pulse font-sans text-xs ${className}`}
         role="status"
         aria-busy="true"
         aria-label={text}
@@ -61,12 +61,12 @@ export function PageLoading({
       aria-label={text}
     >
       <div className="flex flex-col items-center gap-3 px-4">
-        <span className="text-fl-muted-2 animate-pulse font-mono text-xs tracking-widest uppercase">
+        <span className="text-fl-muted-2 animate-pulse font-sans text-xs">
           {showDot && '● '}
           {text}
         </span>
         {subtext && (
-          <p className="text-fl-muted-4 max-w-xs text-center font-mono text-xs">
+          <p className="text-fl-muted-2 max-w-xs text-center font-sans text-sm">
             {subtext}
           </p>
         )}

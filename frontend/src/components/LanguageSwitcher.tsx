@@ -76,7 +76,7 @@ export default function LanguageSwitcher() {
     <div ref={ref} className="relative w-full">
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 top-16 z-50 flex justify-center">
-          <div className="animate-in fade-in slide-in-from-top-2 border-fl-border bg-fl-surface text-fl-muted-1 pointer-events-auto border px-4 py-2 font-mono text-xs tracking-widest uppercase shadow-lg">
+          <div className="animate-in fade-in slide-in-from-top-2 border-fl-border bg-fl-surface text-fl-muted-1 pointer-events-auto border px-4 py-2 font-sans text-sm shadow-lg rounded-xl">
             {toastMsg}
           </div>
         </div>
@@ -85,7 +85,7 @@ export default function LanguageSwitcher() {
       <button
         onClick={() => multiple && setOpen(!open)}
         disabled={!multiple}
-        className="text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface flex w-full items-center gap-2 px-5 py-2.5 font-mono text-xs tracking-widest uppercase transition-colors"
+        className="text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface flex w-full items-center gap-2 px-5 py-2.5 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <Image
           src={activeLanguage.flagPath}
@@ -98,14 +98,14 @@ export default function LanguageSwitcher() {
           {isSwitching ? '...' : tTarget(activeLanguage.code)}
         </span>
         {multiple && (
-          <span className="text-fl-label text-fl-muted-4 ml-auto">
+          <span className="text-sm text-fl-muted-2 ml-auto">
             {open ? '▴' : '▾'}
           </span>
         )}
       </button>
 
       {open && multiple && (
-        <div className="border-fl-border bg-fl-bg absolute top-full right-0 left-0 z-50 border py-1 shadow-lg">
+        <div className="border-fl-border bg-fl-bg absolute top-full right-0 left-0 z-50 border py-1 shadow-lg rounded-xl">
           {[...userLanguages]
             .sort((a, b) =>
               tTarget(a.target_language).localeCompare(
@@ -119,7 +119,7 @@ export default function LanguageSwitcher() {
                 <button
                   key={ulang.target_language}
                   onClick={() => handleSwitch(ulang.target_language)}
-                  className={`flex w-full items-center gap-2 px-5 py-2.5 text-left font-mono text-xs tracking-widest uppercase transition-colors ${
+                  className={`flex w-full items-center gap-2 px-5 py-2.5 text-left font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                     ulang.is_active
                       ? 'text-fl-fg bg-fl-surface'
                       : 'text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface'
@@ -134,12 +134,12 @@ export default function LanguageSwitcher() {
                   />
                   <span className="truncate">{tTarget(lang.code)}</span>
                   {ulang.plan?.cefr_level && (
-                    <span className="text-fl-label text-fl-accent ml-1 font-mono">
+                    <span className="text-sm text-fl-accent ml-1 font-sans">
                       {ulang.plan.cefr_level}
                     </span>
                   )}
                   {ulang.is_active && (
-                    <span className="text-fl-label text-fl-accent ml-auto">
+                    <span className="text-sm text-fl-accent ml-auto">
                       ✓
                     </span>
                   )}

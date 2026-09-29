@@ -27,6 +27,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Site-wide neutral presentation**: practice and reference pages, chat and voice transcripts,
+  progress, account subpages, authentication, billing, public/legal pages, and administration use
+  rounded panels and controls, readable labels, visible focus rings, and paired primary hover colors.
+- **Temporarily hidden flashcards**: removed learner entry points, word-saving controls, and public
+  promotion while preserving the feature implementation and data for later repair. Direct flashcard
+  page visits return to Dashboard.
+- **Learning interface**: Dashboard groups progress and daily actions into separate rounded cards;
+  desktop/mobile navigation uses section icons and clearer active items. Plan cards, lesson panels,
+  empty states, and completion surfaces follow the neutral visual system with paired primary hover colors.
+- **Rounded learning controls**: lesson explanations, exercises, answer fields, vocabulary cards,
+  related grammar links, and plan tags now use consistent rounded borders and controls.
+- **Grammar explanation rendering**: labelled grammar prose is no longer rendered as translated
+  speaker names or duplicated dialogue rows. Real listening and conversation dialogue keeps a fixed
+  speaker column so the explanation text aligns consistently.
+- **Explanation label alignment**: grammar labels use the longest source label plus the same inset as
+  the row's left padding, while extra colon-separated fragments in native explanations are merged
+  into the matching source row.
+- **Lesson content balance**: explanation and native-explanation blocks are centered within the lesson
+  card, and their label columns no longer add a second gap on top of the calculated inset.
+- **Neutral interface foundations**: shared theme colors use white, gray, and graphite surfaces,
+  with rounded shared controls/cards and clearer muted text and focus rings.
+- **Primary button contrast**: shared primary buttons change text and background together on hover
+  and press in both light and dark themes.
+
 - **Documentation-only CI bypass**: pushes containing only Markdown or `specs/` changes no longer run
   full backend/frontend validation, build duplicate images, or restart production. The next runtime
   change deploys across the skipped documentation commits normally.

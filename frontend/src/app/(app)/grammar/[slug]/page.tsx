@@ -40,7 +40,7 @@ function renderExplanation(text: string) {
             .map((cell, ci) => (
               <td
                 key={ci}
-                className="text-fl-label text-fl-muted-1 border-fl-border border px-3 py-1.5 font-mono"
+                className="text-sm text-fl-muted-1 border-fl-border border px-3 py-1.5 font-sans"
               >
                 <RichText text={cell.trim()} />
               </td>
@@ -168,10 +168,10 @@ export default function GrammarDetailPage({
   if (loadError) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-        <p className="text-fl-muted-2 font-mono text-sm">{tCommon('error')}</p>
+        <p className="text-fl-muted-2 font-sans text-sm">{tCommon('error')}</p>
         <button
           onClick={() => fetchTopics(targetLanguageCode)}
-          className="text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+          className="text-fl-accent font-sans text-sm underline rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {tCommon('retry')}
         </button>
@@ -191,46 +191,46 @@ export default function GrammarDetailPage({
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 p-6">
-      <nav className="text-fl-label text-fl-muted-3 flex items-center gap-2 font-mono">
+      <nav className="text-sm text-fl-muted-3 flex items-center gap-2 font-sans">
         <Link
           href="/grammar"
-          className="hover:text-fl-fg tracking-widest uppercase transition-colors"
+          className="hover:text-fl-fg transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {tNav('grammar')}
         </Link>
         <span>{'\u203a'}</span>
-        <span className="text-fl-muted-2 tracking-widest uppercase">
+        <span className="text-fl-muted-2">
           {topic.level}
         </span>
         <span>{'\u203a'}</span>
-        <span className="text-fl-fg tracking-wide">{topic.title}</span>
+        <span className="text-fl-fg">{topic.title}</span>
       </nav>
 
-      <div className="border-fl-border bg-fl-surface border">
+      <div className="border-fl-border bg-fl-surface border rounded-xl">
         <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-          <span className="text-fl-label text-fl-muted-3">{'\u25cf'}</span>
-          <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+          <span className="text-sm text-fl-muted-3">{'\u25cf'}</span>
+          <span className="text-sm text-fl-muted-2 font-sans">
             {t('backToGrammar')}
           </span>
         </div>
         <div className="space-y-3 px-6 py-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="border-fl-border text-fl-label text-fl-muted-3 border px-2 py-0.5 font-mono tracking-widest uppercase">
+            <span className="border-fl-border text-sm text-fl-muted-3 border px-2 py-0.5 font-sans rounded-md">
               {topic.level}
             </span>
-            <span className="border-fl-border text-fl-label text-fl-muted-3 border px-2 py-0.5 font-mono tracking-widest uppercase">
+            <span className="border-fl-border text-sm text-fl-muted-3 border px-2 py-0.5 font-sans rounded-md">
               {topic.category}
             </span>
           </div>
-          <h1 className="text-fl-fg font-mono text-xl font-bold tracking-wide">
+          <h1 className="text-fl-fg font-sans text-xl font-semibold tracking-tight">
             {topic.title}
           </h1>
           <p className="text-fl-muted-1 max-w-[70ch] font-sans text-sm leading-relaxed">
             {topic.summary}
           </p>
           {topic.structure && (
-            <div className="border-fl-border bg-fl-bg border px-4 py-3">
-              <p className="text-fl-label text-fl-muted-3 mb-1 font-mono tracking-widest uppercase">
+            <div className="border-fl-border bg-fl-bg border px-4 py-3 rounded-xl">
+              <p className="text-sm text-fl-muted-3 mb-1 font-sans">
                 {t('structure')}
               </p>
               <p className="text-fl-fg font-sans text-sm leading-relaxed">
@@ -241,9 +241,9 @@ export default function GrammarDetailPage({
         </div>
       </div>
 
-      <div className="border-fl-border bg-fl-surface border">
+      <div className="border-fl-border bg-fl-surface border rounded-xl">
         <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-          <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+          <span className="text-sm text-fl-muted-2 font-sans">
             {t('explanation')}
           </span>
         </div>
@@ -267,11 +267,11 @@ export default function GrammarDetailPage({
       </div>
 
       {nativeLanguageName && (
-        <div className="border-fl-border bg-fl-surface border">
+        <div className="border-fl-border bg-fl-surface border rounded-xl">
           <button
             type="button"
             onClick={() => setNativeHelpOpen((open) => !open)}
-            className="border-fl-border text-fl-label text-fl-muted-2 hover:text-fl-fg flex w-full items-center justify-between border-b px-6 py-4 font-mono tracking-widest uppercase transition-colors"
+            className="border-fl-border text-sm text-fl-muted-2 hover:text-fl-fg flex w-full items-center justify-between border-b px-6 py-4 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             aria-expanded={nativeHelpOpen}
           >
             <span>
@@ -282,7 +282,7 @@ export default function GrammarDetailPage({
           {nativeHelpOpen && (
             <div className="space-y-4 px-6 py-5">
               {loadingNativeHelp ? (
-                <p className="text-fl-muted-3 font-mono text-xs">
+                <p className="text-fl-muted-3 font-sans text-sm">
                   {tCommon('nativeHelpLoading', {
                     language: nativeLanguageName,
                   })}
@@ -300,7 +300,7 @@ export default function GrammarDetailPage({
 
                   {nativeHelp.key_points.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpKeyPoints')}
                       </p>
                       <ul className="space-y-1">
@@ -319,7 +319,7 @@ export default function GrammarDetailPage({
 
                   {nativeHelp.examples.length > 0 && (
                     <div className="border-fl-border space-y-2 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {t('examples')}
                       </p>
                       {nativeHelp.examples.map((ex, i) => (
@@ -340,7 +340,7 @@ export default function GrammarDetailPage({
 
                   {nativeHelp.common_traps.length > 0 && (
                     <div className="border-fl-border space-y-2 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpCommonTraps')}
                       </p>
                       {nativeHelp.common_traps.map((trap, i) => (
@@ -358,7 +358,7 @@ export default function GrammarDetailPage({
 
                   {nativeHelp.mini_glossary.length > 0 && (
                     <div className="border-fl-border space-y-2 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpMiniGlossary')}
                       </p>
                       {nativeHelp.mini_glossary.map((item, i) => (
@@ -387,7 +387,7 @@ export default function GrammarDetailPage({
                   <button
                     type="button"
                     onClick={generateNativeHelp}
-                    className="text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
+                    className="text-fl-muted-3 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {nativeHelpError
                       ? tCommon('retry')
@@ -403,16 +403,16 @@ export default function GrammarDetailPage({
       )}
 
       {topic.rules.length > 0 && (
-        <div className="border-fl-border bg-fl-surface border">
+        <div className="border-fl-border bg-fl-surface border rounded-xl">
           <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-2 font-sans">
               {t('keyRules')}
             </span>
           </div>
           <ul className="space-y-2 px-6 py-5">
             {topic.rules.map((rule, i) => (
               <li key={i} className="flex items-start gap-2">
-                <span className="text-fl-label text-fl-muted-3 mt-0.5 shrink-0 font-mono">
+                <span className="text-sm text-fl-muted-3 mt-0.5 shrink-0 font-sans">
                   {i + 1}.
                 </span>
                 <p className="text-fl-muted-1 max-w-[70ch] font-sans text-sm leading-relaxed">
@@ -425,9 +425,9 @@ export default function GrammarDetailPage({
       )}
 
       {topic.examples.length > 0 && (
-        <div className="border-fl-border bg-fl-surface border">
+        <div className="border-fl-border bg-fl-surface border rounded-xl">
           <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-2 font-sans">
               {t('examples')}
             </span>
           </div>
@@ -435,7 +435,7 @@ export default function GrammarDetailPage({
             {topic.examples.map((ex, i) => (
               <div
                 key={i}
-                className="border-fl-border space-y-0.5 border-l-2 pl-4"
+                className="border-fl-border bg-fl-bg space-y-1 rounded-lg border px-4 py-3"
               >
                 <p className="text-fl-fg font-sans text-base leading-relaxed">
                   {ex.text}
@@ -452,9 +452,9 @@ export default function GrammarDetailPage({
       )}
 
       {topic.common_mistakes.length > 0 && (
-        <div className="border-fl-border bg-fl-surface border">
+        <div className="border-fl-border bg-fl-surface border rounded-xl">
           <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-2 font-sans">
               {t('commonMistakes')}
             </span>
           </div>
@@ -463,7 +463,7 @@ export default function GrammarDetailPage({
               <div key={i} className="space-y-1.5">
                 {m.wrong && (
                   <div className="flex items-start gap-2">
-                    <span className="text-fl-label shrink-0 font-mono text-red-500">
+                    <span className="text-sm shrink-0 font-sans text-red-500">
                       {'\u2717'}
                     </span>
                     <p className="text-fl-muted-1 font-sans text-sm leading-relaxed line-through">
@@ -473,7 +473,7 @@ export default function GrammarDetailPage({
                 )}
                 {m.correct && (
                   <div className="flex items-start gap-2">
-                    <span className="text-fl-label shrink-0 font-mono text-green-500">
+                    <span className="text-sm shrink-0 font-sans text-green-500">
                       {'\u2713'}
                     </span>
                     <p className="text-fl-fg font-sans text-sm leading-relaxed">
@@ -493,9 +493,9 @@ export default function GrammarDetailPage({
       )}
 
       {relatedTopics.length > 0 && (
-        <div className="border-fl-border bg-fl-surface border">
+        <div className="border-fl-border bg-fl-surface border rounded-xl">
           <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-2 font-sans">
               {t('relatedTopics')}
             </span>
           </div>
@@ -506,10 +506,10 @@ export default function GrammarDetailPage({
                   <Link
                     key={rt.slug}
                     href={`/grammar/${rt.slug}`}
-                    className="border-fl-border text-fl-label text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg border px-3 py-2 font-mono tracking-widest uppercase transition-colors"
+                    className="border-fl-border text-sm text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg border px-3 py-2 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {'\u25cf'} {rt.title}
-                    <span className="text-fl-muted-4 ml-2">{rt.level}</span>
+                    <span className="text-fl-muted-2 ml-2">{rt.level}</span>
                   </Link>
                 )
             )}
@@ -519,7 +519,7 @@ export default function GrammarDetailPage({
 
       <Link
         href="/grammar"
-        className="text-fl-label text-fl-muted-2 hover:text-fl-fg inline-block font-mono tracking-widest uppercase transition-colors"
+        className="text-sm text-fl-muted-2 hover:text-fl-fg inline-block font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {'\u2190'} {t('backLink')}
       </Link>

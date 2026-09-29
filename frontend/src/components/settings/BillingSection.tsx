@@ -35,21 +35,21 @@ export function BillingSection() {
   }
 
   return (
-    <div className="border-fl-border bg-fl-surface border p-6">
+    <div className="border-fl-border bg-fl-surface border p-6 rounded-xl">
       <div className="border-fl-border mb-4 flex items-center gap-2 border-b pb-4">
-        <span className="text-fl-label text-fl-muted-2">●</span>
-        <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+        <span className="text-sm text-fl-muted-2">●</span>
+        <span className="text-sm text-fl-muted-2 font-sans">
           {tBilling('section')}
         </span>
       </div>
       <div className="space-y-4">
         {/* Status badge */}
         <div className="flex items-center justify-between">
-          <span className="text-fl-muted-1 font-mono text-xs tracking-widest uppercase">
+          <span className="text-fl-muted-1 font-sans text-xs">
             {tBilling('status')}
           </span>
           <span
-            className={`border px-2.5 py-1 font-mono text-xs font-bold tracking-widest uppercase ${
+            className={`border px-2.5 py-1 font-sans text-xs font-bold rounded-md ${
               user?.subscription_status === 'active' &&
               !user?.cancel_at_period_end
                 ? 'border-green-600/40 text-green-500'
@@ -98,24 +98,24 @@ export function BillingSection() {
             user.cancel_at_period_end) &&
           new Date(user.subscription_ends_at) > new Date() && (
             <div className="flex items-center justify-between">
-              <span className="text-fl-muted-1 font-mono text-xs tracking-widest uppercase">
+              <span className="text-fl-muted-1 font-sans text-xs">
                 {user.subscription_status === 'canceled' ||
                 user.cancel_at_period_end
                   ? tBilling('accessUntil')
                   : tBilling('nextBilling')}
               </span>
-              <span className="text-fl-muted-1 font-mono text-xs">
+              <span className="text-fl-muted-1 font-sans text-xs">
                 {new Date(user.subscription_ends_at).toLocaleDateString()}
               </span>
             </div>
           )}
 
         {paymentRecovery && (
-          <div className="border border-yellow-500/30 bg-yellow-500/5 p-3">
-            <p className="font-mono text-xs font-bold tracking-widest text-yellow-500 uppercase">
+          <div className="border border-yellow-500/30 bg-yellow-500/5 p-3 rounded-xl">
+            <p className="font-sans text-sm font-bold text-yellow-500">
               {tBilling('pastDueTitle')}
             </p>
-            <p className="text-fl-muted-1 mt-2 font-mono text-sm leading-relaxed">
+            <p className="text-fl-muted-1 mt-2 font-sans text-sm leading-relaxed">
               {tBilling('pastDueDesc')}
             </p>
           </div>
@@ -126,7 +126,7 @@ export function BillingSection() {
           <button
             onClick={handleManageSubscription}
             disabled={portalLoading}
-            className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 w-full border py-2.5 font-mono text-sm tracking-widest uppercase transition-colors disabled:opacity-50"
+            className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 w-full border py-2.5 font-sans text-sm transition-colors disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {portalLoading
               ? '...'
@@ -137,7 +137,7 @@ export function BillingSection() {
         )}
 
         {portalError && (
-          <p className="text-fl-hint font-mono text-red-500">{portalError}</p>
+          <p className="text-xs font-sans text-red-500">{portalError}</p>
         )}
       </div>
     </div>

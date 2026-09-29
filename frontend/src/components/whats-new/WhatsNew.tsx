@@ -52,7 +52,7 @@ export default function WhatsNew() {
       />
 
       {/* Modal */}
-      <div className="border-fl-border bg-fl-surface relative z-10 w-full max-w-md border shadow-2xl">
+      <div className="border-fl-border bg-fl-surface relative z-10 w-full max-w-md border shadow-2xl rounded-xl">
         {/* Header */}
         <div className="border-fl-border flex items-center gap-3 border-b px-5 pt-5 pb-4">
           <Image
@@ -63,10 +63,10 @@ export default function WhatsNew() {
             className="h-[85px] w-[85px] shrink-0 object-contain"
           />
           <div>
-            <p className="text-fl-label text-fl-muted-2 font-sans tracking-widest uppercase">
+            <p className="text-sm text-fl-muted-2 font-sans">
               {t('title')}
             </p>
-            <p className="text-fl-hint text-fl-muted-4 font-code tracking-widest">
+            <p className="text-sm text-fl-muted-2 font-code tracking-widest">
               {t('version')}
             </p>
           </div>
@@ -102,7 +102,7 @@ export default function WhatsNew() {
         <div className="border-fl-border flex justify-end border-t px-5 pt-3 pb-5">
           <button
             onClick={dismiss}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-5 py-2 font-mono text-sm tracking-widest uppercase transition-colors"
+            className="px-5 py-2 font-sans text-sm transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('cta')} →
           </button>

@@ -49,33 +49,33 @@ export default function ForgotPasswordPage() {
           </h1>
         </div>
 
-        <div className="border-fl-border bg-fl-surface space-y-6 border p-8">
+        <div className="border-fl-border bg-fl-surface space-y-6 border p-8 rounded-xl">
           <div className="flex items-center gap-2">
-            <span className="text-fl-label text-fl-muted-2">●</span>
-            <span className="text-fl-caption text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-2">●</span>
+            <span className="text-sm text-fl-muted-2 font-sans">
               {t('title')}
             </span>
           </div>
 
           {sent ? (
             <div className="space-y-4">
-              <p className="text-fl-muted-1 font-mono text-sm leading-relaxed">
+              <p className="text-fl-muted-1 font-sans text-sm leading-relaxed">
                 {t('sent')}
               </p>
               <Link
                 href="/login"
-                className="text-fl-muted-2 hover:text-fl-fg block font-mono text-xs underline transition-colors"
+                className="text-fl-muted-2 hover:text-fl-fg block font-sans text-sm underline transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('backToLogin')}
               </Link>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <p className="text-fl-muted-2 font-mono text-sm leading-relaxed">
+              <p className="text-fl-muted-2 font-sans text-sm leading-relaxed">
                 {t('description')}
               </p>
               {error && (
-                <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs">
+                <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-sans text-sm rounded-xl">
                   ✕ {error}
                 </div>
               )}
@@ -88,12 +88,12 @@ export default function ForgotPasswordPage() {
                 autoCorrect="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 w-full border px-4 py-3 font-mono text-xs transition-colors focus:outline-none"
+                className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 w-full border px-4 py-3 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                className="w-full py-3 font-sans text-sm font-bold transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {loading ? (
                   <>
@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
               </button>
               <Link
                 href="/login"
-                className="text-fl-muted-4 hover:text-fl-muted-2 block text-center font-mono text-xs transition-colors"
+                className="text-fl-muted-2 hover:text-fl-muted-2 block text-center font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('backToLogin')}
               </Link>

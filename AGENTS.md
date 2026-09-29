@@ -22,7 +22,8 @@
 
 ## Visual conventions
 
-- Preserve the solid blue-tinted visual system, petroleum-blue identity accent, `fl-*` tokens, theme behavior, and monochrome controls. Do not introduce dot grids or hero gradients.
+- Use the approved Obra-inspired neutral visual system, `fl-*` semantic tokens, existing theme behavior, and monochrome controls. Preserve functional status colors. Do not introduce dot grids or hero gradients.
+- Treat button hover/active backgrounds and foregrounds as a contrast-safe pair in both themes.
 - Use Geist Sans (`font-sans`) for interface and Latin learned-language text, and Geist Mono (`font-code`) for branding, versions, and technical text.
 - Render learned-language content through `TargetLanguageText`; retain the established CJK fonts, spacing, and readable text sizing.
 - Follow existing components and interaction patterns before creating new presentation abstractions.
@@ -63,8 +64,8 @@ Use the narrowest relevant spec first:
 
 ## Development environment
 
-- Docker is unavailable locally and the application is not deployed on this machine. Do not suggest local Docker commands or runtime checks.
-- Local validation is limited to backend tests/static checks and frontend lint/typecheck/unit tests. Deployment checks belong to the maintainer.
+- Docker is available on the current local workstation through the ignored `.vscode/local.ps1` setup. Local runtime checks are supported; keep local environment secrets and overrides untracked.
+- Local validation includes backend tests/static checks, frontend lint/typecheck/unit tests, and browser review. Production deployment checks belong to the maintainer.
 - Use the `run-tests` skill for requested targeted validation and the `pre-push` skill for final full validation.
 - Ask before running tests, builds, linters, typechecks, formatters, or other validation. Do not launch full suites automatically.
 - If a test fails, stop, report the failure, and ask before changing code or tests.

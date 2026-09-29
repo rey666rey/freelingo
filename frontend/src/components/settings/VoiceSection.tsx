@@ -87,21 +87,21 @@ export function VoiceSection({ title }: { title?: string } = {}) {
   if (ttsProvider !== 'openai' && ttsProvider !== 'openrouter') return null
 
   return (
-    <div className="border-fl-border bg-fl-surface border p-6">
+    <div className="border-fl-border bg-fl-surface border p-6 rounded-xl">
       <div className="border-fl-border mb-5 flex items-center gap-2 border-b pb-4">
-        <span className="text-fl-label text-fl-muted-2">●</span>
-        <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+        <span className="text-sm text-fl-muted-2">●</span>
+        <span className="text-sm text-fl-muted-2 font-sans">
           {title ?? t('sectionVoice')}
         </span>
       </div>
-      <p className="text-fl-hint text-fl-muted-3 mb-4 font-mono">
+      <p className="text-xs text-fl-muted-3 mb-4 font-sans">
         {t('voiceHint')}
       </p>
       <div className="flex items-center gap-3">
         <select
           value={selectedVoice}
           onChange={(e) => selectVoice(e.target.value)}
-          className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 flex-1 appearance-none border px-4 py-3 font-mono text-sm tracking-widest uppercase transition-colors focus:outline-none"
+          className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 flex-1 appearance-none border px-4 py-3 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
         >
           {ttsVoices.map((voice) => (
             <option key={voice} value={voice}>
@@ -113,7 +113,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
           type="button"
           onClick={() => void togglePreview(selectedVoice)}
           disabled={!selectedVoice || loadingVoice === selectedVoice}
-          className="text-fl-muted-3 hover:text-fl-fg border-fl-border hover:border-fl-border-2 border px-4 py-3 font-mono text-xs tracking-widest whitespace-nowrap uppercase transition-colors disabled:opacity-40"
+          className="text-fl-muted-3 hover:text-fl-fg border-fl-border hover:border-fl-border-2 border px-4 py-3 font-sans text-sm whitespace-nowrap transition-colors disabled:opacity-40 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {loadingVoice === selectedVoice
             ? '...'

@@ -19,10 +19,10 @@ export function UsageLimitsSection({ title }: { title?: string } = {}) {
   }, [])
 
   return (
-    <div className="border-fl-border bg-fl-surface border p-6">
+    <div className="border-fl-border bg-fl-surface border p-6 rounded-xl">
       <div className="border-fl-border mb-5 flex items-center gap-2 border-b pb-4">
-        <span className="text-fl-label text-fl-muted-2">●</span>
-        <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+        <span className="text-sm text-fl-muted-2">●</span>
+        <span className="text-sm text-fl-muted-2 font-sans">
           {title ?? t('sectionUsageLimits')}
         </span>
       </div>
@@ -71,11 +71,11 @@ export function UsageLimitsSection({ title }: { title?: string } = {}) {
             const exceeded = !unlimited && limit > 0 && used >= limit
             return (
               <div key={label} className="flex items-center gap-3">
-                <span className="text-fl-hint text-fl-muted-4 w-36 shrink-0 font-mono tracking-widest uppercase">
+                <span className="text-xs text-fl-muted-2 w-36 shrink-0 font-sans">
                   {label}
                 </span>
                 {unlimited ? (
-                  <span className="text-fl-hint text-fl-muted-2 font-mono">
+                  <span className="text-xs text-fl-muted-2 font-sans">
                     {t('quotaUnlimited')}
                   </span>
                 ) : (
@@ -87,7 +87,7 @@ export function UsageLimitsSection({ title }: { title?: string } = {}) {
                       />
                     </div>
                     <span
-                      className={`text-fl-hint font-mono tabular-nums ${exceeded ? 'text-fl-error' : 'text-fl-muted-2'}`}
+                      className={`text-xs font-sans tabular-nums ${exceeded ? 'text-fl-error' : 'text-fl-muted-2'}`}
                     >
                       {format(used)}&thinsp;/&thinsp;{format(limit)}
                     </span>
@@ -96,7 +96,7 @@ export function UsageLimitsSection({ title }: { title?: string } = {}) {
               </div>
             )
           })}
-          <p className="text-fl-hint text-fl-muted-3 pt-1 font-mono">
+          <p className="text-xs text-fl-muted-3 pt-1 font-sans">
             {t('quotaHint')}
           </p>
         </div>

@@ -306,12 +306,12 @@ function ReadingPage() {
     return (
       <div className="mx-auto max-w-4xl px-4 py-6 md:px-8">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
+          <h1 className="text-fl-fg font-sans text-2xl font-semibold tracking-tight">
             {t('historyTitle')}
           </h1>
           <button
             onClick={loadNext}
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+            className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('practiceMore')}
           </button>
@@ -320,8 +320,8 @@ function ReadingPage() {
         {historyLoading && history.length === 0 ? (
           <PageLoading fullScreen={false} className="block p-5" />
         ) : history.length === 0 ? (
-          <div className="border-fl-border bg-fl-surface border p-6 text-center">
-            <p className="text-fl-muted-3 font-mono text-xs tracking-wide">
+          <div className="border-fl-border bg-fl-surface border p-6 text-center rounded-xl">
+            <p className="text-fl-muted-3 font-sans text-sm">
               {t('historyEmpty')}
             </p>
           </div>
@@ -330,22 +330,22 @@ function ReadingPage() {
             {history.map((item) => (
               <div
                 key={item.id}
-                className="border-fl-border bg-fl-surface border p-4"
+                className="border-fl-border bg-fl-surface border p-4 rounded-xl"
               >
                 <div className="mb-3 flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="text-fl-fg truncate font-mono text-xs font-bold tracking-wide">
+                    <p className="text-fl-fg truncate font-sans text-sm font-bold">
                       {item.exercise.topic}
                     </p>
-                    <p className="text-fl-label text-fl-muted-3 mt-0.5 font-mono tracking-widest uppercase">
+                    <p className="text-sm text-fl-muted-3 mt-0.5 font-sans">
                       {item.exercise.level} · {item.exercise.exercise_type}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-fl-fg font-mono text-xs font-bold">
+                    <p className="text-fl-fg font-sans text-sm font-bold">
                       {item.score}/{item.exercise.questions.length}
                     </p>
-                    <p className="text-fl-label text-fl-accent font-mono">
+                    <p className="text-sm text-fl-accent font-sans">
                       +{item.xp_earned} XP
                     </p>
                   </div>
@@ -365,7 +365,7 @@ function ReadingPage() {
                     setIsReplay(true)
                     setPageState('exercise')
                   }}
-                  className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+                  className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {t('practiceAgain')}
                 </button>
@@ -392,26 +392,26 @@ function ReadingPage() {
     return (
       <div className="mx-auto max-w-4xl space-y-5 px-4 py-6 md:px-8">
         {/* Score card */}
-        <div className="border-fl-border bg-fl-surface border p-5">
+        <div className="border-fl-border bg-fl-surface border p-5 rounded-xl">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+              <p className="text-sm text-fl-muted-3 font-sans">
                 {t('resultsLabel')}
               </p>
-              <p className="text-fl-fg mt-1 font-mono text-2xl font-bold">
+              <p className="text-fl-fg mt-1 font-sans text-2xl font-bold">
                 {result.score}/{exercise.questions.length}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+              <p className="text-sm text-fl-muted-3 font-sans">
                 XP
               </p>
               {isReplay ? (
-                <p className="text-fl-label text-fl-muted-3 mt-1 font-mono">
+                <p className="text-sm text-fl-muted-3 mt-1 font-sans">
                   {t('replayNoXp')}
                 </p>
               ) : (
-                <p className="text-fl-accent mt-1 font-mono text-xl font-bold">
+                <p className="text-fl-accent mt-1 font-sans text-xl font-bold">
                   +{result.xp_earned}
                 </p>
               )}
@@ -421,7 +421,7 @@ function ReadingPage() {
 
         {/* Question review */}
         <div className="space-y-3">
-          <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+          <p className="text-sm text-fl-muted-3 font-sans">
             {t('review')}
           </p>
           {exercise.questions.map((q) => {
@@ -433,7 +433,7 @@ function ReadingPage() {
             return (
               <div
                 key={q.index}
-                className={`border p-4 ${
+                className={`border p-4 rounded-xl ${
                   isCorrect
                     ? 'border-fl-success/50 bg-fl-success/5'
                     : 'border-fl-error-fg/50 bg-fl-error-fg/5'
@@ -458,7 +458,7 @@ function ReadingPage() {
                             : 'text-fl-muted-1'
                       }`}
                     >
-                      <span className="text-fl-label font-mono font-bold">
+                      <span className="text-sm font-sans font-bold">
                         {k}.
                       </span>{' '}
                       <TargetLanguageText languageCode={targetLanguageCode}>
@@ -476,13 +476,13 @@ function ReadingPage() {
         <div className="flex gap-3 pt-1">
           <button
             onClick={loadNext}
-            className="border-fl-border bg-fl-surface text-fl-fg hover:bg-fl-surface-2 flex-1 border py-3 font-mono text-sm tracking-widest uppercase transition-colors"
+            className="border-fl-border bg-fl-surface text-fl-fg hover:bg-fl-surface-2 flex-1 border py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('nextExercise')}
           </button>
           <button
             onClick={() => loadHistory(0)}
-            className="border-fl-border bg-fl-surface text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface-2 border px-4 py-3 font-mono text-xs tracking-widest uppercase transition-colors"
+            className="border-fl-border bg-fl-surface text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface-2 border px-4 py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('viewHistory')}
           </button>
@@ -501,19 +501,19 @@ function ReadingPage() {
     return (
       <div className="mx-auto max-w-4xl px-4 py-6 md:px-8">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
+          <h1 className="text-fl-fg font-sans text-2xl font-semibold tracking-tight">
             {t('title')}
           </h1>
           <button
             onClick={() => loadHistory(0)}
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+            className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('history')}
           </button>
         </div>
 
         {error && (
-          <p className="text-fl-caption text-fl-error-fg mb-4 font-mono">
+          <p className="text-sm text-fl-error-fg mb-4 font-sans">
             {error}
           </p>
         )}
@@ -523,13 +523,13 @@ function ReadingPage() {
         {freemiumExhausted ? (
           <PaywallBanner feature="reading" compact />
         ) : (
-          <div className="border-fl-border bg-fl-surface flex flex-col items-center gap-5 border p-8 text-center">
-            <p className="text-fl-muted-2 font-mono text-xs tracking-wide">
+          <div className="border-fl-border bg-fl-surface flex flex-col items-center gap-5 border p-8 text-center rounded-xl">
+            <p className="text-fl-muted-2 font-sans text-sm">
               {t('noExercises')}
             </p>
             <button
               onClick={handleGenerate}
-              className="border-fl-border bg-fl-surface text-fl-fg hover:bg-fl-surface-2 border px-8 py-3 font-mono text-sm tracking-widest uppercase transition-colors"
+              className="border-fl-border bg-fl-surface text-fl-fg hover:bg-fl-surface-2 border px-8 py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {t('generate')}
             </button>
@@ -547,16 +547,16 @@ function ReadingPage() {
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
+          <h1 className="text-fl-fg font-sans text-2xl font-semibold tracking-tight">
             {t('title')}
           </h1>
-          <p className="text-fl-label text-fl-muted-3 mt-0.5 font-mono tracking-widest uppercase">
+          <p className="text-sm text-fl-muted-3 mt-0.5 font-sans">
             {exercise.level} · {exercise.exercise_type} · {exercise.topic}
           </p>
         </div>
         <button
           onClick={() => loadHistory(0)}
-          className="text-fl-muted-2 hover:text-fl-fg shrink-0 font-mono text-xs tracking-widest uppercase transition-colors"
+          className="text-fl-muted-2 hover:text-fl-fg shrink-0 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {t('history')}
         </button>
@@ -572,10 +572,10 @@ function ReadingPage() {
           <div className="flex flex-col gap-5 md:grid md:grid-cols-[55fr_45fr] md:gap-6">
             {/* Left: reading text */}
             <div>
-              <p className="text-fl-label text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+              <p className="text-sm text-fl-muted-3 mb-2 font-sans">
                 {t('textLabel')}
               </p>
-              <div className="border-fl-border bg-fl-surface relative border p-5">
+              <div className="border-fl-border bg-fl-surface relative border p-5 rounded-xl">
                 <div
                   ref={textRef}
                   onPointerUp={() =>
@@ -594,21 +594,21 @@ function ReadingPage() {
                   </TargetLanguageText>
                 </div>
               </div>
-              <p className="text-fl-caption text-fl-muted-1 mt-2 text-center font-sans leading-relaxed">
+              <p className="text-sm text-fl-muted-1 mt-2 text-center font-sans leading-relaxed">
                 {t('selectWordHint')}
               </p>
             </div>
 
             {/* Right: questions */}
             <div>
-              <p className="text-fl-label text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+              <p className="text-sm text-fl-muted-3 mb-2 font-sans">
                 {t('questionsLabel')}
               </p>
               <div className="space-y-4">
                 {exercise.questions.map((q) => (
                   <div
                     key={q.index}
-                    className="border-fl-border bg-fl-surface border p-4"
+                    className="border-fl-border bg-fl-surface border p-4 rounded-xl"
                   >
                     <TargetLanguageText
                       as="p"
@@ -632,13 +632,13 @@ function ReadingPage() {
                                 [String(q.index)]: k,
                               }))
                             }
-                            className={`w-full border px-3 py-2 text-left transition-colors ${
+                            className={`w-full border px-3 py-2 text-left transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                               selected
                                 ? 'border-fl-accent text-fl-fg bg-fl-surface-2'
                                 : 'border-fl-border text-fl-muted-1 hover:border-fl-muted-2 hover:text-fl-fg'
                             }`}
                           >
-                            <span className="text-fl-label font-mono font-bold">
+                            <span className="text-sm font-sans font-bold">
                               {k}.
                             </span>{' '}
                             <TargetLanguageText
@@ -655,7 +655,7 @@ function ReadingPage() {
               </div>
 
               {error && (
-                <p className="text-fl-caption text-fl-error-fg mt-3 font-mono">
+                <p className="text-sm text-fl-error-fg mt-3 font-sans">
                   {error}
                 </p>
               )}
@@ -663,7 +663,7 @@ function ReadingPage() {
               <button
                 onClick={handleSubmit}
                 disabled={!allAnswered || submitting}
-                className="border-fl-border bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg mt-4 w-full border py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+                className="border-fl-border focus-visible:outline-fl-fg mt-4 w-full border py-3 font-sans text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {submitting ? '...' : t('submit')}
               </button>

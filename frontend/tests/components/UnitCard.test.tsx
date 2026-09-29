@@ -100,12 +100,13 @@ describe('UnitCard', () => {
     expect(screen.getByText('currentUnit')).toBeInTheDocument()
   })
 
-  it('renders locked unit with empty circle icon and opacity', () => {
-    const { container } = renderUnitCard({ status: { locked: true } })
-    expect(screen.getByRole('img', { name: 'unitLocked' })).toBeInTheDocument()
-    // outer wrapper should have opacity-40
-    const outer = container.firstChild as HTMLElement
-    expect(outer.className).toContain('opacity-40')
+  it('identifies a locked unit and disables its action', () => {
+    renderUnitCard({ status: { locked: true } })
+    const status = screen.getByRole('img', { name: 'unitLocked' })
+    const action = screen.getByRole('button', { name: 'unitAriaLabel' })
+    expect(status).toBeInTheDocument()
+    expect(action).toBeDisabled()
+    expect(action).toHaveAttribute('aria-describedby', status.id)
   })
 
   it('renders level-test unit with special icon and badge', () => {

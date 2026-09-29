@@ -51,7 +51,7 @@ export function SubscriptionPlanButtons({
           type="button"
           onClick={() => startCheckout('yearly')}
           disabled={loading !== null}
-          className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 flex-1 px-4 py-2.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+          className="flex-1 px-4 py-2.5 font-sans text-sm font-bold transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {loading === 'yearly' ? (
             '...'
@@ -59,7 +59,7 @@ export function SubscriptionPlanButtons({
             <span className="flex flex-col items-center gap-0.5 leading-relaxed">
               <span>{yearlyCta.main}</span>
               {yearlyCta.savings && (
-                <span className="text-fl-accent-fg text-xs">
+                <span className="text-xs">
                   {yearlyCta.savings}
                 </span>
               )}
@@ -70,14 +70,14 @@ export function SubscriptionPlanButtons({
           type="button"
           onClick={() => startCheckout('monthly')}
           disabled={loading !== null}
-          className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 flex-1 border px-4 py-2.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+          className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 flex-1 border px-4 py-2.5 font-sans text-sm font-bold transition-colors disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {loading === 'monthly'
             ? '...'
             : tBilling('planMonthly', { price: String(priceMonthly) })}
         </button>
       </div>
-      {error && <p className="text-fl-error font-mono text-xs">{error}</p>}
+      {error && <p className="text-fl-error font-sans text-sm">{error}</p>}
     </div>
   )
 }

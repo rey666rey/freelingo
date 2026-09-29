@@ -156,26 +156,26 @@ function RegisterForm() {
           <h1 className="text-fl-fg font-code text-xl font-bold tracking-widest uppercase">
             FreeLingo
           </h1>
-          <p className="text-fl-caption text-fl-muted-2 mt-1 font-mono tracking-widest uppercase">
+          <p className="text-sm text-fl-muted-2 mt-1 font-sans">
             {tCommon('tagline')}
           </p>
         </div>
 
-        <div className="border-fl-border bg-fl-surface border p-8">
+        <div className="border-fl-border bg-fl-surface border p-8 rounded-xl">
           <div className="border-fl-border mb-6 flex items-center gap-2 border-b pb-4">
-            <span className="text-fl-label text-fl-muted-2">●</span>
-            <span className="text-fl-muted-2 font-mono text-xs tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-2">●</span>
+            <span className="text-fl-muted-2 font-sans text-xs">
               {t('title')}
             </span>
             {invite && (
-              <span className="text-fl-hint text-fl-muted-1 ml-auto font-mono tracking-widest uppercase">
+              <span className="text-xs text-fl-muted-1 ml-auto font-sans">
                 {t('inviteActive')}
               </span>
             )}
           </div>
 
           {error && (
-            <div className="border-fl-error/40 text-fl-error mb-5 border px-4 py-3 font-mono text-xs tracking-wide">
+            <div className="border-fl-error/40 text-fl-error mb-5 border px-4 py-3 font-sans text-sm rounded-xl">
               ✕ {error}
             </div>
           )}
@@ -206,7 +206,7 @@ function RegisterForm() {
               },
             ].map((field) => (
               <div key={field.label}>
-                <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+                <label className="text-fl-muted-2 mb-2 block font-sans text-sm">
                   {field.label}
                 </label>
                 <input
@@ -220,13 +220,13 @@ function RegisterForm() {
                   autoCorrect={field.type === 'email' ? 'off' : undefined}
                   autoCapitalize={field.type === 'email' ? 'none' : undefined}
                   spellCheck={field.type === 'email' ? false : undefined}
-                  className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 w-full border px-4 py-3 font-mono text-sm transition-colors focus:outline-none"
+                  className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 w-full border px-4 py-3 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                 />
               </div>
             ))}
 
             <div>
-              <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+              <label className="text-fl-muted-2 mb-2 block font-sans text-sm">
                 {t('password')}
               </label>
               <div className="relative">
@@ -238,12 +238,12 @@ function RegisterForm() {
                   autoCorrect="off"
                   autoCapitalize="none"
                   spellCheck={false}
-                  className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full border px-4 py-3 pr-11 font-mono text-sm transition-colors focus:outline-none"
+                  className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full border px-4 py-3 pr-11 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="text-fl-muted-4 hover:text-fl-muted-0 absolute inset-y-0 right-0 flex items-center px-3 transition-colors"
+                  className="text-fl-muted-2 hover:text-fl-muted-0 absolute inset-y-0 right-0 flex items-center px-3 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   aria-label={
                     showPassword ? t('hidePassword') : t('showPassword')
                   }
@@ -285,7 +285,7 @@ function RegisterForm() {
             </div>
 
             <div>
-              <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+              <label className="text-fl-muted-2 mb-2 block font-sans text-sm">
                 {t('confirmPassword')}
               </label>
               <div className="relative">
@@ -297,12 +297,12 @@ function RegisterForm() {
                   autoCorrect="off"
                   autoCapitalize="none"
                   spellCheck={false}
-                  className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full border px-4 py-3 pr-11 font-mono text-sm transition-colors focus:outline-none"
+                  className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full border px-4 py-3 pr-11 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((v) => !v)}
-                  className="text-fl-muted-4 hover:text-fl-muted-0 absolute inset-y-0 right-0 flex items-center px-3 transition-colors"
+                  className="text-fl-muted-2 hover:text-fl-muted-0 absolute inset-y-0 right-0 flex items-center px-3 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   aria-label={
                     showConfirmPassword ? t('hidePassword') : t('showPassword')
                   }
@@ -350,23 +350,23 @@ function RegisterForm() {
                 type="checkbox"
                 checked={termsAccepted}
                 onChange={(e) => setTermsAccepted(e.target.checked)}
-                className="accent-fl-accent mt-0.5 h-4 w-4 flex-shrink-0 cursor-pointer"
+                className="accent-fl-accent mt-0.5 h-4 w-4 flex-shrink-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
               />
               <label
                 htmlFor="terms-accept"
-                className="text-fl-muted-2 cursor-pointer font-mono text-xs leading-relaxed select-none"
+                className="text-fl-muted-2 cursor-pointer font-sans text-sm leading-relaxed select-none"
               >
                 {t('termsAccept')}{' '}
                 <a
                   href="/terms?from=register"
-                  className="text-fl-muted-1 hover:text-fl-fg underline underline-offset-2 transition-colors"
+                  className="text-fl-muted-1 hover:text-fl-fg underline underline-offset-2 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {t('termsLink')}
                 </a>{' '}
                 {t('andWord')}{' '}
                 <a
                   href="/privacy?from=register"
-                  className="text-fl-muted-1 hover:text-fl-fg underline underline-offset-2 transition-colors"
+                  className="text-fl-muted-1 hover:text-fl-fg underline underline-offset-2 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {t('privacyLink')}
                 </a>
@@ -374,13 +374,13 @@ function RegisterForm() {
             </div>
 
             <div>
-              <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+              <label className="text-fl-muted-2 mb-2 block font-sans text-sm">
                 {t('nativeLanguage')}
               </label>
               <select
                 value={nativeLanguage}
                 onChange={(e) => setNativeLanguage(e.target.value)}
-                className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full appearance-none border px-4 py-3 font-mono text-sm transition-colors focus:outline-none"
+                className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full appearance-none border px-4 py-3 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
               >
                 {[...LANGUAGES]
                   .sort((a, b) => tLang(a).localeCompare(tLang(b)))
@@ -395,7 +395,7 @@ function RegisterForm() {
             <button
               type="submit"
               disabled={loading}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 mt-2 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+              className="mt-2 w-full py-3 font-sans text-sm font-bold transition-colors disabled:opacity-40 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {loading ? (
                 <>
@@ -408,11 +408,11 @@ function RegisterForm() {
             </button>
           </form>
 
-          <p className="text-fl-label text-fl-muted-2 mt-6 text-center font-mono tracking-wide">
+          <p className="text-sm text-fl-muted-2 mt-6 text-center font-sans">
             {t('hasAccount')}{' '}
             <Link
               href="/login"
-              className="text-fl-muted-1 hover:text-fl-fg transition-colors"
+              className="text-fl-muted-1 hover:text-fl-fg transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {t('login')}
             </Link>

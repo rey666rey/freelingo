@@ -10,6 +10,7 @@ import { useLanguageStore } from '@/store/language'
 import { useAuthStore } from '@/store/auth'
 import { apiFetch } from '@/lib/api'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
+import { FLASHCARDS_ENABLED } from '@/lib/features'
 
 const POS_LABELS: Record<string, string> = {
   noun: 'n.',
@@ -135,53 +136,53 @@ export default function VocabularySetPage({
   return (
     <div className="mx-auto max-w-4xl space-y-4 p-6">
       {/* Breadcrumb */}
-      <nav className="text-fl-label text-fl-muted-3 flex items-center gap-2 font-mono">
+      <nav className="text-sm text-fl-muted-3 flex items-center gap-2 font-sans">
         <Link
           href="/vocabulary"
-          className="hover:text-fl-fg tracking-widest uppercase transition-colors"
+          className="hover:text-fl-fg transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {t('title')}
         </Link>
         <span>›</span>
-        <span className="text-fl-muted-2 tracking-widest uppercase">
+        <span className="text-fl-muted-2">
           {vocabSet.level}
         </span>
         <span>›</span>
-        <span className="text-fl-fg tracking-wide">{vocabSet.topic}</span>
+        <span className="text-fl-fg">{vocabSet.topic}</span>
       </nav>
 
       {/* Header */}
-      <div className="border-fl-border bg-fl-surface border">
+      <div className="border-fl-border bg-fl-surface border rounded-xl">
         <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-          <span className="text-fl-label text-fl-muted-3">●</span>
-          <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+          <span className="text-sm text-fl-muted-3">●</span>
+          <span className="text-sm text-fl-muted-2 font-sans">
             {t('vocabularySet')}
           </span>
         </div>
         <div className="space-y-3 px-6 py-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="border-fl-border text-fl-label text-fl-muted-3 border px-2 py-0.5 font-mono tracking-widest uppercase">
+            <span className="border-fl-border text-sm text-fl-muted-3 border px-2 py-0.5 font-sans rounded-md">
               {vocabSet.level}
             </span>
-            <span className="border-fl-border text-fl-label text-fl-muted-3 border px-2 py-0.5 font-mono tracking-widest uppercase">
+            <span className="border-fl-border text-sm text-fl-muted-3 border px-2 py-0.5 font-sans rounded-md">
               {vocabSet.unit_ref}
             </span>
           </div>
-          <h1 className="text-fl-fg font-mono text-xl font-bold tracking-wide">
+          <h1 className="text-fl-fg font-sans text-xl font-semibold tracking-tight">
             {vocabSet.topic}
           </h1>
-          <p className="text-fl-label text-fl-muted-3 font-mono">
+          <p className="text-sm text-fl-muted-3 font-sans">
             {vocabSet.words.length} {t('words')}
           </p>
 
           {/* Add to flashcards */}
-          {addedCount !== null ? (
-            <div className="border border-green-500 px-4 py-2">
-              <p className="font-mono text-xs text-green-600 dark:text-green-400">
+          {FLASHCARDS_ENABLED && (addedCount !== null ? (
+            <div className="border border-green-500 px-4 py-2 rounded-xl">
+              <p className="font-sans text-sm text-green-600 dark:text-green-400">
                 ✓ {t('cardsAdded', { count: addedCount })}{' '}
                 <button
                   onClick={() => router.push('/flashcards')}
-                  className="underline hover:no-underline"
+                  className="underline hover:no-underline rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {t('goToFlashcards')}
                 </button>
@@ -192,22 +193,22 @@ export default function VocabularySetPage({
               <button
                 onClick={handleAddAll}
                 disabled={adding}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-5 py-2.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+                className="px-5 py-2.5 font-sans text-sm font-bold transition-colors disabled:opacity-40 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {adding ? '...' : t('addAll', { count: vocabSet.words.length })}
               </button>
             </div>
-          )}
-          {error && <p className="font-mono text-xs text-red-500">{error}</p>}
+          ))}
+          {FLASHCARDS_ENABLED && error && <p className="font-sans text-sm text-red-500">{error}</p>}
         </div>
       </div>
 
       {nativeLanguageName && (
-        <div className="border-fl-border bg-fl-surface border">
+        <div className="border-fl-border bg-fl-surface border rounded-xl">
           <button
             type="button"
             onClick={() => setNativeHelpOpen((open) => !open)}
-            className="border-fl-border text-fl-label text-fl-muted-2 hover:text-fl-fg flex w-full items-center justify-between border-b px-6 py-4 font-mono tracking-widest uppercase transition-colors"
+            className="border-fl-border text-sm text-fl-muted-2 hover:text-fl-fg flex w-full items-center justify-between border-b px-6 py-4 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             aria-expanded={nativeHelpOpen}
           >
             <span>
@@ -218,7 +219,7 @@ export default function VocabularySetPage({
           {nativeHelpOpen && (
             <div className="space-y-4 px-6 py-5">
               {loadingNativeHelp ? (
-                <p className="text-fl-muted-3 font-mono text-xs">
+                <p className="text-fl-muted-3 font-sans text-sm">
                   {tCommon('nativeHelpLoading', {
                     language: nativeLanguageName,
                   })}
@@ -231,7 +232,7 @@ export default function VocabularySetPage({
 
                   {nativeHelp.study_tips.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpStudyTips')}
                       </p>
                       <ul className="space-y-1">
@@ -250,7 +251,7 @@ export default function VocabularySetPage({
 
                   {nativeHelp.word_notes.length > 0 && (
                     <div className="border-fl-border space-y-2 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpWordNotes')}
                       </p>
                       {nativeHelp.word_notes.map((item, i) => (
@@ -274,7 +275,7 @@ export default function VocabularySetPage({
 
                   {nativeHelp.common_traps.length > 0 && (
                     <div className="border-fl-border space-y-2 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpCommonTraps')}
                       </p>
                       {nativeHelp.common_traps.map((trap, i) => (
@@ -292,7 +293,7 @@ export default function VocabularySetPage({
 
                   {nativeHelp.mini_glossary.length > 0 && (
                     <div className="border-fl-border space-y-2 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpMiniGlossary')}
                       </p>
                       {nativeHelp.mini_glossary.map((item, i) => (
@@ -318,7 +319,7 @@ export default function VocabularySetPage({
 
                   {nativeHelp.practice_prompts.length > 0 && (
                     <div className="border-fl-border space-y-2 border-t pt-3">
-                      <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+                      <p className="text-sm text-fl-muted-3 font-sans">
                         {tCommon('nativeHelpPractice')}
                       </p>
                       <ul className="space-y-1">
@@ -340,7 +341,7 @@ export default function VocabularySetPage({
                   <button
                     type="button"
                     onClick={generateNativeHelp}
-                    className="text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
+                    className="text-fl-muted-3 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {nativeHelpError
                       ? tCommon('retry')
@@ -356,7 +357,7 @@ export default function VocabularySetPage({
       )}
 
       {/* Word list */}
-      <div className="border-fl-border bg-fl-surface divide-fl-border divide-y border">
+      <div className="border-fl-border bg-fl-surface divide-fl-border divide-y border rounded-xl">
         {vocabSet.words.map((word, i) => (
           <div key={i} className="space-y-1.5 px-5 py-4">
             <div className="flex items-baseline gap-3">
@@ -366,7 +367,7 @@ export default function VocabularySetPage({
               >
                 {word.word}
               </TargetLanguageText>
-              <span className="text-fl-label text-fl-muted-3 font-mono italic">
+              <span className="text-sm text-fl-muted-3 font-sans italic">
                 {POS_LABELS[word.pos] ?? word.pos}
               </span>
               {word.ipa && (
@@ -375,7 +376,7 @@ export default function VocabularySetPage({
                 </span>
               )}
               {word.frequency_rank && (
-                <span className="text-fl-label text-fl-muted-4 ml-auto font-mono">
+                <span className="text-sm text-fl-muted-2 ml-auto font-sans">
                   #{word.frequency_rank}
                 </span>
               )}
@@ -400,7 +401,7 @@ export default function VocabularySetPage({
 
       <Link
         href="/vocabulary"
-        className="text-fl-label text-fl-muted-2 hover:text-fl-fg inline-block font-mono tracking-widest uppercase transition-colors"
+        className="text-sm text-fl-muted-2 hover:text-fl-fg inline-block font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         ← {t('backToVocabulary')}
       </Link>

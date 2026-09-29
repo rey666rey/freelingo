@@ -8,7 +8,6 @@ import {
   MessageSquare,
   Mic,
   Headphones,
-  Layers,
   TrendingUp,
 } from 'lucide-react'
 import PricingSection from '@/components/billing/PricingSection'
@@ -23,12 +22,12 @@ import type { ReviewPublic } from '@/types/api'
 export const metadata: Metadata = {
   title: 'FreeLingo: AI-powered language learning',
   description:
-    'Learn languages with an AI tutor, real-time voice conversations, spaced-repetition flashcards, and structured grammar lessons. Self-hosted and privacy-friendly.',
+    'Learn languages with an AI tutor, real-time voice conversations, and structured grammar lessons. Self-hosted and privacy-friendly.',
   robots: { index: true, follow: true },
   openGraph: {
     title: 'FreeLingo: AI-powered language learning',
     description:
-      'Learn languages with an AI tutor, real-time voice conversations, spaced-repetition flashcards, and structured grammar lessons.',
+      'Learn languages with an AI tutor, real-time voice conversations, and structured grammar lessons.',
     url: 'https://freelingo.app',
     type: 'website',
     images: [
@@ -44,7 +43,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'FreeLingo: AI-powered language learning',
     description:
-      'Learn languages with an AI tutor, real-time voice conversations, spaced-repetition flashcards, and structured grammar lessons.',
+      'Learn languages with an AI tutor, real-time voice conversations, and structured grammar lessons.',
     images: ['/og-image-v2.png'],
   },
 }
@@ -57,7 +56,7 @@ const jsonLd = {
   operatingSystem: 'Web',
   url: 'https://freelingo.app',
   description:
-    'Self-hosted AI-powered language learning platform with voice conversation, flashcards, grammar lessons, and a personal AI tutor.',
+    'Self-hosted AI-powered language learning platform with voice conversation, grammar lessons, and a personal AI tutor.',
   author: {
     '@type': 'Person',
     name: 'Arturo Carretero Calvo',
@@ -134,10 +133,10 @@ export default async function Home() {
           <div className="mb-0">
             <LanguageBubbles />
           </div>
-          <span className="text-fl-label text-fl-muted-2 mb-4 font-mono tracking-widest uppercase">
+          <span className="text-sm text-fl-muted-2 mb-4 font-sans">
             {tCommon('tagline')}
           </span>
-          <h1 className="text-fl-fg mb-4 max-w-xl font-sans text-3xl leading-tight font-bold tracking-tight md:text-5xl">
+          <h1 className="text-fl-fg mb-4 max-w-xl font-sans text-3xl leading-tight tracking-tight md:text-5xl font-semibold">
             {t('hero')}
           </h1>
           <p className="text-fl-muted-1 mb-8 max-w-lg font-sans text-base leading-relaxed md:text-lg">
@@ -147,13 +146,13 @@ export default async function Home() {
         <div className="flex flex-col items-center gap-3 sm:flex-row">
           <Link
             href={hasSession ? '/dashboard' : '/register'}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-8 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+            className="px-8 py-3 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {hasSession ? t('dashboard') : tCommon('start')}
           </Link>
           <a
             href="#features"
-            className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-8 py-3 font-mono text-xs font-bold tracking-widest uppercase transition-colors"
+            className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-8 py-3 font-sans text-sm font-bold transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('howItWorks')} ↓
           </a>
@@ -164,48 +163,48 @@ export default async function Home() {
         aria-labelledby="lingu-demo-title"
         className="mx-auto w-full max-w-5xl px-6 pb-12"
       >
-        <div className="border-fl-border bg-fl-surface mx-auto max-w-xl border">
+        <div className="border-fl-border bg-fl-surface mx-auto max-w-xl border rounded-xl">
           <div className="border-fl-border border-b px-5 py-4 sm:px-6">
             <h2
               id="lingu-demo-title"
-              className="text-fl-fg font-mono text-base font-bold"
+              className="text-fl-fg font-sans text-lg font-semibold tracking-tight"
             >
               {t('microDemo.title')}
             </h2>
-            <p className="text-fl-caption text-fl-muted-1 mt-1 font-mono">
+            <p className="text-sm text-fl-muted-1 mt-1 font-sans">
               {t('microDemo.exampleLabel')}
             </p>
           </div>
           <div className="space-y-5 p-5 sm:p-6">
             <div>
-              <p className="text-fl-caption text-fl-muted-1 mb-2 font-mono">
+              <p className="text-sm text-fl-muted-1 mb-2 font-sans">
                 {t('microDemo.questionLabel')}
               </p>
               <p
                 lang="en-GB"
-                className="text-fl-fg font-mono text-sm leading-relaxed"
+                className="text-fl-fg font-sans text-sm leading-relaxed"
               >
                 What did you do yesterday?
               </p>
             </div>
-            <div className="border-fl-border border-l-2 pl-4">
-              <p className="text-fl-caption text-fl-muted-1 mb-2 font-mono">
+            <div className="border-fl-border border-l-2 pl-4 rounded-xl">
+              <p className="text-sm text-fl-muted-1 mb-2 font-sans">
                 {t('microDemo.answerLabel')}
               </p>
               <p
                 lang="en-GB"
-                className="text-fl-fg-2 font-mono text-sm leading-relaxed"
+                className="text-fl-fg-2 font-sans text-sm leading-relaxed"
               >
                 Yesterday I go to the park.
               </p>
             </div>
-            <div className="border-fl-accent/40 border-l-2 pl-4">
-              <p className="text-fl-caption text-fl-muted-1 mb-2 font-mono">
+            <div className="border-fl-accent/40 border-l-2 pl-4 rounded-xl">
+              <p className="text-sm text-fl-muted-1 mb-2 font-sans">
                 {t('microDemo.correctionLabel')}
               </p>
               <p
                 lang="en-GB"
-                className="text-fl-fg font-mono text-sm leading-relaxed"
+                className="text-fl-fg font-sans text-sm leading-relaxed"
               >
                 Yesterday I{' '}
                 <strong className="font-bold underline underline-offset-4">
@@ -213,7 +212,7 @@ export default async function Home() {
                 </strong>{' '}
                 to the park.
               </p>
-              <p className="text-fl-muted-1 mt-2 font-mono text-sm leading-relaxed">
+              <p className="text-fl-muted-1 mt-2 font-sans text-sm leading-relaxed">
                 {t('microDemo.explanation')}
               </p>
             </div>
@@ -246,11 +245,6 @@ export default async function Home() {
                 Icon: Headphones,
               },
               {
-                title: t('feature5Title'),
-                desc: t('feature5Desc'),
-                Icon: Layers,
-              },
-              {
                 title: t('feature6Title'),
                 desc: t('feature6Desc'),
                 Icon: TrendingUp,
@@ -258,15 +252,15 @@ export default async function Home() {
             ].map(({ title, desc, Icon }) => (
               <div
                 key={title}
-                className="border-fl-border bg-fl-surface border p-6"
+                className="border-fl-border bg-fl-surface border p-6 rounded-xl"
               >
                 <div className="border-fl-border mb-4 flex items-center gap-2 border-b pb-3">
                   <Icon className="text-fl-muted-2 h-4 w-4" />
-                  <span className="text-fl-label text-fl-muted-2 font-sans text-sm font-semibold tracking-tight">
+                  <span className="text-sm text-fl-muted-2 font-sans font-semibold tracking-tight">
                     {title}
                   </span>
                 </div>
-                <p className="text-fl-muted-1 font-mono text-xs leading-relaxed">
+                <p className="text-fl-muted-1 font-sans text-sm leading-relaxed">
                   {desc}
                 </p>
               </div>
@@ -298,7 +292,7 @@ export default async function Home() {
       {/* Open Source */}
       <ScrollReveal>
         <section className="mx-auto w-full max-w-5xl px-6 pb-16">
-          <div className="border-fl-border bg-fl-surface flex flex-col items-center justify-between gap-4 border px-8 py-5 sm:flex-row">
+          <div className="border-fl-border bg-fl-surface flex flex-col items-center justify-between gap-4 border px-8 py-5 sm:flex-row rounded-xl">
             <div className="flex items-center gap-4">
               <Image
                 src="/github.svg"
@@ -318,7 +312,7 @@ export default async function Home() {
                 <p className="text-fl-fg font-sans text-sm font-semibold tracking-tight">
                   {tBilling('openSourceTitle')}
                 </p>
-                <p className="text-fl-hint text-fl-muted-2 mt-0.5 font-mono tracking-widest uppercase">
+                <p className="text-sm text-fl-muted-2 mt-0.5 font-sans">
                   {tBilling('openSourceDesc')}
                 </p>
               </div>
@@ -327,7 +321,7 @@ export default async function Home() {
               href="https://github.com/artcc/freelingo"
               target="_blank"
               rel="noopener noreferrer"
-              className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-6 py-2.5 font-mono text-xs font-bold tracking-widest whitespace-nowrap uppercase transition-colors"
+              className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-6 py-2.5 font-sans text-sm font-bold whitespace-nowrap transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {tBilling('openSourceCta')}
             </a>
@@ -341,7 +335,7 @@ export default async function Home() {
           id="faq"
           className="mx-auto w-full max-w-5xl scroll-mt-16 px-6 pb-16"
         >
-          <h2 className="text-fl-label text-fl-muted-2 mb-8 text-center font-mono tracking-widest uppercase">
+          <h2 className="text-lg text-fl-muted-2 mb-8 text-center font-sans font-semibold tracking-tight">
             {t('faqTitle')}
           </h2>
           <LandingFAQ />
@@ -352,15 +346,15 @@ export default async function Home() {
       <footer className="border-fl-border border-t px-6 py-10">
         <div className="mx-auto grid max-w-4xl grid-cols-2 gap-8 md:grid-cols-4">
           <div>
-            <span className="text-fl-hint text-fl-muted-3 font-code block tracking-widest uppercase">
+            <span className="text-xs text-fl-muted-3 font-code block tracking-widest uppercase">
               FreeLingo
             </span>
-            <span className="text-fl-hint text-fl-muted-4 mt-2 block font-mono leading-relaxed">
+            <span className="text-xs text-fl-muted-2 mt-2 block font-sans leading-relaxed">
               © {new Date().getFullYear()}
             </span>
           </div>
           <div>
-            <h4 className="text-fl-label text-fl-muted-2 mb-3 font-sans text-sm font-semibold tracking-tight">
+            <h4 className="text-sm text-fl-muted-2 mb-3 font-sans font-semibold tracking-tight">
               {t('footerProduct')}
             </h4>
             <div className="flex flex-col gap-2">
@@ -368,33 +362,33 @@ export default async function Home() {
                 href="https://github.com/artcc/freelingo"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-mono tracking-widest uppercase transition-colors"
+                className="text-sm text-fl-muted-3 hover:text-fl-muted-1 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('github')}
               </a>
             </div>
           </div>
           <div>
-            <h4 className="text-fl-label text-fl-muted-2 mb-3 font-sans text-sm font-semibold tracking-tight">
+            <h4 className="text-sm text-fl-muted-2 mb-3 font-sans font-semibold tracking-tight">
               {t('footerLegal')}
             </h4>
             <div className="flex flex-col gap-2">
               <Link
                 href="/privacy?from=landing"
-                className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-mono tracking-widest uppercase transition-colors"
+                className="text-sm text-fl-muted-3 hover:text-fl-muted-1 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('privacy')}
               </Link>
               <Link
                 href="/terms?from=landing"
-                className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-mono tracking-widest uppercase transition-colors"
+                className="text-sm text-fl-muted-3 hover:text-fl-muted-1 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('terms')}
               </Link>
             </div>
           </div>
           <div>
-            <h4 className="text-fl-label text-fl-muted-2 mb-3 font-sans text-sm font-semibold tracking-tight">
+            <h4 className="text-sm text-fl-muted-2 mb-3 font-sans font-semibold tracking-tight">
               {t('contact')}
             </h4>
             <div className="flex flex-col gap-2">
@@ -402,7 +396,7 @@ export default async function Home() {
                 href="https://www.arturocarreterocalvo.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-mono tracking-widest uppercase transition-colors"
+                className="text-sm text-fl-muted-3 hover:text-fl-muted-1 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('aboutMe')}
               </a>

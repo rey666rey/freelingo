@@ -389,65 +389,65 @@ export default function AssessmentPage() {
     )
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-6">
-        <div className="border-fl-border bg-fl-surface w-full max-w-md border">
+        <div className="border-fl-border bg-fl-surface w-full max-w-md border rounded-xl">
           <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-            <span className="text-fl-label text-fl-muted-3">●</span>
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-3">●</span>
+            <span className="text-sm text-fl-muted-2 font-sans">
               {t('title')}
             </span>
           </div>
           <div className="space-y-6 p-8 text-center">
             <div>
-              <p className="text-fl-label text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+              <p className="text-sm text-fl-muted-3 mb-2 font-sans">
                 {t('currentLevel')}
               </p>
-              <p className="text-fl-fg font-mono text-6xl font-bold tracking-widest">
+              <p className="text-fl-fg font-sans text-6xl font-bold">
                 {existingPlan.cefr_level}
               </p>
             </div>
-            <div className="border-fl-border border py-3">
-              <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+            <div className="border-fl-border border py-3 rounded-xl">
+              <p className="text-sm text-fl-muted-3 font-sans">
                 {t('assessedOn')}
               </p>
-              <p className="text-fl-muted-1 mt-1 font-mono text-xs">
+              <p className="text-fl-muted-1 mt-1 font-sans text-sm">
                 {assessedDate}
               </p>
             </div>
-            <p className="text-fl-label text-fl-muted-3 font-mono leading-relaxed">
+            <p className="text-sm text-fl-muted-3 font-sans leading-relaxed">
               {t('alreadyHasPlan')}
             </p>
             {canOfferVoiceTrial && (
-              <div className="border-fl-border bg-fl-surface-2 space-y-3 border px-4 py-5">
-                <p className="text-fl-fg font-mono text-sm font-bold">
+              <div className="border-fl-border bg-fl-surface-2 space-y-3 border px-4 py-5 rounded-xl">
+                <p className="text-fl-fg font-sans text-sm font-bold">
                   {t('voiceTrialTitle')}
                 </p>
-                <p className="text-fl-muted-1 font-mono text-xs leading-relaxed">
+                <p className="text-fl-muted-1 font-sans text-sm leading-relaxed">
                   {t('voiceTrialDesc', { minutes: 5 })}
                 </p>
                 <button
                   onClick={requestVoiceTrial}
                   disabled={trialLoading}
-                  className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                  className="w-full py-3 font-sans text-sm font-bold transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {trialLoading ? '...' : `${t('voiceTrialStart')} →`}
                 </button>
               </div>
             )}
             {error && (
-              <div className="border-fl-error/40 text-fl-error-fg border px-4 py-3 font-mono text-xs">
+              <div className="border-fl-error/40 text-fl-error-fg border px-4 py-3 font-sans text-sm rounded-xl">
                 ✕ {error}
               </div>
             )}
             <div className="flex gap-2">
               <button
                 onClick={() => router.push('/dashboard')}
-                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border px-3 py-3 font-mono text-xs tracking-widest uppercase transition-colors"
+                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border px-3 py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 ← {tCommon('backToDashboard')}
               </button>
               <button
                 onClick={() => setStep('beginner-gate')}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 flex-[1.75] px-3 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+                className="flex-[1.75] px-3 py-3 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('retake')}
               </button>
@@ -513,30 +513,30 @@ export default function AssessmentPage() {
     const levelChanged = selectedLevel !== aiLevel
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-6">
-        <div className="border-fl-border bg-fl-surface w-full max-w-md border">
+        <div className="border-fl-border bg-fl-surface w-full max-w-md border rounded-xl">
           <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-            <span className="text-fl-label text-fl-muted-3">●</span>
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-3">●</span>
+            <span className="text-sm text-fl-muted-2 font-sans">
               {t('resultStep')}
             </span>
           </div>
           <div className="space-y-6 p-8 text-center">
             <div>
-              <p className="text-fl-label text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+              <p className="text-sm text-fl-muted-3 mb-2 font-sans">
                 {t('cefrLevel')}
               </p>
-              <p className="text-fl-fg font-mono text-6xl font-bold tracking-widest">
+              <p className="text-fl-fg font-sans text-6xl font-bold">
                 {aiLevel}
               </p>
             </div>
-            <div className="border-fl-border border py-3">
-              <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+            <div className="border-fl-border border py-3 rounded-xl">
+              <p className="text-sm text-fl-muted-3 font-sans">
                 {tCommon('score')}
               </p>
-              <p className="text-fl-fg-2 mt-1 font-mono text-2xl">{score}%</p>
+              <p className="text-fl-fg-2 mt-1 font-sans text-2xl">{score}%</p>
             </div>
             <div>
-              <p className="text-fl-hint text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+              <p className="text-sm text-fl-muted-3 mb-2 font-sans">
                 {t('overrideLevel')}
               </p>
               <div className="flex flex-wrap justify-center gap-1">
@@ -544,9 +544,9 @@ export default function AssessmentPage() {
                   <button
                     key={lvl}
                     onClick={() => setSelectedLevel(lvl)}
-                    className={`border px-3 py-1.5 font-mono text-xs font-bold tracking-widest transition-colors ${
+                    className={`border px-3 py-1.5 font-sans text-sm font-bold transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                       selectedLevel === lvl
-                        ? 'bg-fl-accent text-fl-accent-fg border-fl-accent'
+                        ? 'border-fl-accent bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground'
                         : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
                     }`}
                   >
@@ -555,21 +555,21 @@ export default function AssessmentPage() {
                 ))}
               </div>
               {levelChanged && (
-                <p className="text-fl-hint text-fl-muted-1 mt-2 font-mono">
+                <p className="text-sm text-fl-muted-1 mt-2 font-sans">
                   {t('suggestedLevel', { aiLevel, selectedLevel })}
                 </p>
               )}
             </div>
             {result.strengths.length > 0 && (
               <div>
-                <p className="text-fl-hint text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+                <p className="text-sm text-fl-muted-3 mb-2 font-sans">
                   {t('strengths')}
                 </p>
                 <div className="flex flex-wrap justify-center gap-1">
                   {result.strengths.map((s) => (
                     <span
                       key={s}
-                      className="border-fl-border text-fl-label text-fl-muted-1 border px-3 py-1 font-mono tracking-widest uppercase"
+                      className="border-fl-border text-sm text-fl-muted-1 border px-3 py-1 font-sans rounded-md"
                     >
                       {s}
                     </span>
@@ -579,14 +579,14 @@ export default function AssessmentPage() {
             )}
             {result.weaknesses.length > 0 && (
               <div>
-                <p className="text-fl-hint text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+                <p className="text-sm text-fl-muted-3 mb-2 font-sans">
                   {t('needsWork')}
                 </p>
                 <div className="flex flex-wrap justify-center gap-1">
                   {result.weaknesses.map((w) => (
                     <span
                       key={w}
-                      className="border-fl-error/30 text-fl-label text-fl-error-dim border px-3 py-1 font-mono tracking-widest uppercase"
+                      className="border-fl-error/30 text-sm text-fl-error-dim border px-3 py-1 font-sans rounded-md"
                     >
                       {w}
                     </span>
@@ -595,13 +595,13 @@ export default function AssessmentPage() {
               </div>
             )}
             {error && (
-              <div className="border-fl-error/40 text-fl-error-fg border px-4 py-3 font-mono text-xs">
+              <div className="border-fl-error/40 text-fl-error-fg border px-4 py-3 font-sans text-sm rounded-xl">
                 ✕ {error}
               </div>
             )}
             <button
               onClick={() => setStep('duration')}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+              className="w-full py-3 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {t('createPlan')} →
             </button>
@@ -644,39 +644,39 @@ export default function AssessmentPage() {
     const minutes = Math.round((voiceTrial?.duration_seconds ?? 300) / 60)
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-6">
-        <div className="border-fl-border bg-fl-surface w-full max-w-md border">
+        <div className="border-fl-border bg-fl-surface w-full max-w-md border rounded-xl">
           <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-            <span className="text-fl-label text-fl-muted-3">●</span>
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-3">●</span>
+            <span className="text-sm text-fl-muted-2 font-sans">
               {t('voiceTrialLabel')}
             </span>
           </div>
           <div className="space-y-6 p-8 text-center">
             <div>
-              <p className="text-fl-label text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+              <p className="text-sm text-fl-muted-3 mb-2 font-sans">
                 {t('cefrLevel')}
               </p>
-              <p className="text-fl-fg font-mono text-6xl font-bold tracking-widest">
+              <p className="text-fl-fg font-sans text-6xl font-bold">
                 {selectedLevel}
               </p>
             </div>
-            <div className="border-fl-border bg-fl-surface-2 border px-4 py-5">
-              <p className="text-fl-fg mb-2 font-mono text-base font-bold">
+            <div className="border-fl-border bg-fl-surface-2 border px-4 py-5 rounded-xl">
+              <p className="text-fl-fg mb-2 font-sans text-base font-bold">
                 {t('voiceTrialTitle')}
               </p>
-              <p className="text-fl-muted-1 font-mono text-xs leading-relaxed">
+              <p className="text-fl-muted-1 font-sans text-sm leading-relaxed">
                 {t('voiceTrialDesc', { minutes })}
               </p>
             </div>
             <button
               onClick={startVoiceTrial}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+              className="w-full py-3 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {t('voiceTrialStart')} →
             </button>
             <button
               onClick={() => router.push('/plan')}
-              className="text-fl-hint text-fl-muted-4 hover:text-fl-muted-2 w-full font-mono tracking-widest uppercase transition-colors"
+              className="text-sm text-fl-muted-2 hover:text-fl-muted-2 w-full font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {t('voiceTrialSkip')}
             </button>

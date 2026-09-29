@@ -9,16 +9,16 @@ export function MaintenanceBanner() {
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 py-16 text-center">
-      <div className="w-full max-w-md border border-yellow-500/40 bg-yellow-500/5 p-8">
+      <div className="w-full max-w-md border border-yellow-500/40 bg-yellow-500/5 p-8 rounded-xl">
         <div className="mb-4 text-2xl">⚙</div>
 
-        <p className="text-fl-label mb-2 font-mono tracking-widest text-yellow-500 uppercase">
+        <p className="text-sm mb-2 font-sans text-yellow-500">
           {t('label')}
         </p>
-        <h2 className="text-fl-fg mb-3 font-mono text-base font-bold">
+        <h2 className="text-fl-fg mb-3 font-sans text-lg font-semibold tracking-tight">
           {t('title')}
         </h2>
-        <p className="text-fl-muted-1 font-mono text-xs leading-relaxed">
+        <p className="text-fl-muted-1 font-sans text-sm leading-relaxed">
           {t('description')}
         </p>
       </div>

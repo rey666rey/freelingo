@@ -40,12 +40,12 @@ export function FreemiumQuotaBanner({
   if (trial) {
     return (
       <div
-        className={`border-fl-border bg-fl-surface flex items-center justify-between border px-3 py-2 font-mono text-xs ${className}`}
+        className={`border-fl-border bg-fl-surface flex items-center justify-between border px-3 py-2 font-sans text-sm rounded-xl ${className}`}
       >
         <span className="text-fl-muted-2">
           ★ {t('trialDaysLeft', { days: trialDaysLeft })}
         </span>
-        <span className="text-fl-accent tracking-widest uppercase">
+        <span className="text-fl-accent">
           {t('trialUnlimited')}
         </span>
       </div>
@@ -92,10 +92,10 @@ export function FreemiumQuotaBanner({
   if (info.limit === 0) {
     return (
       <div
-        className={`border-fl-border bg-fl-surface flex items-center justify-between border px-3 py-2 font-mono text-xs ${className}`}
+        className={`border-fl-border bg-fl-surface flex items-center justify-between border px-3 py-2 font-sans text-sm rounded-xl ${className}`}
       >
         <span className="text-fl-muted-2">{info.label}</span>
-        <span className="text-fl-accent tracking-widest uppercase">
+        <span className="text-fl-accent">
           {t('requiresSubscription')}
         </span>
       </div>
@@ -107,7 +107,7 @@ export function FreemiumQuotaBanner({
 
   return (
     <div
-      className={`border-fl-border bg-fl-surface flex items-center justify-between border px-3 py-2 font-mono text-xs ${className}`}
+      className={`border-fl-border bg-fl-surface flex items-center justify-between border px-3 py-2 font-sans text-sm rounded-xl ${className}`}
     >
       <span className="text-fl-muted-2">
         {info.label}:{' '}
@@ -116,7 +116,7 @@ export function FreemiumQuotaBanner({
         </span>
       </span>
       {low && (
-        <span className="text-fl-accent tracking-widest uppercase">
+        <span className="text-fl-accent">
           {t('freeLimit')}
         </span>
       )}

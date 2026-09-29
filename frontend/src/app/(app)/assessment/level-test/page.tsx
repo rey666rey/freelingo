@@ -241,20 +241,20 @@ export default function LevelTestPage() {
   if (step === 'error') {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-6">
-        <div className="border-fl-border bg-fl-surface w-full max-w-md border">
+        <div className="border-fl-border bg-fl-surface w-full max-w-md border rounded-xl">
           <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-            <span className="text-fl-label text-fl-muted-3">●</span>
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-3">●</span>
+            <span className="text-sm text-fl-muted-2 font-sans">
               Level Test
             </span>
           </div>
           <div className="space-y-6 p-8">
-            <p className="font-mono text-xs leading-relaxed text-red-500">
+            <p className="font-sans text-sm leading-relaxed text-red-500">
               {error}
             </p>
             <button
               onClick={() => router.push('/plan')}
-              className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg w-full border py-3 font-mono text-xs tracking-widest uppercase transition-colors"
+              className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg w-full border py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               ← Back to Plan
             </button>
@@ -310,12 +310,12 @@ export default function LevelTestPage() {
 
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-6">
-        <div className="border-fl-border bg-fl-surface w-full max-w-lg border">
+        <div className="border-fl-border bg-fl-surface w-full max-w-lg border rounded-xl">
           {/* Header */}
           <div className="border-fl-border flex items-center justify-between border-b px-6 py-4">
             <div className="flex items-center gap-2">
-              <span className="text-fl-label text-fl-muted-3">●</span>
-              <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+              <span className="text-sm text-fl-muted-3">●</span>
+              <span className="text-sm text-fl-muted-2 font-sans">
                 {cefrLevel} Level Test — Results
               </span>
             </div>
@@ -324,13 +324,13 @@ export default function LevelTestPage() {
           <div className="space-y-6 p-8">
             {/* Score */}
             <div className="space-y-2 text-center">
-              <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+              <p className="text-sm text-fl-muted-3 font-sans">
                 Final Score
               </p>
-              <p className="text-fl-fg font-mono text-7xl font-bold tracking-widest">
+              <p className="text-fl-fg font-sans text-7xl font-bold">
                 {pct}%
               </p>
-              <p className="text-fl-muted-3 font-mono text-xs">
+              <p className="text-fl-muted-3 font-sans text-sm">
                 {answers.filter((a) => a.correct).length} / {questions.length}{' '}
                 correct
               </p>
@@ -344,10 +344,10 @@ export default function LevelTestPage() {
                 const isWeak = skillPct < 60
                 return (
                   <div key={skill} className="flex items-center gap-3">
-                    <span className="text-fl-label text-fl-muted-3 w-6 text-center font-mono uppercase">
+                    <span className="text-sm text-fl-muted-3 w-6 text-center font-sans">
                       {SKILL_ICONS[skill] ?? skill[0].toUpperCase()}
                     </span>
-                    <span className="text-fl-label text-fl-muted-2 w-24 font-mono tracking-widest uppercase">
+                    <span className="text-sm text-fl-muted-2 w-24 font-sans">
                       {SKILL_LABELS[skill] ?? skill}
                     </span>
                     <div className="bg-fl-border h-1.5 flex-1">
@@ -357,7 +357,7 @@ export default function LevelTestPage() {
                       />
                     </div>
                     <span
-                      className={`text-fl-label w-16 text-right font-mono ${isWeak ? 'text-amber-500' : 'text-fl-fg'}`}
+                      className={`text-sm w-16 text-right font-sans ${isWeak ? 'text-amber-500' : 'text-fl-fg'}`}
                     >
                       {v.correct}/{v.total} ({skillPct}%)
                       {isWeak && ' ◂'}
@@ -368,14 +368,14 @@ export default function LevelTestPage() {
             </div>
 
             {/* Recommendation */}
-            <div className="border-fl-border space-y-3 border p-6">
+            <div className="border-fl-border space-y-3 border p-6 rounded-xl">
               <div className="flex items-center gap-2">
                 <span className="text-xl">{rec.icon}</span>
-                <span className="text-fl-label text-fl-fg font-mono font-bold tracking-widest uppercase">
+                <span className="text-sm text-fl-fg font-sans font-bold">
                   Recommendation: {rec.label}
                 </span>
               </div>
-              <p className="text-fl-muted-2 font-mono text-xs leading-relaxed">
+              <p className="text-fl-muted-2 font-sans text-sm leading-relaxed">
                 {rec.message}
               </p>
             </div>
@@ -384,13 +384,13 @@ export default function LevelTestPage() {
             <div className="flex flex-col gap-2">
               <button
                 onClick={() => router.push(rec.nextAction)}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+                className="w-full py-3.5 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {rec.nextLabel}
               </button>
               <button
                 onClick={() => router.push('/plan')}
-                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg w-full border py-3 font-mono text-xs tracking-widest uppercase transition-colors"
+                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg w-full border py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 ← Back to Plan
               </button>
@@ -411,17 +411,17 @@ export default function LevelTestPage() {
 
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <div className="border-fl-border bg-fl-surface w-full max-w-lg border">
+      <div className="border-fl-border bg-fl-surface w-full max-w-lg border rounded-xl">
         {/* Header */}
         <div className="border-fl-border space-y-3 border-b px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-fl-label text-fl-muted-3">●</span>
-              <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+              <span className="text-sm text-fl-muted-3">●</span>
+              <span className="text-sm text-fl-muted-2 font-sans">
                 {cefrLevel} Level Test
               </span>
             </div>
-            <span className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
+            <span className="text-sm text-fl-muted-3 font-sans">
               {currentIndex + 1} / {questions.length}
             </span>
           </div>
@@ -434,10 +434,10 @@ export default function LevelTestPage() {
           </div>
           {/* Skill badge */}
           <div className="flex items-center gap-2">
-            <span className="border-fl-border text-fl-label text-fl-muted-2 border px-2 py-0.5 font-mono tracking-widest uppercase">
+            <span className="border-fl-border text-sm text-fl-muted-2 border px-2 py-0.5 font-sans rounded-md">
               {skillLabel}
             </span>
-            <span className="border-fl-border text-fl-label text-fl-muted-3 border px-2 py-0.5 font-mono tracking-widest uppercase">
+            <span className="border-fl-border text-sm text-fl-muted-3 border px-2 py-0.5 font-sans rounded-md">
               {q.difficulty}
             </span>
           </div>
@@ -445,7 +445,7 @@ export default function LevelTestPage() {
 
         {/* Question */}
         <div className="space-y-6 p-8">
-          <p className="text-fl-fg font-mono text-sm leading-relaxed">
+          <p className="text-fl-fg font-sans text-sm leading-relaxed">
             {q.question}
           </p>
 
@@ -492,14 +492,14 @@ export default function LevelTestPage() {
             <button
               onClick={handleConfirmAnswer}
               disabled={!selectedOption}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              className="w-full py-3.5 font-sans text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Confirm Answer
             </button>
           ) : (
             <div className="space-y-3">
               <div
-                className={`border p-3 font-mono text-xs leading-relaxed ${
+                className={`border p-3 font-sans text-sm leading-relaxed rounded-xl ${
                   answers.at(-1)?.correct
                     ? 'border-green-500 text-green-600 dark:text-green-400'
                     : 'border-red-500 text-red-500'
@@ -511,7 +511,7 @@ export default function LevelTestPage() {
               </div>
               <button
                 onClick={handleNext}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+                className="w-full py-3.5 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {currentIndex + 1 >= questions.length
                   ? 'Submit Test →'

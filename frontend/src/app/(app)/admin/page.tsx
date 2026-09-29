@@ -139,13 +139,13 @@ export default function AdminOverviewPage() {
       </div>
 
       {statsError && (
-        <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs">
+        <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-sans text-sm rounded-xl">
           {statsError}
         </div>
       )}
 
       <div
-        className={`border px-5 py-4 ${
+        className={`border px-5 py-4 rounded-xl ${
           maintenanceMode
             ? 'border-yellow-500/40 bg-yellow-500/5'
             : 'border-fl-border bg-fl-surface'
@@ -159,10 +159,10 @@ export default function AdminOverviewPage() {
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <p className="text-fl-muted-1 font-mono text-xs tracking-widest uppercase">
+            <p className="text-fl-muted-1 font-sans text-sm">
               {t('maintenanceTitle')}
             </p>
-            <p className="text-fl-hint text-fl-muted-3 mt-1 font-mono">
+            <p className="text-sm text-fl-muted-3 mt-1 font-sans">
               {maintenanceMode
                 ? t('maintenanceOnDesc')
                 : t('maintenanceOffDesc')}
@@ -170,7 +170,7 @@ export default function AdminOverviewPage() {
           </div>
           <Link
             href="/admin/system"
-            className="border-fl-border text-fl-label text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 ml-auto border px-3 py-2 font-mono tracking-widest uppercase transition-colors"
+            className="border-fl-border text-sm text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 ml-auto border px-3 py-2 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('openSystemControls')}
           </Link>
@@ -181,15 +181,15 @@ export default function AdminOverviewPage() {
         <div className="divide-fl-border divide-y">
           <Link
             href="/admin/feedback?status=pending&type=bug"
-            className="hover:bg-fl-bg/60 flex flex-wrap items-center gap-3 px-5 py-4 transition-colors"
+            className="hover:bg-fl-bg/60 flex flex-wrap items-center gap-3 px-5 py-4 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <Bug
               className={`size-5 ${stats?.feedback_bug_pending ? 'text-fl-error-fg' : 'text-fl-muted-3'}`}
               aria-hidden="true"
             />
             <div className="min-w-0 flex-1">
-              <p className="text-fl-fg font-mono text-sm">{t('pendingBugs')}</p>
-              <p className="text-fl-muted-3 mt-1 font-mono text-xs">
+              <p className="text-fl-fg font-sans text-sm">{t('pendingBugs')}</p>
+              <p className="text-fl-muted-3 mt-1 font-sans text-sm">
                 {t('pendingBugsDesc')}
               </p>
             </div>
@@ -202,17 +202,17 @@ export default function AdminOverviewPage() {
           {stripeEnabled && (
             <Link
               href="/admin/users?subscription=past_due"
-              className="hover:bg-fl-bg/60 flex flex-wrap items-center gap-3 px-5 py-4 transition-colors"
+              className="hover:bg-fl-bg/60 flex flex-wrap items-center gap-3 px-5 py-4 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <AlertTriangle
                 className={`size-5 ${stats?.subscriptions_past_due ? 'text-yellow-500' : 'text-fl-muted-3'}`}
                 aria-hidden="true"
               />
               <div className="min-w-0 flex-1">
-                <p className="text-fl-fg font-mono text-sm">
+                <p className="text-fl-fg font-sans text-sm">
                   {t('pastDueSubscriptions')}
                 </p>
-                <p className="text-fl-muted-3 mt-1 font-mono text-xs">
+                <p className="text-fl-muted-3 mt-1 font-sans text-sm">
                   {t('pastDueSubscriptionsDesc')}
                 </p>
               </div>
@@ -235,7 +235,7 @@ export default function AdminOverviewPage() {
             <Link
               key={action.href}
               href={action.href}
-              className="border-fl-border bg-fl-surface hover:border-fl-border-2 group border p-5 transition-colors"
+              className="border-fl-border bg-fl-surface hover:border-fl-border-2 group border p-5 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <div className="mb-5 flex items-center justify-between">
                 <Icon
@@ -243,14 +243,14 @@ export default function AdminOverviewPage() {
                   aria-hidden="true"
                 />
                 <Ticket
-                  className="text-fl-muted-4 group-hover:text-fl-muted-2 size-4 transition-colors"
+                  className="text-fl-muted-2 group-hover:text-fl-muted-2 size-4 transition-colors"
                   aria-hidden="true"
                 />
               </div>
-              <p className="text-fl-fg font-mono text-sm tracking-widest uppercase">
+              <p className="text-fl-fg font-sans text-sm">
                 {t(action.key)}
               </p>
-              <p className="text-fl-muted-2 mt-2 font-mono text-xs leading-relaxed">
+              <p className="text-fl-muted-2 mt-2 font-sans text-sm leading-relaxed">
                 {t(action.descriptionKey)}
               </p>
             </Link>

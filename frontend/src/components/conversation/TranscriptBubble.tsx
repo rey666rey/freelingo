@@ -58,7 +58,7 @@ export default function TranscriptBubble({
               className="h-full w-full object-cover"
               fallback={
                 <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-                  <span className="text-fl-hint text-fl-muted-1 font-mono select-none">
+                  <span className="text-xs text-fl-muted-1 font-sans select-none">
                     {(userInitial ?? '?').toUpperCase()}
                   </span>
                 </div>
@@ -66,7 +66,7 @@ export default function TranscriptBubble({
             />
           ) : (
             <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-              <span className="text-fl-hint text-fl-muted-1 font-mono select-none">
+              <span className="text-xs text-fl-muted-1 font-sans select-none">
                 {(userInitial ?? '?').toUpperCase()}
               </span>
             </div>
@@ -75,17 +75,17 @@ export default function TranscriptBubble({
       </div>
 
       <div
-        className={`flex max-w-[75%] flex-col gap-1 ${isUser ? 'items-end' : 'items-start'}`}
+        className={`flex min-w-0 max-w-[85%] flex-col gap-1 sm:max-w-[75%] ${isUser ? 'items-end' : 'items-start'}`}
       >
-        <span className="text-fl-caption text-fl-muted-1 font-sans tracking-wide uppercase">
+        <span className="text-sm text-fl-muted-1 font-sans">
           {isUser ? t('you') : t('assistant')}
         </span>
         <TargetLanguageText
           as="div"
           languageCode={languageCode}
-          className={`max-w-[70ch] border px-4 py-3 ${
+          className={`max-w-[70ch] border px-4 py-3 rounded-xl ${
             onPointerUp ? 'word-selectable cursor-text select-text' : ''
-          } ${
+          }  ${
             isUser
               ? 'bg-fl-accent text-fl-accent-fg border-fl-accent'
               : 'bg-fl-surface text-fl-fg border-fl-border'

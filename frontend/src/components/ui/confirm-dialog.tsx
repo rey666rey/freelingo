@@ -80,7 +80,7 @@ export function ConfirmDialog({
     >
       <div
         ref={dialogRef}
-        className="border-fl-border bg-fl-surface w-full max-w-sm border shadow-2xl"
+        className="border-fl-border bg-fl-surface w-full max-w-sm border shadow-2xl rounded-xl"
         onClick={(e) => e.stopPropagation()}
         role="alertdialog"
         aria-modal="true"
@@ -90,13 +90,13 @@ export function ConfirmDialog({
         {/* Header */}
         <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
           <span
-            className={`text-fl-label ${danger ? 'text-fl-error-fg' : 'text-fl-muted-2'}`}
+            className={`text-sm ${danger ? 'text-fl-error-fg' : 'text-fl-muted-2'}`}
           >
             ●
           </span>
           <span
             id={titleId}
-            className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase"
+            className="text-sm text-fl-muted-2 font-sans"
           >
             {title}
           </span>
@@ -106,12 +106,12 @@ export function ConfirmDialog({
         <div className="px-6 py-6">
           <p
             id={descriptionId}
-            className="text-fl-muted-0 font-mono text-sm leading-relaxed"
+            className="text-fl-muted-0 font-sans text-sm leading-relaxed"
           >
             {message}
           </p>
           {error && (
-            <p role="alert" className="text-fl-error-fg mt-3 font-mono text-xs">
+            <p role="alert" className="text-fl-error-fg mt-3 font-sans text-sm">
               {error}
             </p>
           )}
@@ -123,7 +123,7 @@ export function ConfirmDialog({
             ref={cancelRef}
             onClick={onCancel}
             disabled={confirming}
-            className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border py-3 font-mono text-xs font-bold tracking-widest uppercase transition-colors"
+            className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border py-3 font-sans text-sm font-bold transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {cancelLabel ?? tCommon('cancel')}
           </button>
@@ -131,10 +131,10 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={confirming}
             aria-busy={confirming}
-            className={`flex-1 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors ${
+            className={`flex-1 py-3 font-sans text-sm font-bold transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
               danger
                 ? 'bg-fl-error text-fl-fg-bright hover:bg-fl-error-hover'
-                : 'bg-fl-fg text-fl-bg hover:bg-fl-fg-bright'
+                : 'bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground'
             }`}
           >
             {confirmLabel}

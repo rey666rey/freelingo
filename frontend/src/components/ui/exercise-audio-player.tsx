@@ -99,13 +99,13 @@ export function ExerciseAudioPlayer({
   const label = state === 'playing' ? 'Pause' : 'Play'
 
   return (
-    <div className="border-fl-border bg-fl-surface space-y-2 border p-4">
+    <div className="border-fl-border bg-fl-surface space-y-2 border p-4 rounded-xl">
       <div className="flex items-center gap-4">
         <button
           onClick={handlePlayPause}
           disabled={state === 'loading'}
           aria-label={label}
-          className="text-fl-fg hover:text-fl-fg-bright w-8 shrink-0 text-center font-mono text-base transition-colors disabled:opacity-40"
+          className="text-fl-fg hover:text-fl-fg-bright w-8 shrink-0 text-center font-sans text-base transition-colors disabled:opacity-40 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {icon}
         </button>
@@ -125,13 +125,13 @@ export function ExerciseAudioPlayer({
         </div>
 
         {duration > 0 && (
-          <span className="text-fl-label text-fl-muted-3 shrink-0 font-mono tabular-nums">
+          <span className="text-sm text-fl-muted-3 shrink-0 font-sans tabular-nums">
             {Math.ceil(duration)}s
           </span>
         )}
       </div>
       {state === 'error' && (
-        <p className="text-fl-label font-mono text-red-500">
+        <p className="text-sm font-sans text-red-500">
           {t('audioError')}
         </p>
       )}

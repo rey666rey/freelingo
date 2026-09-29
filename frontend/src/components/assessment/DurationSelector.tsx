@@ -60,10 +60,10 @@ export default function DurationSelector({
 
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <div className="border-fl-border bg-fl-surface w-full max-w-md border">
+      <div className="border-fl-border bg-fl-surface w-full max-w-md border rounded-xl">
         <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-          <span className="text-fl-label text-fl-muted-3">●</span>
-          <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+          <span className="text-sm text-fl-muted-3">●</span>
+          <span className="text-sm text-fl-muted-2 font-sans">
             {t('step3')}
           </span>
         </div>
@@ -71,7 +71,7 @@ export default function DurationSelector({
         <div className="space-y-8 p-8">
           {/* Duration */}
           <div>
-            <p className="text-fl-hint text-fl-muted-3 mb-3 font-mono tracking-widest uppercase">
+            <p className="text-sm text-fl-muted-3 mb-3 font-sans">
               {t('howManyWeeks', { cefr_level })}
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -79,17 +79,17 @@ export default function DurationSelector({
                 <button
                   key={opt.weeks}
                   onClick={() => onSelectDuration(opt)}
-                  className={`border px-4 py-3 text-left transition-colors ${
+                  className={`border px-4 py-3 text-left transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                     selectedWeeks === opt.weeks
-                      ? 'bg-fl-fg text-fl-bg border-fl-fg'
+                      ? 'border-fl-fg bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground'
                       : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
                   }`}
                 >
-                  <p className="font-mono text-xs font-bold tracking-widest uppercase">
+                  <p className="font-sans text-sm font-bold">
                     {t('nWeeks', { count: opt.weeks })}
                   </p>
                   <p
-                    className={`text-fl-hint mt-0.5 font-mono ${
+                    className={`text-sm mt-0.5 font-sans ${
                       selectedWeeks === opt.weeks
                         ? 'opacity-70'
                         : 'text-fl-muted-3'
@@ -99,7 +99,7 @@ export default function DurationSelector({
                     {t('approxLessons', { count: opt.weeks * opt.daysPerWeek })}
                   </p>
                   <p
-                    className={`text-fl-hint mt-0.5 font-mono ${
+                    className={`text-sm mt-0.5 font-sans ${
                       selectedWeeks === opt.weeks
                         ? 'opacity-60'
                         : 'text-fl-muted-3'
@@ -114,7 +114,7 @@ export default function DurationSelector({
 
           {/* Goals */}
           <div>
-            <p className="text-fl-hint text-fl-muted-3 mb-3 font-mono tracking-widest uppercase">
+            <p className="text-sm text-fl-muted-3 mb-3 font-sans">
               {t('mainGoals')}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -122,9 +122,9 @@ export default function DurationSelector({
                 <button
                   key={g.id}
                   onClick={() => onToggleGoal(g.id)}
-                  className={`border px-3 py-1.5 font-mono text-xs tracking-widest uppercase transition-colors ${
+                  className={`border px-3 py-1.5 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                     selectedGoals.includes(g.id)
-                      ? 'bg-fl-fg text-fl-bg border-fl-fg'
+                      ? 'border-fl-fg bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground'
                       : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
                   }`}
                 >
@@ -138,7 +138,7 @@ export default function DurationSelector({
           </div>
 
           {/* Summary */}
-          <div className="border-fl-border text-fl-label text-fl-muted-1 space-y-1 border px-4 py-3 font-mono tracking-wide">
+          <div className="border-fl-border text-sm text-fl-muted-1 space-y-1 border px-4 py-3 font-sans rounded-xl">
             <p>
               {t('summaryLevel')}:{' '}
               <span className="text-fl-fg font-bold">{cefr_level}</span>
@@ -172,14 +172,14 @@ export default function DurationSelector({
           <div className="flex gap-2">
             <button
               onClick={onBack}
-              className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border py-3 font-mono text-xs tracking-widest uppercase transition-colors"
+              className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               ← {tCommon('back')}
             </button>
             <button
               onClick={onConfirm}
               disabled={loading || selectedGoals.length === 0}
-              className="bg-fl-fg text-fl-bg hover:bg-fl-fg-bright flex-[2] py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+              className="flex-[2] py-3 font-sans text-sm font-bold transition-colors disabled:opacity-40 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {loading ? t('buildingPlan') : `${t('startMyPlan')} →`}
             </button>

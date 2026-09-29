@@ -204,13 +204,13 @@ export default function AdminSystemPage() {
       <AdminNav />
 
       {maintenanceError && (
-        <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs">
+        <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-sans text-sm rounded-xl">
           {maintenanceError}
         </div>
       )}
 
       <div
-        className={`border px-5 py-4 ${maintenanceMode ? 'border-yellow-500/40 bg-yellow-500/5' : 'border-fl-border bg-fl-surface'}`}
+        className={`border px-5 py-4 rounded-xl ${maintenanceMode ? 'border-yellow-500/40 bg-yellow-500/5' : 'border-fl-border bg-fl-surface'}`}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-3">
@@ -220,11 +220,11 @@ export default function AdminSystemPage() {
             />
             <div>
               <div className="mb-1 flex flex-wrap items-center gap-2">
-                <span className="text-fl-muted-1 font-mono text-xs tracking-widest uppercase">
+                <span className="text-fl-muted-1 font-sans text-xs">
                   {t('maintenanceTitle')}
                 </span>
                 <span
-                  className={`text-fl-hint border px-2 py-0.5 font-mono tracking-widest uppercase ${
+                  className={`text-xs border px-2 py-0.5 font-sans rounded-md ${
                     maintenanceMode
                       ? 'border-yellow-500/40 text-yellow-500'
                       : 'border-fl-border text-fl-muted-3'
@@ -233,7 +233,7 @@ export default function AdminSystemPage() {
                   {maintenanceMode ? t('maintenanceOn') : t('maintenanceOff')}
                 </span>
               </div>
-              <p className="text-fl-hint text-fl-muted-2 font-mono">
+              <p className="text-sm text-fl-muted-2 font-sans">
                 {t('maintenanceDesc')}
               </p>
             </div>
@@ -241,10 +241,10 @@ export default function AdminSystemPage() {
           <button
             onClick={toggleMaintenance}
             disabled={maintenanceLoading}
-            className={`inline-flex shrink-0 items-center justify-center gap-2 px-4 py-3 font-mono text-xs font-bold tracking-widest uppercase transition-colors ${
+            className={`inline-flex shrink-0 items-center justify-center gap-2 px-4 py-3 font-sans text-sm font-bold transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
               maintenanceMode
-                ? 'bg-fl-fg text-fl-bg hover:bg-fl-fg/90'
-                : 'bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90'
+                ? 'bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground'
+                : 'bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground'
             } disabled:opacity-50`}
           >
             {maintenanceLoading && (
@@ -255,24 +255,24 @@ export default function AdminSystemPage() {
         </div>
       </div>
 
-      <section className="border-fl-border bg-fl-surface border p-5">
+      <section className="border-fl-border bg-fl-surface border p-5 rounded-xl">
         <div className="border-fl-border mb-5 flex gap-3 border-b pb-4">
           <Megaphone
             className="text-fl-accent mt-0.5 size-5 shrink-0"
             aria-hidden="true"
           />
           <div>
-            <h2 className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
+            <h2 className="text-fl-fg font-sans text-lg font-semibold tracking-tight">
               {t('dashboardBanner.title')}
             </h2>
-            <p className="text-fl-muted-2 mt-1 font-mono text-xs">
+            <p className="text-fl-muted-2 mt-1 font-sans text-sm">
               {t('dashboardBanner.description')}
             </p>
           </div>
         </div>
 
         {bannerLoading ? (
-          <div className="text-fl-muted-2 flex items-center gap-2 font-mono text-xs">
+          <div className="text-fl-muted-2 flex items-center gap-2 font-sans text-sm">
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             {t('dashboardBanner.loading')}
           </div>
@@ -281,20 +281,20 @@ export default function AdminSystemPage() {
             {bannerError && (
               <p
                 role="alert"
-                className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs"
+                className="border-fl-error/40 text-fl-error border px-4 py-3 font-sans text-sm rounded-xl"
               >
                 {bannerError}
               </p>
             )}
             {bannerSuccess && (
-              <p className="border-fl-accent/40 text-fl-accent border px-4 py-3 font-mono text-xs">
+              <p className="border-fl-accent/40 text-fl-accent border px-4 py-3 font-sans text-sm rounded-xl">
                 {bannerSuccess}
               </p>
             )}
 
             <div className="grid gap-4 md:grid-cols-[12rem_1fr]">
-              <label className="space-y-2 font-mono text-xs">
-                <span className="text-fl-muted-2 block tracking-widest uppercase">
+              <label className="space-y-2 font-sans text-sm">
+                <span className="text-fl-muted-2 block">
                   {t('dashboardBanner.sourceLocale')}
                 </span>
                 <select
@@ -302,7 +302,7 @@ export default function AdminSystemPage() {
                   onChange={(event) =>
                     setSourceLocale(event.target.value as BannerLocale)
                   }
-                  className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2"
+                  className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                 >
                   {BANNER_LOCALES.map((locale) => (
                     <option key={locale} value={locale}>
@@ -311,12 +311,12 @@ export default function AdminSystemPage() {
                   ))}
                 </select>
               </label>
-              <label className="flex items-end gap-3 pb-2 font-mono text-xs">
+              <label className="flex items-end gap-3 pb-2 font-sans text-sm">
                 <input
                   type="checkbox"
                   checked={isActive}
                   onChange={(event) => setIsActive(event.target.checked)}
-                  className="accent-fl-accent size-4"
+                  className="accent-fl-accent size-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                 />
                 <span>
                   <span className="text-fl-fg block font-bold">
@@ -330,8 +330,8 @@ export default function AdminSystemPage() {
             </div>
 
             <div className="grid gap-4">
-              <label className="space-y-2 font-mono text-xs">
-                <span className="text-fl-muted-2 block tracking-widest uppercase">
+              <label className="space-y-2 font-sans text-sm">
+                <span className="text-fl-muted-2 block">
                   {t('dashboardBanner.fieldTitle')}
                 </span>
                 <input
@@ -343,11 +343,11 @@ export default function AdminSystemPage() {
                     }))
                   }
                   maxLength={160}
-                  className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
+                  className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-sans text-sm rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                 />
               </label>
-              <label className="space-y-2 font-mono text-xs">
-                <span className="text-fl-muted-2 block tracking-widest uppercase">
+              <label className="space-y-2 font-sans text-sm">
+                <span className="text-fl-muted-2 block">
                   {t('dashboardBanner.fieldSubtitle')}
                 </span>
                 <input
@@ -359,11 +359,11 @@ export default function AdminSystemPage() {
                     }))
                   }
                   maxLength={240}
-                  className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
+                  className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-sans text-sm rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                 />
               </label>
-              <label className="space-y-2 font-mono text-xs">
-                <span className="text-fl-muted-2 block tracking-widest uppercase">
+              <label className="space-y-2 font-sans text-sm">
+                <span className="text-fl-muted-2 block">
                   {t('dashboardBanner.fieldDescription')}
                 </span>
                 <textarea
@@ -376,7 +376,7 @@ export default function AdminSystemPage() {
                   }
                   maxLength={2000}
                   rows={5}
-                  className="border-fl-border bg-fl-bg text-fl-fg w-full resize-y border px-3 py-2 font-mono text-sm"
+                  className="border-fl-border bg-fl-bg text-fl-fg w-full resize-y border px-3 py-2 font-sans text-sm rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                 />
               </label>
               <div>
@@ -384,7 +384,7 @@ export default function AdminSystemPage() {
                   type="button"
                   onClick={translateBanner}
                   disabled={translating || !sourceComplete}
-                  className="bg-fl-fg text-fl-bg hover:bg-fl-accent inline-flex items-center gap-2 px-4 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+                  className="hover:bg-fl-accent inline-flex items-center gap-2 px-4 py-3 font-sans text-sm font-bold transition-colors disabled:opacity-40 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {translating && (
                     <Loader2
@@ -400,8 +400,8 @@ export default function AdminSystemPage() {
             {hasTranslations && (
               <div className="border-fl-border space-y-4 border-t pt-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
-                  <label className="space-y-2 font-mono text-xs">
-                    <span className="text-fl-muted-2 block tracking-widest uppercase">
+                  <label className="space-y-2 font-sans text-sm">
+                    <span className="text-fl-muted-2 block">
                       {t('dashboardBanner.editTranslation')}
                     </span>
                     <select
@@ -409,7 +409,7 @@ export default function AdminSystemPage() {
                       onChange={(event) =>
                         setEditorLocale(event.target.value as BannerLocale)
                       }
-                      className="border-fl-border bg-fl-bg text-fl-fg min-w-52 border px-3 py-2"
+                      className="border-fl-border bg-fl-bg text-fl-fg min-w-52 border px-3 py-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                     >
                       {BANNER_LOCALES.map((locale) => {
                         const complete = Object.values(
@@ -424,7 +424,7 @@ export default function AdminSystemPage() {
                       })}
                     </select>
                   </label>
-                  <p className="text-fl-muted-3 font-mono text-xs">
+                  <p className="text-fl-muted-3 font-sans text-sm">
                     {t('dashboardBanner.completion', {
                       complete: completedLocales,
                       total: BANNER_LOCALES.length,
@@ -433,8 +433,8 @@ export default function AdminSystemPage() {
                 </div>
 
                 <div className="grid gap-4">
-                  <label className="space-y-2 font-mono text-xs">
-                    <span className="text-fl-muted-2 block tracking-widest uppercase">
+                  <label className="space-y-2 font-sans text-sm">
+                    <span className="text-fl-muted-2 block">
                       {t('dashboardBanner.fieldTitle')}
                     </span>
                     <input
@@ -443,11 +443,11 @@ export default function AdminSystemPage() {
                         updateTranslation('title', event.target.value)
                       }
                       maxLength={160}
-                      className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
+                      className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-sans text-sm rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                     />
                   </label>
-                  <label className="space-y-2 font-mono text-xs">
-                    <span className="text-fl-muted-2 block tracking-widest uppercase">
+                  <label className="space-y-2 font-sans text-sm">
+                    <span className="text-fl-muted-2 block">
                       {t('dashboardBanner.fieldSubtitle')}
                     </span>
                     <input
@@ -456,11 +456,11 @@ export default function AdminSystemPage() {
                         updateTranslation('subtitle', event.target.value)
                       }
                       maxLength={240}
-                      className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
+                      className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-sans text-sm rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                     />
                   </label>
-                  <label className="space-y-2 font-mono text-xs">
-                    <span className="text-fl-muted-2 block tracking-widest uppercase">
+                  <label className="space-y-2 font-sans text-sm">
+                    <span className="text-fl-muted-2 block">
                       {t('dashboardBanner.fieldDescription')}
                     </span>
                     <textarea
@@ -470,13 +470,13 @@ export default function AdminSystemPage() {
                       }
                       maxLength={2000}
                       rows={5}
-                      className="border-fl-border bg-fl-bg text-fl-fg w-full resize-y border px-3 py-2 font-mono text-sm"
+                      className="border-fl-border bg-fl-bg text-fl-fg w-full resize-y border px-3 py-2 font-sans text-sm rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
                     />
                   </label>
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="text-fl-muted-3 font-mono text-xs">
+                  <div className="text-fl-muted-3 font-sans text-sm">
                     {revision !== null && (
                       <span className="mr-4">
                         {t('dashboardBanner.revision', { revision })}
@@ -499,7 +499,7 @@ export default function AdminSystemPage() {
                     disabled={
                       saving || completedLocales !== BANNER_LOCALES.length
                     }
-                    className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-flex items-center justify-center gap-2 px-5 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 font-sans text-sm font-bold transition-colors disabled:opacity-40 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {saving && (
                       <Loader2

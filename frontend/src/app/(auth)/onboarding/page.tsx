@@ -180,17 +180,17 @@ export default function OnboardingPage() {
           <h1 className="text-fl-fg font-code text-xl font-bold tracking-widest uppercase">
             FreeLingo
           </h1>
-          <p className="text-fl-caption text-fl-muted-2 mt-1 font-mono tracking-widest uppercase">
+          <p className="text-sm text-fl-muted-2 mt-1 font-sans">
             {tCommon('tagline')}
           </p>
         </div>
 
-        <div className="border-fl-border bg-fl-surface border p-8">
+        <div className="border-fl-border bg-fl-surface border p-8 rounded-xl">
           {/* Step indicator */}
           <div className="border-fl-border mb-6 flex items-center justify-between gap-2 border-b pb-4">
             <div className="flex items-center gap-2">
-              <span className="text-fl-label text-fl-muted-2">●</span>
-              <span className="text-fl-muted-2 font-mono text-xs tracking-widest uppercase">
+              <span className="text-sm text-fl-muted-2">●</span>
+              <span className="text-fl-muted-2 font-sans text-xs">
                 {step === 1
                   ? isNewLanguage
                     ? t('newLanguageHeadline')
@@ -204,13 +204,13 @@ export default function OnboardingPage() {
                       )}
               </span>
             </div>
-            <span className="text-fl-hint text-fl-muted-4 font-mono tabular-nums">
+            <span className="text-xs text-fl-muted-2 font-sans tabular-nums">
               {step}/{totalSteps}
             </span>
           </div>
 
           {error && (
-            <div className="border-fl-error/40 text-fl-error mb-5 border px-4 py-3 font-mono text-xs tracking-wide">
+            <div className="border-fl-error/40 text-fl-error mb-5 border px-4 py-3 font-sans text-sm rounded-xl">
               ✕ {error}
             </div>
           )}
@@ -218,15 +218,15 @@ export default function OnboardingPage() {
           {/* Step 1: Language */}
           {step === 1 && (
             <form onSubmit={handleStep1} className="space-y-6">
-              <p className="text-fl-fg mb-4 font-mono text-sm">
+              <p className="text-fl-fg mb-4 font-sans text-sm">
                 {isNewLanguage ? t('newLanguageSubtitle') : t('subtitle')}
               </p>
               <div>
-                <label className="text-fl-muted-2 mb-3 block font-mono text-xs tracking-widest uppercase">
+                <label className="text-fl-muted-2 mb-3 block font-sans text-sm">
                   {t('chooseVariant')}
                 </label>
                 {!languagesLoaded ? (
-                  <div className="border-fl-border text-fl-muted-2 border px-4 py-3 font-mono text-xs tracking-widest">
+                  <div className="border-fl-border text-fl-muted-2 border px-4 py-3 font-sans text-sm rounded-xl">
                     ...
                   </div>
                 ) : availableLanguageCodes.length > 0 ? (
@@ -237,7 +237,7 @@ export default function OnboardingPage() {
                   />
                 ) : (
                   <div className="space-y-3 text-center">
-                    <p className="text-fl-muted-2 font-mono text-xs">
+                    <p className="text-fl-muted-2 font-sans text-sm">
                       {t('saveFailed')}
                     </p>
                     <button
@@ -246,7 +246,7 @@ export default function OnboardingPage() {
                         setLanguagesLoaded(false)
                         fetchLanguages()
                       }}
-                      className="text-fl-label text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+                      className="text-sm text-fl-accent font-sans underline rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       {tCommon('retry')}
                     </button>
@@ -255,7 +255,7 @@ export default function OnboardingPage() {
               </div>
               <button
                 type="submit"
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+                className="w-full py-3 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {tCommon('next')}
               </button>
@@ -265,7 +265,7 @@ export default function OnboardingPage() {
           {/* Step 2: Learning goals */}
           {step === 2 && (
             <div className="space-y-5">
-              <p className="text-fl-fg font-mono text-sm">
+              <p className="text-fl-fg font-sans text-sm">
                 {t('goals.subtitle')}
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -276,9 +276,9 @@ export default function OnboardingPage() {
                       key={goal}
                       type="button"
                       onClick={() => toggleGoal(goal)}
-                      className={`text-fl-label border px-3 py-3 text-left font-mono tracking-widest uppercase transition-colors ${
+                      className={`text-sm border px-3 py-3 text-left font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                         active
-                          ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
+                          ? 'border-fl-accent bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground'
                           : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
                       }`}
                     >
@@ -291,7 +291,7 @@ export default function OnboardingPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => handleStep2()}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+                className="w-full py-3 font-sans text-sm font-bold transition-colors disabled:opacity-40 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {loading ? (
                   <>
@@ -306,7 +306,7 @@ export default function OnboardingPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => handleStep2()}
-                className="text-fl-label text-fl-muted-4 hover:text-fl-muted-2 w-full py-1 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+                className="text-sm text-fl-muted-2 hover:text-fl-muted-2 w-full py-1 font-sans transition-colors disabled:opacity-40 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('goals.skip')}
               </button>
@@ -316,13 +316,13 @@ export default function OnboardingPage() {
           {/* Step 3: Trial confirmation */}
           {step === 3 && freemiumTrialActive && (
             <div className="space-y-5 text-center">
-              <h2 className="text-fl-fg font-mono text-base font-bold">
+              <h2 className="text-fl-fg font-sans text-lg font-semibold tracking-tight">
                 {t('freemiumTrialTitle')}
               </h2>
-              <p className="text-fl-muted-1 font-mono text-xs leading-relaxed">
+              <p className="text-fl-muted-1 font-sans text-sm leading-relaxed">
                 {t('freemiumTrialDesc')}
               </p>
-              <ul className="text-fl-muted-2 space-y-1.5 text-left font-mono text-xs">
+              <ul className="text-fl-muted-2 space-y-1.5 text-left font-sans text-sm">
                 <li className="flex items-start gap-2">
                   <span className="text-fl-accent shrink-0">✓</span>
                   {t('freemiumChatLabel')}
@@ -343,7 +343,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => router.push('/dashboard')}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+                className="w-full py-3 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('goToDashboard')}
               </button>
@@ -353,12 +353,12 @@ export default function OnboardingPage() {
           {/* Step 3: Stripe subscription */}
           {step === 3 && !freemiumTrialActive && (
             <div className="space-y-5 text-center">
-              <h2 className="text-fl-fg font-mono text-base font-bold">
+              <h2 className="text-fl-fg font-sans text-lg font-semibold tracking-tight">
                 {t(trialEligible ? 'trialTitle' : 'trialTitleTrialUsed', {
                   days: stripeTrialDays,
                 })}
               </h2>
-              <p className="text-fl-muted-1 font-mono text-xs leading-relaxed">
+              <p className="text-fl-muted-1 font-sans text-sm leading-relaxed">
                 {t(trialEligible ? 'trialDesc' : 'trialDescTrialUsed', {
                   days: stripeTrialDays,
                 })}
@@ -372,10 +372,10 @@ export default function OnboardingPage() {
                       type="button"
                       disabled={checkoutLoading !== null}
                       onClick={() => handleCheckout(plan)}
-                      className={`w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50 ${
+                      className={`w-full py-3 font-sans text-sm font-bold transition-colors disabled:opacity-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                         isPrimary
-                          ? 'bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90'
-                          : 'border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border'
+                          ? 'bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground'
+                          : 'border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border rounded-lg'
                       }`}
                     >
                       {checkoutLoading === plan ? (
@@ -410,18 +410,18 @@ export default function OnboardingPage() {
                 })}
               </div>
               {checkoutError && (
-                <p className="text-fl-hint font-mono text-red-500">
+                <p className="text-sm font-sans text-red-500">
                   {checkoutError}
                 </p>
               )}
-              <p className="text-fl-hint text-fl-muted-3 font-mono tracking-widest uppercase">
+              <p className="text-sm text-fl-muted-3 font-sans">
                 {t(trialEligible ? 'trialNoCharge' : 'trialNoChargeTrialUsed')}
               </p>
               <button
                 type="button"
                 disabled={checkoutLoading !== null}
                 onClick={() => router.push('/dashboard')}
-                className="text-fl-label text-fl-muted-4 hover:text-fl-muted-2 w-full py-1 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+                className="text-sm text-fl-muted-2 hover:text-fl-muted-2 w-full py-1 font-sans transition-colors disabled:opacity-40 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('trialSkip')}
               </button>

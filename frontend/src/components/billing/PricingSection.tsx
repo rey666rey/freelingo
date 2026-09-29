@@ -99,7 +99,7 @@ export default function PricingSection({
 
   const planIcons = [Circle, CircleDot, Diamond]
 
-  const freeRows = ['f1', 'f2', 'f3', 'f4', 'f5']
+  const freeRows = ['f1', 'f2', 'f3', 'f4']
   const limitedRows = ['l1', 'l2', 'l3', 'l4', 'l5']
   const tableRows = [
     ...freeRows.map((k) => ({
@@ -174,7 +174,7 @@ export default function PricingSection({
   return (
     <section className="mx-auto w-full max-w-5xl px-6 pb-24">
       <div className="mb-10 text-center">
-        <h2 className="text-fl-fg mb-2 font-sans text-xl font-bold tracking-tight">
+        <h2 className="text-fl-fg mb-2 font-sans text-xl tracking-tight font-semibold">
           {tBilling('pricingTitle')}
         </h2>
         <p className="text-fl-muted-1 font-sans text-sm">
@@ -191,7 +191,7 @@ export default function PricingSection({
           return (
             <div
               key={plan.name}
-              className={`flex flex-col gap-4 border p-6 ${
+              className={`flex flex-col gap-4 border p-6 rounded-xl ${
                 plan.isFree
                   ? 'border-fl-border-2 bg-fl-bg-alt'
                   : plan.name === tBilling('planYearlyName')
@@ -202,13 +202,13 @@ export default function PricingSection({
               <div className="border-fl-border flex items-center justify-between border-b pb-3">
                 <div className="flex items-center gap-2">
                   <Icon className="text-fl-muted-2 h-4 w-4" />
-                  <span className="text-fl-label text-fl-muted-2 font-sans text-sm font-semibold tracking-tight">
+                  <span className="text-sm text-fl-muted-2 font-sans font-semibold tracking-tight">
                     {plan.name}
                   </span>
                 </div>
                 {plan.badge && (
                   <span
-                    className={`text-fl-hint border px-2 py-0.5 font-mono tracking-widest uppercase ${plan.badgeStyle}`}
+                    className={`text-xs border px-2 py-0.5 font-sans rounded-md ${plan.badgeStyle}`}
                   >
                     {plan.badge}
                   </span>
@@ -218,13 +218,13 @@ export default function PricingSection({
               <div className="min-h-[4.25rem]">
                 {plan.price !== null ? (
                   <>
-                    <p className="text-fl-muted-2 font-mono text-sm line-through">
+                    <p className="text-fl-muted-2 font-sans text-sm line-through">
                       {tBilling('priceOriginal', {
                         price: plan.originalPrice,
                         period: plan.priceLabel,
                       })}
                     </p>
-                    <p className="text-fl-fg flex items-baseline gap-2 font-mono text-xl font-bold">
+                    <p className="text-fl-fg flex items-baseline gap-2 font-sans text-xl font-bold">
                       {tBilling('priceAmount', { amount: plan.price })}
                       <span className="text-fl-muted-1 text-sm">
                         {tBilling('pricePerPeriod', {
@@ -236,7 +236,7 @@ export default function PricingSection({
                 ) : (
                   <>
                     <p
-                      className="text-fl-muted-2 invisible font-mono text-sm"
+                      className="text-fl-muted-2 invisible font-sans text-sm"
                       aria-hidden
                     >
                       &nbsp;
@@ -253,17 +253,17 @@ export default function PricingSection({
                   type="button"
                   disabled={checkoutLoading !== null}
                   onClick={() => startCheckout(plan.interval)}
-                  className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-block px-6 py-2.5 text-center font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                  className="inline-block px-6 py-2.5 text-center font-sans text-sm font-bold transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {checkoutLoading === plan.interval ? '...' : plan.cta}
                 </button>
               ) : (
                 <Link
                   href={plan.href}
-                  className={`inline-block px-6 py-2.5 text-center font-mono text-sm font-bold tracking-widest uppercase transition-colors ${
+                  className={`inline-block px-6 py-2.5 text-center font-sans text-sm font-bold transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                     plan.isFree
-                      ? 'border-fl-border-2 text-fl-muted-1 hover:text-fl-fg hover:border-fl-border border'
-                      : 'bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90'
+                      ? 'border-fl-border-2 text-fl-muted-1 hover:text-fl-fg hover:border-fl-border border rounded-lg'
+                      : 'bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground'
                   }`}
                 >
                   {plan.cta}
@@ -275,20 +275,20 @@ export default function PricingSection({
       </div>
 
       {/* Comparison table */}
-      <div className="border-fl-border overflow-hidden border">
+      <div className="border-fl-border overflow-hidden border rounded-xl">
         <table className="w-full table-fixed">
           <thead>
             <tr className="border-fl-border bg-fl-surface border-b">
-              <th className="text-fl-label text-fl-muted-2 w-[42%] px-3 py-3 text-left font-mono tracking-widest uppercase sm:w-auto sm:px-5">
+              <th className="text-sm text-fl-muted-2 w-[42%] px-3 py-3 text-left font-sans sm:w-auto sm:px-5">
                 &nbsp;
               </th>
-              <th className="text-fl-muted-2 w-[19.333%] px-1 py-3 text-center font-mono text-xs tracking-normal wrap-anywhere uppercase sm:w-auto sm:px-4 sm:tracking-widest">
+              <th className="text-fl-muted-2 w-[19.333%] px-1 py-3 text-center font-sans text-sm tracking-normal wrap-anywhere sm:w-auto sm:px-4 sm:tracking-widest">
                 {tBilling('planFreeName')}
               </th>
-              <th className="text-fl-muted-2 w-[19.333%] px-1 py-3 text-center font-mono text-xs tracking-normal wrap-anywhere uppercase sm:w-auto sm:px-4 sm:tracking-widest">
+              <th className="text-fl-muted-2 w-[19.333%] px-1 py-3 text-center font-sans text-sm tracking-normal wrap-anywhere sm:w-auto sm:px-4 sm:tracking-widest">
                 {tBilling('planMonthlyName')}
               </th>
-              <th className="text-fl-muted-2 w-[19.333%] px-1 py-3 text-center font-mono text-xs tracking-normal wrap-anywhere uppercase sm:w-auto sm:px-4 sm:tracking-widest">
+              <th className="text-fl-muted-2 w-[19.333%] px-1 py-3 text-center font-sans text-sm tracking-normal wrap-anywhere sm:w-auto sm:px-4 sm:tracking-widest">
                 {tBilling('planYearlyName')}
               </th>
             </tr>
@@ -301,32 +301,32 @@ export default function PricingSection({
                   i < tableRows.length - 1 ? 'border-fl-border border-b' : ''
                 }
               >
-                <td className="text-fl-muted-1 px-3 py-3 font-mono text-xs sm:px-5">
+                <td className="text-fl-muted-1 px-3 py-3 font-sans text-sm sm:px-5">
                   {row.label}
                 </td>
                 <td className="px-1 py-3 text-center sm:px-4">
                   {row.free === 'limited' ? (
-                    <span className="text-fl-muted-2 text-fl-label font-mono tracking-normal wrap-anywhere uppercase sm:tracking-widest">
+                    <span className="text-fl-muted-2 text-sm font-sans tracking-normal wrap-anywhere sm:tracking-widest">
                       {tBilling('limitedLabel')}
                     </span>
                   ) : row.free ? (
                     <Check className="text-fl-accent mx-auto h-3.5 w-3.5" />
                   ) : (
-                    <Minus className="text-fl-muted-4 mx-auto h-3.5 w-3.5" />
+                    <Minus className="text-fl-muted-2 mx-auto h-3.5 w-3.5" />
                   )}
                 </td>
                 <td className="px-1 py-3 text-center sm:px-4">
                   {row.monthly ? (
                     <Check className="text-fl-accent mx-auto h-3.5 w-3.5" />
                   ) : (
-                    <Minus className="text-fl-muted-4 mx-auto h-3.5 w-3.5" />
+                    <Minus className="text-fl-muted-2 mx-auto h-3.5 w-3.5" />
                   )}
                 </td>
                 <td className="px-1 py-3 text-center sm:px-4">
                   {row.yearly ? (
                     <Check className="text-fl-accent mx-auto h-3.5 w-3.5" />
                   ) : (
-                    <Minus className="text-fl-muted-4 mx-auto h-3.5 w-3.5" />
+                    <Minus className="text-fl-muted-2 mx-auto h-3.5 w-3.5" />
                   )}
                 </td>
               </tr>
@@ -341,7 +341,7 @@ export default function PricingSection({
             type="button"
             disabled={checkoutLoading !== null}
             onClick={() => startCheckout('yearly')}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-block px-10 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+            className="inline-block px-10 py-3 font-sans text-sm font-bold transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {checkoutLoading === 'yearly'
               ? '...'
@@ -350,13 +350,13 @@ export default function PricingSection({
         ) : (
           <Link
             href="/register?plan=yearly"
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-block px-10 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+            className="inline-block px-10 py-3 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {tBilling(trialUsed ? 'ctaRegisterTrialUsed' : 'ctaRegister')}
           </Link>
         )}
         {checkoutError && (
-          <p className="text-fl-error mt-3 font-mono text-xs">
+          <p className="text-fl-error mt-3 font-sans text-sm">
             {checkoutError}
           </p>
         )}

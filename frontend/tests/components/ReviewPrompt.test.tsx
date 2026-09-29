@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import {
   ReviewPrompt,
   getReviewPromptDismissal,
@@ -53,7 +53,9 @@ describe('ReviewPrompt', () => {
   it('submits rating-only reviews', async () => {
     const onClose = vi.fn()
     mockCreateReview.mockResolvedValue({ id: 1, rating: 5 })
-    render(<ReviewPrompt open onClose={onClose} />)
+    await act(async () => {
+      render(<ReviewPrompt open onClose={onClose} />)
+    })
     await screen.findByText('Rating required')
     fireEvent.click(screen.getByLabelText('5 stars'))
     await waitFor(() =>
@@ -74,7 +76,9 @@ describe('ReviewPrompt', () => {
 
   it('submits rating plus comment', async () => {
     mockCreateReview.mockResolvedValue({ id: 1, rating: 4 })
-    render(<ReviewPrompt open onClose={() => {}} />)
+    await act(async () => {
+      render(<ReviewPrompt open onClose={() => {}} />)
+    })
     await screen.findByText('Rating required')
     fireEvent.click(screen.getByLabelText('4 stars'))
     await waitFor(() =>

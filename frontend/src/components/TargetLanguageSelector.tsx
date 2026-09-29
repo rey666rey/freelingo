@@ -27,6 +27,7 @@ export default function TargetLanguageSelector({
         <button
           key={lang.code}
           type="button"
+          aria-pressed={value === lang.code}
           onClick={() => onChange(lang.code)}
           className={`flex items-center gap-2 border px-3 py-3 font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
             value === lang.code

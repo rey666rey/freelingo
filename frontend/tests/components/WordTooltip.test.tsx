@@ -2,6 +2,8 @@ import { act, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WordTooltip, useWordSave } from '@/components/ui/WordTooltip'
 
+vi.mock('@/lib/features', () => ({ FLASHCARDS_ENABLED: true }))
+
 const mockApiFetch = vi.hoisted(() => vi.fn())
 
 vi.mock('@/lib/api', () => ({ apiFetch: mockApiFetch }))

@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import LessonPage from '@/app/(app)/lesson/[id]/page'
 
+vi.mock('@/lib/features', () => ({ FLASHCARDS_ENABLED: true }))
+
 const { mockApiFetch } = vi.hoisted(() => ({
   mockApiFetch: vi.fn(),
 }))

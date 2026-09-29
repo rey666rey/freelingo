@@ -108,7 +108,7 @@ describe('TargetLanguageSelector', () => {
 
     const buttons = screen.getAllByRole('button')
     const activeButton = buttons.find((btn) =>
-      btn.className.includes('bg-fl-accent')
+      btn.getAttribute('aria-pressed') === 'true'
     )
 
     expect(activeButton).toBeDefined()
@@ -150,7 +150,7 @@ describe('TargetLanguageSelector', () => {
 
     const buttons = screen.getAllByRole('button')
     const activeButton = buttons.find((btn) =>
-      btn.className.includes('bg-fl-accent')
+      btn.getAttribute('aria-pressed') === 'true'
     )
 
     fireEvent.click(activeButton!)

@@ -11,6 +11,8 @@ import type { useMicVAD } from '@ricky0123/vad-react'
 import ConversationMode from '@/components/conversation/ConversationMode'
 import { useAuthStore } from '@/store/auth'
 
+vi.mock('@/lib/features', () => ({ FLASHCARDS_ENABLED: true }))
+
 vi.mock('next-intl', () => ({
   useTranslations: () => {
     const t = ((key: string) => key) as ((key: string) => string) & {

@@ -115,17 +115,20 @@ function mockApiFetchImplementation(url: string) {
 
 async function selectWordInQuestion(word: string, questionText: string) {
   const question = await screen.findByText(questionText)
+  // Flush the initial question-change effect before creating a selection.
+  await act(async () => {})
   mockSelection(word)
   fireEvent.pointerUp(question)
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0))
-  })
+  await screen.findByText('saveWord')
 }
 
 async function submitCurrentAnswer(answer: string) {
   const textarea = screen.getByPlaceholderText('yourAnswer')
   fireEvent.change(textarea, { target: { value: answer } })
-  fireEvent.click(screen.getByRole('button', { name: 'submitAnswer' }))
+  const submit = screen.getByRole('button', { name: 'submitAnswer' })
+  expect(textarea).toHaveValue(answer)
+  expect(submit).toBeEnabled()
+  fireEvent.click(submit)
   await waitFor(() => {
     expect(
       mockApiFetch.mock.calls.some(

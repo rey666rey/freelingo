@@ -5,6 +5,11 @@ applyTo: "frontend/**, messages/**"
 
 # Frontend Architecture
 
+## Runtime dependencies
+
+The frontend uses Next.js 16.4.1 and Node.js 24 LTS. Production images use standalone output,
+and the committed lockfile pins the tested dependency graph.
+
 ## Role and boundaries
 
 The frontend is a Next.js App Router application responsible for presentation, navigation, browser

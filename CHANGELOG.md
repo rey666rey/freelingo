@@ -93,6 +93,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only adds a full stop at the end of a short answer or line-separated response, while still catching
   punctuation needed to separate same-line sentences or express grammatical meaning.
 
+### Security
+
+- Update the frontend to Next.js 16.4.1 and its matching ESLint configuration.
+- Use supported Node.js 24 LTS in frontend images and align CI and Node.js types.
+- Restore restricted CI deployment from `/opt/freelingo` with ephemeral Git authentication.
+
 ## [1.9.10] - 2026-09-15
 
 ### Added

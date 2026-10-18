@@ -42,7 +42,7 @@ backend and frontend Dockerfiles.
 ## Images and publication
 
 Backend images use Python 3.14 and pip 26.2.1 with `requirements.txt` plus `constraints.txt`.
-Frontend production/development images use Node 25, explicitly install npm 11, and use the committed
+Frontend production/development images use Node 24 LTS, explicitly install npm 11, and use the committed
 lockfile through `npm ci`. Production uses Next.js standalone output.
 
 Pushes to `develop` build and publish Linux `amd64` and `arm64` development images with `latest` and
@@ -54,11 +54,12 @@ namespace.
 ## CI and private deployment
 
 `.github/workflows/ci-deploy.yml` runs backend pytest and frontend lint, TypeScript, and Vitest for
-manual dispatches and for pushes to `main` that include at least one non-documentation path. Pushes
-whose changes are limited to root or nested Markdown files and `specs/**` do not start the workflow,
+pull requests targeting `main`, manual dispatches, and pushes to `main` that include at least one
+non-documentation path. Pushes whose changes are limited to root or nested Markdown files and `specs/**` do not start the workflow,
 build images, or deploy. The server checkout consequently remains at the last deployed runtime commit
-until a later eligible push fast-forwards across the documentation commits. The production deploy job
-requires both CI jobs to pass, then builds the backend and frontend production images in parallel on
+until a later eligible push fast-forwards across the documentation commits. Pull requests run
+validation only and never publish images or deploy. The production deploy job runs only for `main`
+and requires both CI jobs to pass, then builds backend and frontend images in parallel on
 GitHub-hosted runners. Deployment requires both image jobs to succeed and uses a concurrency group
 that never cancels an in-progress workflow.
 
@@ -68,12 +69,17 @@ only in GitHub Actions secrets. Its matching `authorized_keys` entry forces
 the requested commit and GitHub actor as a validated SSH original command, and sends the job's
 short-lived `GITHUB_TOKEN` through stdin. The token is never a repository secret or command argument.
 
+The forced SSH command is a root-owned wrapper at `/usr/local/libexec/freelingo-deploy` that
+executes the versioned script in `/opt/freelingo/deploy/`. Personal SSH keys are unchanged.
+
 The server script:
 
 - holds an exclusive deployment lock;
 - requires branch `main`, the expected private `origin`, and a clean working tree;
-- fetches `origin/main`, verifies that the requested commit belongs to it, and accepts only a
-  fast-forward to that exact commit;
+- fetches `origin/main` over HTTPS with the short-lived workflow token through a temporary
+  askpass helper, without persisting a Git credential or disabling host verification;
+- verifies that the requested commit belongs to `origin/main` and accepts only a fast-forward to
+  that exact commit;
 - authenticates to GHCR with an ephemeral Docker config, pulls both commit-addressed application
   images, deletes the temporary config on exit, and starts Compose with local builds disabled;
 - leaves the ignored `.env` file and persistent data untouched;

@@ -1,11 +1,11 @@
-FROM node:25-alpine AS deps
+FROM node:24-alpine AS deps
 WORKDIR /app/frontend
 RUN npm install -g npm@11
 COPY frontend/package.json frontend/package-lock.json ./
 COPY frontend/scripts/ ./scripts/
 RUN npm ci
 
-FROM node:25-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app/frontend
 COPY --from=deps /app/frontend/node_modules ./node_modules
 COPY frontend/ .
@@ -16,7 +16,7 @@ RUN node scripts/copy-vad-models.js
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-FROM node:25-alpine AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1

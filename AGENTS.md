@@ -70,7 +70,7 @@ Use the narrowest relevant spec first:
 - Ask before running tests, builds, linters, typechecks, formatters, or other validation. Do not launch full suites automatically.
 - If a test fails, stop, report the failure, and ask before changing code or tests.
 - Backend CI and images use Python 3.14 and pip 26.2.1. Keep `requirements.txt`, `constraints.txt`, Docker, CI, and cache inputs aligned.
-- Frontend CI and Dockerfiles use Node 25 and explicitly install npm 11. Generate `package-lock.json` with npm 11 and keep `@types/node` on major 25.
+- Frontend CI and Dockerfiles use Node 24 LTS and explicitly install npm 11. Generate `package-lock.json` with npm 11 and keep `@types/node` on major 24.
 - Pushes to `main` run backend/frontend CI, build commit-addressed Linux `amd64` images in GHCR, and
   deploy the private server only after both checks and image builds pass. The server pulls images; it
   does not build production application images.

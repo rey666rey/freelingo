@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly project_dir=/home/rey/freelingo
+readonly project_dir=/opt/freelingo
 readonly compose_file=docker-compose.server.yml
 readonly expected_origin=git@github.com:rey666rey/freelingo.git
 readonly lock_file=/home/rey/.cache/freelingo-deploy.lock
@@ -32,6 +32,24 @@ if ! flock -n 9; then
     exit 1
 fi
 
+auth_dir="$(mktemp -d /home/rey/.cache/freelingo-ghcr.XXXXXX)"
+readonly auth_dir
+cleanup() {
+    rm -rf -- "$auth_dir"
+}
+trap cleanup EXIT
+
+# Reuse the short-lived CI token for HTTPS Git reads; no persistent repository key.
+cat > "$auth_dir/git-askpass" <<'ASKPASS'
+#!/bin/sh
+case "$1" in
+    *Username*|*username*) printf '%s\n' 'x-access-token' ;;
+    *Password*|*password*) printf '%s\n' "$FREELINGO_DEPLOY_TOKEN" ;;
+    *) exit 1 ;;
+esac
+ASKPASS
+chmod 700 "$auth_dir/git-askpass"
+
 cd "$project_dir"
 
 if [[ "$(git branch --show-current)" != "main" ]]; then
@@ -51,7 +69,12 @@ if [[ -n "$(git status --porcelain)" ]]; then
 fi
 
 echo "Fetching origin/main"
-git fetch --no-tags --prune origin main
+export GIT_ASKPASS="$auth_dir/git-askpass"
+export GIT_TERMINAL_PROMPT=0
+export FREELINGO_DEPLOY_TOKEN="$ghcr_token"
+git -c credential.helper= -c url."https://github.com/".insteadOf=git@github.com: \
+    fetch --no-tags --prune origin main
+unset GIT_ASKPASS GIT_TERMINAL_PROMPT FREELINGO_DEPLOY_TOKEN
 
 readonly current_commit="$(git rev-parse HEAD)"
 
@@ -72,13 +95,6 @@ fi
 
 git merge --ff-only "$target_commit"
 
-readonly auth_dir="$(mktemp -d /home/rey/.cache/freelingo-ghcr.XXXXXX)"
-
-cleanup() {
-    rm -rf -- "$auth_dir"
-}
-
-trap cleanup EXIT
 export DOCKER_CONFIG="$auth_dir"
 export FREELINGO_IMAGE_TAG="$target_commit"
 

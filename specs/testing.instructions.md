@@ -79,13 +79,15 @@ CI does not autoformat or modify the worktree.
 ## CI
 
 `.github/workflows/pr-develop-checks.yml` runs quality checks for pull requests targeting `develop`.
-`.github/workflows/ci-deploy.yml` runs the same backend/frontend quality boundary for pushes to `main`
-and manual dispatches. After both CI jobs pass, it builds the production backend and frontend images
+`.github/workflows/ci-deploy.yml` runs the same backend/frontend quality boundary for pull requests
+targeting `main`, eligible pushes to `main`, and manual dispatches. Pull requests validate only;
+image publication and deployment run only on `main`. After both CI jobs pass on `main`, the workflow
+builds the production backend and frontend images
 in parallel and permits deployment only after both image builds succeed. Pushes to `develop` continue
 to publish development images; production multi-architecture publication remains manual.
 
 Backend CI uses Python 3.14, pip 26.2.1, pinned requirements/constraints, SQLite tests, and configured
-coverage enforcement. Frontend CI uses Node 25, installs npm 11, runs `npm ci`, then lint, typecheck,
+coverage enforcement. Frontend CI uses Node 24 LTS, installs npm 11, runs `npm ci`, then lint, typecheck,
 and Vitest.
 
 ## Rules

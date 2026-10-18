@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ElementType, HTMLAttributes, ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -188,8 +188,13 @@ function mockApi(
 
 async function submitFreeWriteAnswer() {
   const textarea = await screen.findByPlaceholderText('yourAnswer')
+  // The field can appear before the initial answer-restoration effect flushes.
+  await act(async () => {})
   fireEvent.change(textarea, { target: { value: ANSWER } })
-  fireEvent.click(screen.getByRole('button', { name: 'submitAnswer' }))
+  const submit = screen.getByRole('button', { name: 'submitAnswer' })
+  expect(textarea).toHaveValue(ANSWER)
+  expect(submit).toBeEnabled()
+  fireEvent.click(submit)
 }
 
 function annotatedBlock(container: HTMLElement): HTMLElement {

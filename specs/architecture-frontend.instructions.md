@@ -7,7 +7,7 @@ applyTo: "frontend/**, messages/**"
 
 ## Runtime dependencies
 
-The frontend uses Next.js 16.4.1 and Node.js 24 LTS. Production images use standalone output,
+The frontend uses Next.js 16.4.6 and Node.js 24 LTS. Production images use standalone output,
 and the committed lockfile pins the tested dependency graph.
 
 ## Role and boundaries
@@ -119,6 +119,12 @@ backend authorization.
 - The authenticated navigation uses section icons and rounded active items, with `aria-current` on
   active route links. Dashboard uses independent statistic and content cards, and navigation CTAs
   are links rather than buttons nested inside links.
+- Vocabulary practice opens from the index or detail page through `?practice=1` on the set detail
+  route. It uses the set's Russian translations or definitions and the existing audio player. The flashcard view handles
+  flipping and keyboard navigation in the client. Local storage retains word results per user,
+  learned language, and plan.
+- Desktop and mobile primary navigation include My Dictionary and Vocabulary. Middleware sends
+  bookmarked standalone Chat, Listening, Reading, and Conversation routes to Dashboard.
 - Plan and lesson surfaces use the same neutral card and primary-action palette. Resource ownership,
   action availability, target-language rendering, and learning state remain independent of styling.
 - Practice, reference libraries, chat, account flows, public pages, billing, and administration share

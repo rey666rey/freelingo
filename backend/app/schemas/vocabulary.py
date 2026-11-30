@@ -10,6 +10,8 @@ class VocabularyEntryResponse(BaseModel):
     example: str
     ipa: str | None = None
     frequency_rank: int | None = None
+    translation_ru: str | None = None
+    audio_url: str | None = None
 
 
 class VocabularySetResponse(BaseModel):

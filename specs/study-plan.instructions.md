@@ -5,6 +5,14 @@ applyTo: "backend/app/{data/curriculum.py,models/{study_plan,lesson}.py,schemas/
 
 # Study Plan and Lessons
 
+## Empower A1 Starter
+
+When the operator installs the course bundle, signed-in learners can activate the 12-unit
+British English A1 course from My Plan. Enrollment creates one user-owned course plan with
+new lesson and exercise IDs. The previous en-GB plan is kept inactive and can be restored.
+Reopening Empower reactivates the saved course plan and its lesson results. Plans for other
+languages remain available.
+
 ## Core model
 
 Each target-language track can have one active `StudyPlan`. The owning `UserLanguage` and persisted
@@ -119,6 +127,37 @@ Existing lesson JSON with only the older core vocabulary/explanation fields rema
 response mapping must tolerate absent optional native-support, enriched-vocabulary, and dialogue
 fields. The lesson frontend splits dense legacy target-language and native-language prose into short
 paragraphs and extracts labelled inline dialogue when structured turns are absent.
+
+Authored lessons may group consecutive exercises under a shared illustration with an `image` entry
+in `lesson.content.activities`. The entry requires an illustration, a label and ordered exercise IDs.
+The lesson displays the illustration once with all linked prompts and a group submission control.
+An `anagram` prompt shows scrambled letters for a typed word or phrase. The server compares the
+answer with the authored solution after collapsing whitespace and ignoring case. A spelling or
+letter-order error remains incorrect. The normal post-answer explanation is available.
+
+`word_completion` uses a single word template with fixed letters and one input per missing letter.
+Typing advances to the next blank. Left and right arrows move between blanks, skipping fixed
+letters. Backspace on an empty blank moves back and clears the previous blank. Pasted letters
+fill successive blanks from the current position. An authored image group can show a
+separate original illustration for each question through `lesson.content.exercise_images`.
+The frontend sends the complete word and the server checks spelling against the stored answer,
+ignoring case. The learner can play the answer audio after grading when a clip is available.
+
+For authored Empower lessons, `lesson.content.exercise_categories` maps persisted exercise IDs
+to `grammar`, `vocabulary`, `reading`, `listening`, or `writing`. Each exercise is assigned the
+skill it measures. The interaction format, lesson type, and medium do not determine that skill.
+The lesson screen shows the categories present and labels individual exercises or activity groups.
+Existing answers and scores retain their exercise IDs when categories are added. Lesson detail
+returns a null category for exercises without a stored assignment. Progress totals currently use
+the existing scoring and aggregation rules.
+
+Selecting learned-language text in a lesson opens a Russian translation beside the selection.
+This applies to words, phrases, and sentences in prompts, options, reading passages, transcripts,
+and other marked lesson text, including selected text in answer fields. Selection does not choose
+an answer or submit it. Word-bank tiles retain click placement and use a grip for dragging so
+their text remains selectable. The backend uses the lesson owner's persisted study-plan language
+and returns the translation without changing lesson or progress data. A single-word selection also offers
+a compact action to save the word in My Dictionary for that lesson’s study plan.
 
 ## Lesson lifecycle
 

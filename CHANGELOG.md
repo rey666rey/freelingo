@@ -7,8 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-01
+
 ### Added
 
+- **Empower A1 Starter** is available to signed-in learners from My Plan when the operator
+  installs the private course bundle. Learners can return to their previous British English
+  plan and resume Empower with saved lesson results.
+- **Empower A1 Units 7–12** complete the local Starter roadmap with Russian grammar introductions,
+  illustrated exercises, independent audio activities, reading, writing and unit reviews. Vocabulary
+  adds themed sets with Russian translations, English examples and British pronunciation.
+- **Empower A1 Units 5 and 6** add Russian grammar notes, illustrated lessons about places and
+  jobs, listening and four short writing tasks to the local course. Vocabulary adds ten themed
+  sets with Russian translations and British English pronunciation.
+- **Empower A1 Unit 4** adds Russian grammar notes on Present Simple questions and third-person
+  forms, illustrated family and people exercises, listening, and writing a photo caption and
+  family description. Vocabulary adds six sets with Russian translations and British English
+  pronunciation.
+- **Empower A1 Unit 3** adds a Russian Present Simple introduction, illustrated food and time
+  exercises, listening, café English, and two writing tasks to the local course. Vocabulary adds
+  seven themed sets with Russian translations and British English pronunciation.
+- **Selection translation**: select a word, phrase, or sentence in a lesson exercise to see its
+  Russian translation alongside the selection. A compact action saves selected words to My Dictionary.
+- **Vocabulary practice**: every non-empty set offers flashcards and typed answers from the index
+  and set page. Sets without complete Russian translations use definitions. Full-size flashcards flip on activation and support
+  side arrows and keyboard navigation. Cards marked as known slide away before the next card.
+  Difficult words return for another round, and practice results are saved in the browser.
+- **Exercise categories**: Empower Units 1 and 2 show the skill targeted by each exercise or
+  activity group. Mixed lessons show all their categories, and the assignments are saved against
+  the original exercise IDs for future progress breakdowns.
+- **Unit 2 Vocabulary**: British English A1 includes thematic sets for the unit and a separate
+  set for learning numbers up to 1,000. The cards show Russian translations and play the
+  English headword or expression.
+- **Word completion**: fill in missing letters next to each illustration and check the completed
+  word. Typing advances one cell and the arrow keys navigate between editable cells. Pronunciation
+  is available after grading when the lesson has an audio clip.
+- **My Dictionary**: add a word or phrase to the active plan and see its translation, definition,
+  and example in a searchable personal list.
+- **Illustrated anagrams**: an authored lesson can show one image alongside several scrambled-word
+  prompts and check each typed answer for spelling and letter order.
 - **Writing error practice**: each scored major or minor free-write correction now offers focused
   practice with a genuinely new example. A successful example permanently restores part of the
   deducted score once per correction, up to 98%, while failed attempts remain retryable and no extra
@@ -27,6 +64,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Updated Next.js and its ESLint configuration to stable version 16.4.6.
+- Sign-in submits on Enter and retains the browser session across reloads.
+- **Learner navigation**: My Dictionary and Vocabulary replace the standalone tutor chat,
+  listening, reading, and conversation screens. Vocabulary groups sets by level and unit.
 - **Grammar explanation labels**: ordinary grammar prose no longer treats words followed by a colon
   as speaker tags. Inline dialogue parsing remains enabled for listening and conversation lessons.
 - **Site-wide neutral presentation**: practice and reference pages, chat and voice transcripts,

@@ -5,6 +5,14 @@ applyTo: "docker-compose*.yml, .env.example, .env.dev, backend/Dockerfile, front
 
 # Docker Runtime
 
+## Empower course bundle
+
+The production backend mounts `server-data/empower` at `/data/empower` in read-only mode.
+Operators install `course.json` and the referenced files under directories `01` to `12`.
+The bundle contains authored lesson data and media. Learner answers, account records and
+publisher source archives stay outside the bundle. Deployment uses the existing runner-built
+images and does not upload the bundle to GitHub or GHCR.
+
 ## Production topology
 
 `docker-compose.yml` defines:

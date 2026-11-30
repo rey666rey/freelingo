@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Volume2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useAuthStore } from '@/store/auth'
 import { getLogger } from '@/lib/logger'
@@ -13,8 +14,10 @@ interface AudioPlayerProps {
   voice?: string
   size?: 'sm' | 'md'
   className?: string
+  labelText?: string
   /** If set, fetches pre-cached audio via GET from this URL instead of POST /api/tts */
   audioUrl?: string
+  fallbackToTts?: boolean
 }
 
 type PlayerState = 'idle' | 'loading' | 'playing' | 'error'
@@ -24,7 +27,9 @@ export function AudioPlayer({
   voice,
   size = 'sm',
   className = '',
+  labelText,
   audioUrl,
+  fallbackToTts = false,
 }: AudioPlayerProps) {
   const [state, setState] = useState<PlayerState>('idle')
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -39,7 +44,16 @@ export function AudioPlayer({
       ? (localStorage.getItem('tts_voice') ?? undefined)
       : undefined)
 
-  useEffect(() => () => controllerRef.current?.abort(), [])
+  const objectUrlRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    return () => {
+      controllerRef.current?.abort()
+      controllerRef.current = null
+      audioRef.current?.pause()
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current)
+    }
+  }, [])
 
   async function handleClick() {
     if (state === 'loading') return
@@ -47,6 +61,8 @@ export function AudioPlayer({
     if (state === 'playing') {
       audioRef.current?.pause()
       audioRef.current = null
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current)
+      objectUrlRef.current = null
       setState('idle')
       return
     }
@@ -61,46 +77,47 @@ export function AudioPlayer({
       const t0 = performance.now()
 
       const fetchStart = performance.now()
-      const res = await fetch(
-        audioUrl ?? '/api/tts',
-        audioUrl
-          ? {
-              headers: {
-                ...(accessToken
-                  ? { Authorization: `Bearer ${accessToken}` }
-                  : {}),
-              },
-              credentials: 'include' as RequestCredentials,
-              signal: controller.signal,
-            }
-          : {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'X-TTS-Trace-ID': traceId,
-                ...(accessToken
-                  ? { Authorization: `Bearer ${accessToken}` }
-                  : {}),
-              },
-              body: JSON.stringify({ text, voice: resolvedVoice }),
-              signal: controller.signal,
-            }
-      )
+      const authHeaders = accessToken
+        ? { Authorization: `Bearer ${accessToken}` }
+        : undefined
+      let res = audioUrl
+        ? await fetch(audioUrl, {
+            headers: authHeaders,
+            credentials: 'include',
+            signal: controller.signal,
+          })
+        : null
+
+      if (!res || (fallbackToTts && res.status === 404)) {
+        res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-TTS-Trace-ID': traceId,
+            ...authHeaders,
+          },
+          body: JSON.stringify({ text, voice: resolvedVoice }),
+          signal: controller.signal,
+        })
+      }
       clearTimeout(timeoutId)
       const fetchMs = performance.now() - fetchStart
       if (!res.ok) throw new Error(`TTS error ${res.status}`)
 
       const blobStart = performance.now()
       const blob = await res.blob()
+      if (controller.signal.aborted) return
       const blobMs = performance.now() - blobStart
 
       const url = URL.createObjectURL(blob)
+      objectUrlRef.current = url
       const audio = new Audio(url)
       audioRef.current = audio
-      setState('playing')
 
       const playStart = performance.now()
       await audio.play()
+      if (controllerRef.current !== controller) return
+      setState('playing')
       const playMs = performance.now() - playStart
       const totalMs = performance.now() - t0
 
@@ -137,17 +154,23 @@ export function AudioPlayer({
 
       audio.onended = () => {
         URL.revokeObjectURL(url)
+        objectUrlRef.current = null
         audioRef.current = null
         setState('idle')
       }
       audio.onerror = () => {
         URL.revokeObjectURL(url)
+        objectUrlRef.current = null
         audioRef.current = null
         setState('error')
         setTimeout(() => setState('idle'), 2000)
       }
     } catch {
       clearTimeout(timeoutId)
+      if (controllerRef.current !== controller) return
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current)
+      objectUrlRef.current = null
+      audioRef.current = null
       setState('error')
       setTimeout(() => setState('idle'), 2000)
     }
@@ -173,15 +196,17 @@ export function AudioPlayer({
         : state === 'error'
           ? 'border-fl-error/40 text-fl-error-fg'
           : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
+  const actionLabel = state === 'playing' ? t('ariaStop') : t('ariaListen')
 
   return (
     <button
+      type="button"
       onClick={handleClick}
       title={state === 'playing' ? t('stop') : t('listen')}
-      aria-label={state === 'playing' ? t('ariaStop') : t('ariaListen')}
+      aria-label={labelText ? `${actionLabel} · ${labelText}` : actionLabel}
       className={`border font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${colorClass}  ${sizeClass}  ${className}`}
     >
-      {label}
+      {labelText && state === 'idle' ? <Volume2 className="mx-auto size-4" aria-hidden /> : label}
     </button>
   )
 }

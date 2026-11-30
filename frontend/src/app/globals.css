@@ -304,6 +304,11 @@ html[data-theme='light'] {
   }
 }
 
+.lesson-translation-scope [lang],
+.lesson-translation-scope button:has([lang]) {
+  user-select: text;
+}
+
 .word-selectable::selection,
 .word-selectable *::selection {
   background: rgba(217, 119, 6, 0.35);

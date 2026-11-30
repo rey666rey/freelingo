@@ -91,6 +91,7 @@ Assessment is language-specific and separate from account onboarding.
 - Plan durations are 4, 8, 12, or 16 weeks, with 12 as the default.
 - Assessment completion creates the plan directly; the normal frontend does not require a separate
   plan-generation request.
+- After successful plan creation, Assessment opens My Plan.
 
 The free-write assessment endpoint remains available but is not part of the current assessment page.
 Plan structure and completion rules are specified in `study-plan.instructions.md`.
@@ -104,6 +105,8 @@ The shell owns desktop/mobile navigation, active-language switching, private use
 email-verification notice, global loading indication, Settings, logout, and conditional admin
 navigation. Learner FAQ, Feedback, and Contact entries are currently hidden without deleting their
 page, component, API, or administrative implementations.
+The standalone Chat, Listening, Reading, and Conversation routes redirect to Dashboard. Reading
+and listening activities in authored lessons and post-answer Lingu help use the lesson interface.
 
 Client state is split across auth, config, freemium, language, loading, progress, and theme stores.
 The loading store uses a request counter and completion state; API calls through `apiFetch` participate

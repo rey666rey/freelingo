@@ -9,6 +9,19 @@ Most REST endpoints are prefixed under `/api`. The public health check is at `/h
 
 ---
 
+## Empower A1 Starter
+
+All Empower routes require an active user and use Bearer authentication.
+
+- `GET /api/empower/status` (30/minute) returns whether the bundle is available,
+  whether the learner’s en-GB Empower plan is active, and whether a previous plan exists.
+- `POST /api/empower/enroll` (5/minute) creates or reactivates the learner’s course plan and
+  returns its `plan_id`. It returns 404 when the bundle is unavailable.
+- `POST /api/empower/restore-plan` (5/minute) restores the most recent other en-GB plan and
+  returns its `plan_id`. It returns 404 when there is no plan to restore.
+- `GET /api/empower/media/{unit}/{asset}` (120/minute) serves allowed image, audio, video, and
+  subtitle files from the private bundle. Missing or invalid paths return 404.
+
 ## Health — `/health`
 
 - **GET `/health`** — Rate limit: 60/min. Public liveness check. Returns `{"status":"ok"}` only and does not expose DB, Redis, TTS, or STT dependency details.
@@ -138,7 +151,7 @@ Auth required (`get_current_user`). Returns static curriculum data for all suppo
 
 Auth required (`get_current_user`). Serves canonical backend vocabulary data organized by language and CEFR level.
 
-- **GET ``** — Rate limit: 60/min. Auth: get_current_user. All vocabulary sets for the given language. Query param: `language` (BCP-47, default `en-GB`). Response: `{sets: [{id, level, topic, unit_ref, words: [{word, pos, definition, example, ipa?, frequency_rank?}]}]}`.
+- **GET ``** — Rate limit: 60/min. Auth: get_current_user. All vocabulary sets for the given language. Query param: `language` (BCP-47, default `en-GB`). Response: `{sets: [{id, level, topic, unit_ref, words: [{word, pos, definition, example, ipa?, frequency_rank?, translation_ru?, audio_url?}]}]}`.
 - **GET `/level/{level}`** — Rate limit: 60/min. Auth: get_current_user. Vocabulary sets filtered by CEFR level (A1–C2). Query param: `language` (BCP-47). Returns 400 for invalid levels.
 - **GET `/{set_id}`** — Rate limit: 60/min. Auth: get_current_user. A single vocabulary set by ID. Query param: `language` (BCP-47). Response: `{set: {...}}`. Returns 404 if not found.
 - **POST `/{set_id}/native-help`** — Rate limit: 10/min. Auth: get_current_user. Query param: `language` (BCP-47, default `en-GB`). Generates or returns cached native-language study help for a vocabulary set, keyed globally by set ID, target language, and native language; the source hash determines cache freshness. Response: `{native_help: {summary, study_tips, word_notes, common_traps, mini_glossary, practice_prompts}}`. Returns 404 if the set does not exist and 503 if generation is unavailable or already in progress.
@@ -160,14 +173,24 @@ Auth required (`get_current_user`). Serves canonical backend vocabulary data org
 
 Lesson viewing and exercise answering use `get_current_user` (always free). Only completion is gated by `require_subscription_or_freemium("lessons")`.
 
-- **GET `/{lesson_id}`** — Rate limit: 60/min. Auth: get_current_user. Lesson detail with exercises. Exercise responses include optional `native_explanation` and `native_hint` copied from generated lesson JSON when available. Lesson content may include enriched vocabulary items with optional native-language translation, example translation, usage note, and reading fields.
+- **GET `/{lesson_id}`** — Rate limit: 60/min. Auth: get_current_user. Lesson detail with exercises. Exercise responses include optional `native_explanation` and `native_hint` copied from generated lesson JSON when available. The optional `category` field contains the authored exercise skill (`grammar`, `vocabulary`, `reading`, `listening`, or `writing`) or null. Lesson content may include enriched vocabulary items with optional native-language translation, example translation, usage note, and reading fields.
+- **POST `/{lesson_id}/selection-translation`** — Rate limit: 20/min. Requires authentication and
+  ownership of the lesson. Body: `{text, context?}`. Text is limited to 600 characters and context to
+  800. Uses the persisted study-plan language as the source and returns `{translation}` in Russian.
+  Returns 404 for an inaccessible lesson and 503 if translation is unavailable.
 - **POST `/{lesson_id}/start`** — Rate limit: 60/min. Auth: get_current_user. Validates ownership and returns the lesson; no in-progress state is persisted.
 - **POST `/{lesson_id}/complete`** — Rate limit: 60/min. Auth: get_current_user; subscription/freemium quota is checked only when applying the first completion. Locks the lesson row and atomically commits completion, progress, XP, and competencies. Repeated or concurrent calls for an already-completed lesson return its existing state without changing `completed_at`, quota, progress, XP, or competencies, including when the user's freemium quota is exhausted.
 - **POST `/{lesson_id}/native-explanation`** — Rate limit: 10/min. Auth: get_current_user. Generates and caches a native-language explanation for existing lessons at any CEFR level whose `content.native_explanation` is missing. Returned support includes translated text, key points, examples, common traps, and a mini-glossary. If already present, returns the cached explanation idempotently.
 - **POST `/exercises/{id}/native-explanation`** — Rate limit: 10/min. Auth: get_current_user. Generates and caches a concise native-language clarification for an exercise whose target-language `explanation` exists but whose generated JSON lacks `native_explanation`. If already present, returns the cached exercise-level explanation idempotently.
 - **POST `/exercises/{id}/native-hint`** — Rate limit: 10/min. Auth: get_current_user. Generates and caches a concise pre-answer native-language hint for an exercise whose generated JSON lacks `native_hint`. Hints must help without revealing the correct answer. If already present, returns the cached hint idempotently.
-- **POST `/exercises/{id}/regenerate`** — Rate limit: 5/hour. Auth: get_current_user. Regenerates one unanswered, technically invalid exercise on demand while preserving the rest of the lesson. Rejects completed lessons, answered exercises, and exercises that pass validation.
+- **POST `/exercises/{id}/regenerate`** — Rate limit: 5/hour. Auth: get_current_user. Regenerates one unanswered, technically invalid exercise on demand while preserving the rest of the lesson and the exercise category. Rejects completed lessons, answered exercises, and exercises that pass validation.
 - **POST `/exercises/{id}/answer`** — Rate limit: 20/min. Auth: get_current_user. Submits an answer, evaluates multiple choice, fill, free-write, or pronunciation exercises, and returns score plus feedback. For free-write exercises the response also carries `corrections` with `original`, `corrected`, `explanation`, and `severity` (`major`, `minor`, or `style`); these are persisted on the exercise and included in `GET /{lesson_id}` exercise payloads. Free-write criteria come only from student-visible exercise options. The LLM reports task/criterion results and correction severity, while the backend computes the final score with fixed deductions; style-only corrections do not lower it.
+  For `anagram`, the same endpoint accepts one typed word or phrase in `answer`. It returns 422 for
+  a blank answer and scores 0 or 1 from the stored solution after collapsing whitespace and ignoring
+  case. Completed lessons and repeated answers return 409.
+  For `word_completion`, the client sends the reconstructed word in `answer`. The same spelling
+  evaluation applies. `question` represents the template, using one underscore per missing letter,
+  and `options` is empty or null.
 - **POST `/exercises/{id}/remediation`** — Rate limit: 10/min. Auth: get_current_user. Body: `{correction_index, answer}`. Before lesson completion, checks a genuinely new example only against one persisted major or minor free-write correction. A successful first attempt for that correction persists the example and feedback, restores 0.10 for a major error or 0.03 for a minor error up to an exercise score of 0.98, and updates the skill estimate without awarding XP or counting another exercise. An unsuccessful attempt returns focused feedback and an optional suggested answer without changing persisted score or correction state, so it can be retried. Style corrections, completed lessons, duplicate successful remediation, foreign resources, and unavailable evaluation return explicit 4xx/503 errors.
 - Free-write corrections that only add a terminal full stop at the end of the answer or a
   line-separated short response are omitted from the response and persistence. Punctuation required
@@ -183,7 +206,7 @@ Lesson viewing and exercise answering use `get_current_user` (always free). Only
 - **POST `/bulk`** — Rate limit: 60/min. Creates multiple cards and skips normalized-word duplicates within the active plan.
 - **POST `/{card_id}/review`** — Rate limit: 60/min. Records an SM-2 review (quality 0–5) and credits vocabulary progress to the card's persisted `study_plan_id`, not transient active-language state
 - **POST `/generate`** — Rate limit: 20/min. Generates N flashcards via LLM with native-language translations. The backend derives the target language from the authenticated user's active study plan; the request body has no client-supplied `target_language`. Persisted cards and `FlashcardResponse` include that plan's `study_plan_id`.
-- **POST `/from-word`** — Rate limit: 30/min. Saves a word as a flashcard: body `{word, context, cefr_level}`. Best-effort deduplication is scoped to the user's active plan, with the oldest matching card winning. Comparison is case-insensitive, collapses Unicode whitespace runs, and trims boundary spaces without changing the persisted word's capitalization. An input match skips the AI; otherwise the AI's canonical word is checked before insertion. Concurrent first-time saves can still both insert. Returns `FlashcardFromWordResponse` (`FlashcardResponse` plus `already_saved: bool`): `true` means the card is already in My Vocabulary (`source="from_text"`). Generated/imported cards are promoted in place with `UPDATE RETURNING` and return `false`, preserving review progress. If a card disappears before promotion, the request continues as a miss; response data is captured before commit without a subsequent refresh.
+- **POST `/from-word`** — Rate limit: 30/min. Saves a word as a flashcard: body `{word, context, cefr_level, lesson_id?}`. The active plan and supplied CEFR level are used by default. When `lesson_id` is supplied, the lesson must belong to the user and provides the study plan, target language, and CEFR level. Best-effort deduplication is scoped to the resolved plan, with the oldest matching card winning. Comparison is case-insensitive, collapses Unicode whitespace runs, and trims boundary spaces without changing the persisted word's capitalization. An input match skips the AI; otherwise the AI's canonical word is checked before insertion. Concurrent first-time saves can still both insert. Returns `FlashcardFromWordResponse` (`FlashcardResponse` plus `already_saved: bool`): `true` means the card is already in My Vocabulary (`source="from_text"`). Generated/imported cards are promoted in place with `UPDATE RETURNING` and return `false`, preserving review progress. If a card disappears before promotion, the request continues as a miss; response data is captured before commit without a subsequent refresh.
 - **GET `/vocabulary`** — Rate limit: 60/min. Query params: `page`, `limit`, and optional `search`. Returns active-plan saved vocabulary ordered case-insensitively by word as `{items,total,page,pages}`.
 - **DELETE `/{card_id}`** — Rate limit: 60/min. Permanently deletes a flashcard owned by the user; 204 No Content
 

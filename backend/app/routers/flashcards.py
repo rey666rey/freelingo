@@ -8,8 +8,10 @@ from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.core.limiter import limiter
 from app.models.flashcard import Flashcard
+from app.models.lesson import Lesson
 from app.models.study_plan import StudyPlan
 from app.models.user import User
+from app.models.user_language import UserLanguage
 from app.schemas.flashcards import (
     FlashcardBulkCreate,
     FlashcardBulkResponse,
@@ -340,7 +342,20 @@ async def create_flashcard_from_word(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    plan = await _get_active_plan_or_404(db, current_user.id)
+    if data.lesson_id is None:
+        plan = await _get_active_plan_or_404(db, current_user.id)
+        cefr_level = data.cefr_level
+    else:
+        result = await db.execute(
+            select(StudyPlan, Lesson.cefr_level)
+            .join(Lesson, Lesson.study_plan_id == StudyPlan.id)
+            .join(UserLanguage, StudyPlan.user_language_id == UserLanguage.id)
+            .where(Lesson.id == data.lesson_id, UserLanguage.user_id == current_user.id)
+        )
+        lesson_plan = result.one_or_none()
+        if lesson_plan is None:
+            raise HTTPException(404, "Lesson not found")
+        plan, cefr_level = lesson_plan
     existing = await _find_existing_flashcard(db, current_user.id, plan.id, data.word)
     if existing is not None:
         response = await _respond_with_existing_flashcard(db, existing)
@@ -351,7 +366,7 @@ async def create_flashcard_from_word(
         card_data = await lookup_word(
             word=data.word.strip(),
             context=data.context,
-            cefr_level=data.cefr_level,
+            cefr_level=cefr_level,
             native_language=current_user.native_language,
             target_language=plan.target_language,
         )

@@ -32,6 +32,7 @@ from app.routers import (
     conversation,
     curriculum,
     dashboard_banner,
+    empower,
     feedback,
     flashcards,
     freemium,
@@ -155,6 +156,7 @@ app.include_router(admin.router)
 app.include_router(admin_dashboard_banner.router)
 app.include_router(assessment.router)
 app.include_router(study_plan.router)
+app.include_router(empower.router)
 app.include_router(lessons.router)
 app.include_router(flashcards.router)
 app.include_router(grammar.router)

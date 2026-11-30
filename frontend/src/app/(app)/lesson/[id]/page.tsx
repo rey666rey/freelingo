@@ -14,13 +14,30 @@ import { AudioPlayer } from '@/components/ui/AudioPlayer'
 import { DialogueAudioPlayer } from '@/components/ui/dialogue-audio-player'
 import { VoiceRecorder } from '@/components/ui/VoiceRecorder'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { WordTooltip, useWordSave } from '@/components/ui/WordTooltip'
+import { LessonSelectionTranslation } from '@/components/lesson/LessonSelectionTranslation'
 import { PageLoading } from '@/components/ui/page-loading'
 import { FreemiumQuotaBanner } from '@/components/billing/FreemiumQuotaBanner'
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
 import { useFreemiumStore } from '@/store/freemium'
 import { useConfigStore } from '@/store/config'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
+import { LessonQuestionGroup } from '@/components/lesson/LessonQuestionGroup'
+import { WordCompletion } from '@/components/lesson/WordCompletion'
+import {
+  AuthoredGrammar,
+  getAuthoredGrammar,
+} from '@/components/lesson/AuthoredGrammar'
+import { LessonOptionAudio } from '@/components/lesson/LessonOptionAudio'
+import { LessonIllustration } from '@/components/lesson/LessonIllustration'
+import {
+  isWordBankAnswerComplete,
+  WordBankExercise,
+} from '@/components/lesson/WordBankExercise'
+import {
+  getLessonActivities,
+  getLessonIllustration,
+  type LessonActivity,
+} from '@/components/lesson/lesson-activities'
 import {
   ReviewPrompt,
   getReviewPromptDismissal,
@@ -37,9 +54,12 @@ import {
   getTargetLanguageTextClass,
 } from '@/lib/target-languages'
 
+type ExerciseCategory = 'grammar' | 'vocabulary' | 'reading' | 'listening' | 'writing'
+
 interface ExerciseItem {
   id: number
   exercise_type: string
+  category?: ExerciseCategory | null
   question: string
   options: string[] | null
   correct_answer: string
@@ -60,6 +80,17 @@ interface LessonData {
   cefr_level: string
   content: Record<string, unknown>
   is_completed: boolean
+}
+
+interface TodayPlan {
+  plan_id: number
+  progress_day: number
+  total_days: number
+  lessons: {
+    id: number | null
+    unit_id: string | null
+    is_completed: boolean
+  }[]
 }
 
 interface LessonVocabularyItem {
@@ -88,16 +119,56 @@ function getLessonUnitId(lesson: LessonData | null): string | null {
   return typeof unitId === 'string' && unitId ? unitId : null
 }
 
+function getActivityBlocks(
+  lesson: LessonData | null,
+  exercises: ExerciseItem[],
+  start: number
+) {
+  const activities = getLessonActivities(lesson?.content ?? {})
+  const blocks: { activity?: LessonActivity; questions: ExerciseItem[] }[] = []
+  let next = start
+  for (const exercise of exercises.slice(start)) {
+    const activity = activities.get(exercise.id)
+    const multipleChoice =
+      exercise.exercise_type === 'multiple_choice' &&
+      (exercise.options?.length ?? 0) >= 2 &&
+      (activity || exercise.options?.includes(exercise.correct_answer))
+    if (
+      (!multipleChoice &&
+        exercise.exercise_type !== 'anagram' &&
+        exercise.exercise_type !== 'word_completion' &&
+        !(
+          exercise.exercise_type === 'fill_blank' &&
+          exercise.question.includes('___')
+        )) ||
+      (!activity && lesson?.lesson_type !== 'listening')
+    ) {
+      break
+    }
+    const last = blocks.at(-1)
+    if (last && last.activity === activity) {
+      last.questions.push(exercise)
+    } else {
+      blocks.push({ activity, questions: [exercise] })
+    }
+    next += 1
+  }
+  return { blocks, next }
+}
+
 export default function LessonPage() {
+  const { id } = useParams<{ id: string }>()
+  return <LessonSession key={id} id={id} />
+}
+
+function LessonSession({ id }: { id: string }) {
   const t = useTranslations('lesson')
   const tCommon = useTranslations('common')
   const tPlan = useTranslations('plan')
   const tError = useTranslations('error')
   const tLang = useTranslations('languages')
   const locale = useLocale()
-  const params = useParams()
   const router = useRouter()
-  const id = params.id as string
   const completeLesson = useProgressStore((s) => s.completeLesson)
   const activeLanguage = useLanguageStore((s) => s.activeLanguage)
   const user = useAuthStore((s) => s.user)
@@ -114,14 +185,7 @@ export default function LessonPage() {
     ? formatLanguageName(tLang(user.native_language), locale)
     : ''
   const langAtLoad = useRef(activeLanguage?.code ?? null)
-  const {
-    selectedWord,
-    tooltipPos,
-    saveState,
-    handleTextSelection,
-    handleSaveWord,
-    dismissTooltip,
-  } = useWordSave()
+  const lessonTextRef = useRef<HTMLDivElement>(null)
 
   const [lesson, setLesson] = useState<LessonData | null>(null)
   const [exercises, setExercises] = useState<ExerciseItem[]>([])
@@ -132,6 +196,7 @@ export default function LessonPage() {
   const [dayComplete, setDayComplete] = useState(false)
   const [reviewPromptOpen, setReviewPromptOpen] = useState(false)
   const [progressDayAtStart, setProgressDayAtStart] = useState(-1)
+  const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(null)
   const [grammarTopics, setGrammarTopics] = useState<GrammarTopic[]>([])
   const [remediationCorrectionIndex, setRemediationCorrectionIndex] = useState<
     number | null
@@ -183,11 +248,20 @@ export default function LessonPage() {
   const completingLessonRef = useRef(false)
   const [completingLesson, setCompletingLesson] = useState(false)
   const isReview = lesson?.is_completed ?? false
+  const isAuthoredLesson = lesson?.content.authored === true
+  const nextLesson =
+    lesson && todayPlan && todayPlan.plan_id === lesson.study_plan_id
+      ? todayPlan.lessons?.find(
+          (item) => item.id != null && item.id !== lesson.id && !item.is_completed
+        )
+      : undefined
+  const nextLessonHref = nextLesson ? `/lesson/${nextLesson.id}` : null
 
   const loadLesson = useCallback(async () => {
     setLoading(true)
     try {
       const res = await apiFetch(`/api/lessons/${id}`)
+      if (!res.ok) throw new Error('Unable to load the lesson')
       const data = await res.json()
       setLesson(data.lesson)
       setExercises(data.exercises)
@@ -302,8 +376,11 @@ export default function LessonPage() {
   useEffect(() => {
     apiFetch('/api/study-plan/today')
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.progress_day !== undefined) setProgressDayAtStart(d.progress_day)
+      .then((data: TodayPlan | null) => {
+        if (data) {
+          setProgressDayAtStart(data.progress_day)
+          setTodayPlan(data)
+        }
       })
       .catch(() => {})
   }, [])
@@ -328,19 +405,47 @@ export default function LessonPage() {
     setRegenerateError(null)
   }, [currentExercise, exercises])
 
-  // Navigation or regeneration can replace the selected text. Answers and
-  // hints keep the question unchanged and must not close a tooltip mid-save.
   const activeQuestion = exercises[currentExercise]?.question
-  useEffect(() => {
-    dismissTooltip()
-  }, [currentExercise, activeQuestion, dismissTooltip])
-
   useEffect(() => {
     setRemediationCorrectionIndex(null)
     setRemediationAnswer('')
     setRemediationResult(null)
     setRemediationError(false)
   }, [currentExercise, activeQuestion])
+
+  async function persistExerciseAnswer(exerciseId: number, finalAnswer: string) {
+    const res = await apiFetch(`/api/lessons/exercises/${exerciseId}/answer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answer: finalAnswer }),
+    })
+    if (res.status === 409) {
+      const detail = await apiFetch(`/api/lessons/${id}`)
+      if (!detail.ok) throw new Error('Unable to load the saved answer')
+      const data: { exercises: ExerciseItem[] } = await detail.json()
+      const saved = data.exercises.find((item) => item.id === exerciseId)
+      if (saved?.score == null) throw new Error('Saved answer not found')
+      setExercises((prev) =>
+        prev.map((item) => (item.id === exerciseId ? saved : item))
+      )
+      return
+    }
+    if (!res.ok) throw new Error('Unable to submit the answer')
+    const result = await res.json()
+    setExercises((prev) =>
+      prev.map((item) =>
+        item.id === exerciseId
+          ? {
+              ...item,
+              score: result.score,
+              feedback: result.feedback,
+              corrections: result.corrections ?? null,
+              user_answer: finalAnswer,
+            }
+          : item
+      )
+    )
+  }
 
   async function submitAnswer(overrideAnswer?: string) {
     if (isReview) return
@@ -349,26 +454,7 @@ export default function LessonPage() {
     const exercise = exercises[currentExercise]
     setEvaluating(true)
     try {
-      const res = await apiFetch(
-        `/api/lessons/exercises/${exercise.id}/answer`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ answer: finalAnswer }),
-        }
-      )
-      const result = await res.json()
-      setExercises((prev) => {
-        const copy = [...prev]
-        copy[currentExercise] = {
-          ...copy[currentExercise],
-          score: result.score,
-          feedback: result.feedback,
-          corrections: result.corrections ?? null,
-          user_answer: finalAnswer,
-        }
-        return copy
-      })
+      await persistExerciseAnswer(exercise.id, finalAnswer)
       if (overrideAnswer !== undefined) setAnswer(overrideAnswer)
       setSubmitError(false)
     } catch {
@@ -503,27 +589,24 @@ export default function LessonPage() {
       try {
         const todayRes = await apiFetch('/api/study-plan/today')
         if (todayRes.ok) {
-          const d = await todayRes.json()
-          if (progressDayAtStart >= 0 && d.progress_day > progressDayAtStart) {
-            setDayComplete(true)
-          }
-          const nextUnitId = d.lessons?.find(
-            (item: { unit_id?: string | null }) => item.unit_id
-          )?.unit_id
-          const planComplete =
-            typeof d.progress_day === 'number' &&
-            typeof d.total_days === 'number' &&
-            d.progress_day >= d.total_days
-          const unitCompleted =
-            !!completedUnitId &&
-            ((!!nextUnitId && nextUnitId !== completedUnitId) || planComplete)
-          if (
-            shouldShowUnitReviewPrompt(
-              getReviewPromptDismissal(),
-              unitCompleted
-            )
-          ) {
-            setReviewPromptOpen(true)
+          const data: TodayPlan = await todayRes.json()
+          setTodayPlan(data)
+          if (data.plan_id === lesson?.study_plan_id) {
+            if (progressDayAtStart >= 0 && data.progress_day > progressDayAtStart) {
+              setDayComplete(true)
+            }
+            const nextUnitId = data.lessons?.find(
+              (item) => item.id != null && !item.is_completed && item.unit_id
+            )?.unit_id
+            const planComplete = data.progress_day >= data.total_days
+            const unitCompleted =
+              !!completedUnitId &&
+              ((!!nextUnitId && nextUnitId !== completedUnitId) || planComplete)
+            if (
+              shouldShowUnitReviewPrompt(getReviewPromptDismissal(), unitCompleted)
+            ) {
+              setReviewPromptOpen(true)
+            }
           }
         }
       } catch {
@@ -602,11 +685,19 @@ export default function LessonPage() {
             )}
             <div className="mt-8 flex flex-col items-center gap-4">
               <Link
-                href="/plan"
+                href={nextLessonHref ?? '/plan'}
                 className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground focus-visible:outline-fl-fg rounded-lg px-8 py-3 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                {t('backToPlan')}
+                {t(nextLessonHref ? 'nextLesson' : 'backToPlan')}
               </Link>
+              {nextLessonHref && (
+                <Link
+                  href="/plan"
+                  className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg font-sans text-xs underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  {t('backToPlan')}
+                </Link>
+              )}
               <Link
                 href="/dashboard"
                 className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg font-sans text-xs underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -632,8 +723,20 @@ export default function LessonPage() {
   }
 
   const exercise = exercises[currentExercise]
+  const images: unknown = lesson?.content.exercise_images
+  const exerciseImages = images && typeof images === 'object'
+    ? (images as Record<string, unknown>)
+    : undefined
+  const exerciseIllustration =
+    exercise
+      ? getLessonIllustration(exerciseImages?.[exercise.id])
+      : undefined
   const isEvaluated = exercise?.score !== null
+  const isWordBank = exercise?.exercise_type === 'word_bank'
+  const isWordCompletion = exercise?.exercise_type === 'word_completion'
   const isAnswerCorrect = (exercise?.score ?? 0) >= 1
+  const showExerciseLanguageHelp =
+    nativeLanguageName && (!isAuthoredLesson || !isAnswerCorrect)
   const exerciseCorrectionEntries = (exercise?.corrections ?? [])
     .map((correction, index) => ({ correction, index }))
     .filter(({ correction }) => correction.original && correction.corrected)
@@ -677,10 +780,19 @@ export default function LessonPage() {
   const explanation = lesson?.content?.explanation as
     | Record<string, unknown>
     | undefined
-  const nativeExplanation = lesson?.content?.native_explanation as
-    | Record<string, unknown>
-    | undefined
+  const authoredGrammar = isAuthoredLesson
+    ? getAuthoredGrammar(explanation?.authored_grammar)
+    : undefined
+  const nativeExplanation = isAuthoredLesson
+    ? undefined
+    : (lesson?.content.native_explanation as Record<string, unknown> | undefined)
   const isListeningLesson = lesson?.lesson_type === 'listening'
+  const grouped = getActivityBlocks(lesson, exercises, currentExercise)
+  const optionAudio = lesson?.content.option_audio
+  const optionAudioByExercise =
+    optionAudio && typeof optionAudio === 'object'
+      ? (optionAudio as Record<string, unknown>)
+      : undefined
   const shouldRenderDialogue =
     isListeningLesson || lesson?.lesson_type === 'conversation'
   const explanationBlocks = explanation
@@ -697,6 +809,12 @@ export default function LessonPage() {
     .filter((block) => block.type === 'turn')
     .map((block) => block.speaker)
   const dialogueTurns = explanation ? getDialogueTurns(explanation) : []
+  const generatedListeningPlayer =
+    dialogueTurns.length > 0 ? (
+      <DialogueAudioPlayer turns={dialogueTurns} />
+    ) : explanation?.text != null ? (
+      <AudioPlayer text={String(explanation.text)} size="md" />
+    ) : null
   const nativeDisplayBlocks = (() => {
     if (sourceSpeakerLabels.length === 0) return nativeExplanationBlocks
     const result: typeof nativeExplanationBlocks = []
@@ -732,9 +850,18 @@ export default function LessonPage() {
     isEvaluated &&
     (exercise.score ?? 0) >= 0.5
 
+  const lessonCategories = [
+    ...new Set(exercises.flatMap(({ category }) => (category ? [category] : []))),
+  ]
+  const categoryLabel = (category: ExerciseCategory) =>
+    tPlan(`lessonTypes.${category}`)
+
   return (
     <>
-      <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+      <div
+        ref={lessonTextRef}
+        className="lesson-translation-scope mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-8 sm:py-8"
+      >
         {!isReview && <FreemiumQuotaBanner feature="lessons" />}
         {/* Lesson header */}
         <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
@@ -749,21 +876,34 @@ export default function LessonPage() {
               <span className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans">
                 {lesson?.cefr_level}
               </span>
-              <span className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans">
-                {lesson?.lesson_type
-                  ? ((
-                      {
-                        grammar: tPlan('lessonTypes.grammar'),
-                        vocabulary: tPlan('lessonTypes.vocabulary'),
-                        reading: tPlan('lessonTypes.reading'),
-                        writing: tPlan('lessonTypes.writing'),
-                        listening: tPlan('lessonTypes.listening'),
-                        review: tPlan('lessonTypes.review'),
-                        level_test: tPlan('lessonTypes.level_test'),
-                      } as Record<string, string>
-                    )[lesson.lesson_type] ?? lesson.lesson_type)
-                  : ''}
-              </span>
+              {lessonCategories.length > 0 ? (
+                <div className="flex flex-wrap justify-end gap-1.5">
+                  {lessonCategories.map((category) => (
+                    <span
+                      key={category}
+                      className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans"
+                    >
+                      {categoryLabel(category)}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <span className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans">
+                  {lesson?.lesson_type
+                    ? ((
+                        {
+                          grammar: tPlan('lessonTypes.grammar'),
+                          vocabulary: tPlan('lessonTypes.vocabulary'),
+                          reading: tPlan('lessonTypes.reading'),
+                          writing: tPlan('lessonTypes.writing'),
+                          listening: tPlan('lessonTypes.listening'),
+                          review: tPlan('lessonTypes.review'),
+                          level_test: tPlan('lessonTypes.level_test'),
+                        } as Record<string, string>
+                      )[lesson.lesson_type] ?? lesson.lesson_type)
+                    : ''}
+                </span>
+              )}
               <button
                 onClick={() =>
                   isReview ? router.push('/plan') : setShowExitConfirm(true)
@@ -776,10 +916,23 @@ export default function LessonPage() {
             </div>
           </div>
           <div className="px-6 py-5">
-            <p className="text-fl-fg font-sans text-base font-medium tracking-wide">
-              {lesson?.title}
-            </p>
-            {explanation && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-fl-fg font-sans text-base font-medium tracking-wide">
+                {lesson?.title}
+              </p>
+              {isReview && nextLessonHref && (
+                <Link
+                  href={nextLessonHref}
+                  className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground focus-visible:outline-fl-fg rounded-lg px-4 py-2 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  {t('nextLesson')}
+                </Link>
+              )}
+            </div>
+            {authoredGrammar && (
+              <AuthoredGrammar {...authoredGrammar} language={targetLanguageCode} />
+            )}
+            {explanation && !authoredGrammar && (
               <div className="mx-auto mt-4 w-full max-w-[70ch] space-y-3">
                 {!isListeningLesson &&
                   explanationBlocks.map((block, index) =>
@@ -797,12 +950,6 @@ export default function LessonPage() {
                         <TargetLanguageText
                           languageCode={targetLanguageCode}
                           className="text-fl-muted-1 word-selectable cursor-text select-text"
-                          onPointerUp={() =>
-                            handleTextSelection(
-                              block.text,
-                              lesson?.cefr_level ?? 'B1'
-                            )
-                          }
                         >
                           {block.text}
                         </TargetLanguageText>
@@ -813,12 +960,6 @@ export default function LessonPage() {
                         as="p"
                         languageCode={targetLanguageCode}
                         className="text-fl-muted-1 word-selectable cursor-text leading-relaxed select-text"
-                        onPointerUp={() =>
-                          handleTextSelection(
-                            block.text,
-                            lesson?.cefr_level ?? 'B1'
-                          )
-                        }
                       >
                         {block.text}
                       </TargetLanguageText>
@@ -843,12 +984,6 @@ export default function LessonPage() {
                           <TargetLanguageText
                             languageCode={targetLanguageCode}
                             className="text-fl-muted-1 word-selectable cursor-text select-text"
-                            onPointerUp={() =>
-                              handleTextSelection(
-                                turn.text,
-                                lesson?.cefr_level ?? 'B1'
-                              )
-                            }
                           >
                             {turn.text}
                           </TargetLanguageText>
@@ -856,16 +991,12 @@ export default function LessonPage() {
                       ))}
                     </div>
                   )}
-                {isListeningLesson && (
+                {isListeningLesson && grouped.blocks.length === 0 && (
                   <div className="space-y-3">
                     <p className="text-fl-muted-1 text-base leading-relaxed">
                       {t('tapToListen')}
                     </p>
-                    {dialogueTurns.length > 0 ? (
-                      <DialogueAudioPlayer turns={dialogueTurns} />
-                    ) : explanation.text != null ? (
-                      <AudioPlayer text={String(explanation.text)} size="md" />
-                    ) : null}
+                    {generatedListeningPlayer}
                   </div>
                 )}
                 {!isListeningLesson &&
@@ -923,7 +1054,7 @@ export default function LessonPage() {
               </div>
             )}
             {/* Native explanation */}
-            {!isListeningLesson && nativeLanguageName && (
+            {!isAuthoredLesson && !isListeningLesson && nativeLanguageName && (
               <div className="border-fl-border mt-4 border-t pt-4">
                 <button
                   type="button"
@@ -1105,7 +1236,65 @@ export default function LessonPage() {
         </div>
 
         {/* Exercise */}
-        {exercise && (
+        {grouped.blocks.length > 0 && (
+          <>
+            {grouped.blocks.map(({ activity, questions }) => (
+              <LessonQuestionGroup
+                key={questions[0].id}
+                activity={activity}
+                questions={questions}
+                categories={[...new Set(questions.flatMap(({ category }) =>
+                  category ? [categoryLabel(category)] : []
+                ))]}
+                language={targetLanguageCode}
+                optionAudio={optionAudioByExercise}
+                exerciseImages={exerciseImages}
+                authored={isAuthoredLesson}
+                review={isReview}
+                nativeLanguageName={nativeLanguageName}
+                loadingExplanationId={loadingExerciseNativeExplanationId}
+                explanationErrorId={exerciseNativeExplanationErrorId}
+                openHintIds={openNativeHintIds}
+                loadingHintId={loadingExerciseNativeHintId}
+                hintErrorId={exerciseNativeHintErrorId}
+                onHint={showExerciseNativeHint}
+                onExplain={generateExerciseNativeExplanation}
+                onSubmit={persistExerciseAnswer}
+                player={activity ? undefined : generatedListeningPlayer}
+              />
+            ))}
+            {(isReview ||
+              grouped.blocks.every(({ questions }) =>
+                questions.every((question) => question.score != null)
+              )) && (
+              <div className="flex justify-end">
+                {grouped.next < exercises.length ? (
+                  <button
+                    type="button"
+                    onClick={() => setCurrentExercise(grouped.next)}
+                    className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 rounded-lg border px-6 py-2 font-sans text-sm"
+                  >
+                    {tCommon('next')} →
+                  </button>
+                ) : freemiumExhausted && !isReview ? (
+                  <PaywallBanner feature="lessons" compact />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={
+                      isReview ? () => router.push('/plan') : completeLessonHandler
+                    }
+                    disabled={completingLesson}
+                    className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg px-6 py-2 font-sans text-sm font-medium disabled:opacity-60"
+                  >
+                    {isReview ? t('backToPlan') : t('completeLesson')}
+                  </button>
+                )}
+              </div>
+            )}
+          </>
+        )}
+        {exercise && grouped.blocks.length === 0 && (
           <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
             <div className="border-fl-border flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
               <div className="flex items-center gap-2">
@@ -1115,17 +1304,25 @@ export default function LessonPage() {
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3">
+                {exercise.category && (
+                  <span className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans">
+                    {categoryLabel(exercise.category)}
+                  </span>
+                )}
                 <span className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans">
                   {(
                     {
                       multiple_choice: t('exerciseTypeMultipleChoice'),
                       fill_blank: t('exerciseTypeFillBlank'),
+                      word_completion: t('exerciseTypeFillBlank'),
+                      word_bank: t('wordBank.title'),
                       free_write: t('exerciseTypeFreeWrite'),
                       pronunciation: t('exerciseTypePronunciation'),
                     } as Record<string, string>
                   )[exercise.exercise_type] ?? exercise.exercise_type}
                 </span>
-                {!isEvaluated && !isReview && (
+                {!isAuthoredLesson && !isEvaluated && !isReview &&
+                  !isWordBank && !exerciseIllustration && (
                   <button
                     type="button"
                     onClick={regenerateCurrentExercise}
@@ -1151,19 +1348,21 @@ export default function LessonPage() {
             </div>
 
             <div className="space-y-5 px-6 py-6">
-              <TargetLanguageText
-                as="p"
-                languageCode={targetLanguageCode}
-                className="text-fl-fg word-selectable cursor-text select-text"
-                onPointerUp={() =>
-                  handleTextSelection(
-                    exercise.question,
-                    lesson?.cefr_level ?? 'B1'
-                  )
-                }
-              >
-                {exercise.question}
-              </TargetLanguageText>
+              {exerciseIllustration && (
+                <LessonIllustration
+                  illustration={exerciseIllustration}
+                  language={targetLanguageCode}
+                />
+              )}
+              {!isWordBank && !isWordCompletion && (
+                <TargetLanguageText
+                  as="p"
+                  languageCode={targetLanguageCode}
+                  className="text-fl-fg word-selectable cursor-text select-text"
+                >
+                  {exercise.question}
+                </TargetLanguageText>
+              )}
               {freeWriteCriteria.length > 0 && (
                 <div className="border-fl-border bg-fl-bg rounded-lg border px-4 py-3">
                   <p className="text-fl-label text-fl-muted-3 mb-2 font-sans">
@@ -1188,7 +1387,7 @@ export default function LessonPage() {
                 </p>
               )}
 
-              {nativeLanguageName &&
+              {!isAuthoredLesson && !isWordBank && nativeLanguageName &&
                 (!isEvaluated ||
                   (isNativeHintOpen && exercise.native_hint)) && (
                   <div className="border-fl-border bg-fl-bg rounded-lg border px-4 py-3">
@@ -1218,8 +1417,29 @@ export default function LessonPage() {
                   </div>
                 )}
 
-              {hasMultipleChoiceOptions ? (
-                <div className="space-y-3">
+              {isWordBank ? (
+                <WordBankExercise
+                  key={exercise.id}
+                  question={exercise.question}
+                  options={exercise.options ?? []}
+                  answer={answer}
+                  correctAnswer={exercise.correct_answer}
+                  language={targetLanguageCode}
+                  disabled={isEvaluated || isReview || evaluating}
+                  evaluated={isEvaluated}
+                  onChange={setAnswer}
+                />
+              ) : isWordCompletion ? (
+                <WordCompletion
+                  key={exercise.id}
+                  pattern={exercise.question}
+                  savedAnswer={exercise.user_answer}
+                  language={targetLanguageCode}
+                  disabled={isEvaluated || isReview || evaluating}
+                  onChange={setAnswer}
+                />
+              ) : hasMultipleChoiceOptions ? (
+                <div key={exercise.id} className="space-y-3">
                   {exercise.options!.map((opt) => {
                     const isSelected = answer === opt
                     const isCorrect =
@@ -1227,45 +1447,54 @@ export default function LessonPage() {
                     const isWrongSelection =
                       isEvaluated && isSelected && !isCorrect
                     return (
-                      <button
-                        key={opt}
-                        disabled={isEvaluated || isReview}
-                        onClick={() => setAnswer(opt)}
-                        className={`flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors disabled:opacity-100 ${
-                          isCorrect
-                            ? 'text-fl-fg border-fl-success/50 bg-fl-success/5'
-                            : isWrongSelection
-                              ? 'text-fl-fg border-fl-error-fg/50 bg-fl-error-fg/5'
-                              : isSelected
-                                ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
-                                : 'border-fl-border text-fl-muted-1 hover:border-fl-border-2 hover:text-fl-fg'
-                        }`}
-                      >
-                        <TargetLanguageText
-                          languageCode={targetLanguageCode}
-                          className="min-w-0 flex-1"
+                      <div key={opt} className="flex gap-2">
+                        <button
+                          type="button"
+                          aria-disabled={isEvaluated || isReview}
+                          tabIndex={isEvaluated || isReview ? -1 : undefined}
+                          onClick={() => {
+                            if (!isEvaluated && !isReview) setAnswer(opt)
+                          }}
+                          className={`flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors disabled:opacity-100 ${
+                            isCorrect
+                              ? 'text-fl-fg border-fl-success/50 bg-fl-success/5'
+                              : isWrongSelection
+                                ? 'text-fl-fg border-fl-error-fg/50 bg-fl-error-fg/5'
+                                : isSelected
+                                  ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
+                                  : 'border-fl-border text-fl-muted-1 hover:border-fl-border-2 hover:text-fl-fg'
+                          }`}
                         >
-                          {opt}
-                        </TargetLanguageText>
-                        {isCorrect && (
-                          <span
-                            role="img"
-                            aria-label={t('correct')}
-                            className="text-fl-success shrink-0"
+                          <TargetLanguageText
+                            languageCode={targetLanguageCode}
+                            className="min-w-0 flex-1"
                           >
-                            <Check className="size-4" aria-hidden="true" />
-                          </span>
-                        )}
-                        {isWrongSelection && (
-                          <span
-                            role="img"
-                            aria-label={t('incorrect')}
-                            className="text-fl-error-fg shrink-0"
-                          >
-                            <X className="size-4" aria-hidden="true" />
-                          </span>
-                        )}
-                      </button>
+                            {opt}
+                          </TargetLanguageText>
+                          {isCorrect && (
+                            <span
+                              role="img"
+                              aria-label={t('correct')}
+                              className="text-fl-success shrink-0"
+                            >
+                              <Check className="size-4" aria-hidden="true" />
+                            </span>
+                          )}
+                          {isWrongSelection && (
+                            <span
+                              role="img"
+                              aria-label={t('incorrect')}
+                              className="text-fl-error-fg shrink-0"
+                            >
+                              <X className="size-4" aria-hidden="true" />
+                            </span>
+                          )}
+                        </button>
+                        <LessonOptionAudio
+                          option={opt}
+                          clips={optionAudioByExercise?.[exercise.id]}
+                        />
+                      </div>
                     )
                   })}
                 </div>
@@ -1329,6 +1558,7 @@ export default function LessonPage() {
                 <div className="relative">
                   {showAnnotatedAnswer && answerSegments ? (
                     <div
+                      lang={targetLanguageCode}
                       className={cn(
                         getTargetLanguageTextClass(targetLanguageCode),
                         'bg-fl-bg text-fl-fg min-h-[90px] w-full rounded-lg border px-4 py-3 pr-10 whitespace-pre-wrap',
@@ -1356,6 +1586,7 @@ export default function LessonPage() {
                     </div>
                   ) : (
                     <textarea
+                      lang={targetLanguageCode}
                       className={cn(
                         getTargetLanguageTextClass(targetLanguageCode),
                         'bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-4 focus:border-fl-border-2 min-h-[90px] w-full resize-y rounded-lg border px-4 py-3 transition-colors focus:outline-none disabled:opacity-100',
@@ -1408,7 +1639,16 @@ export default function LessonPage() {
                   <>
                     <button
                       onClick={() => submitAnswer()}
-                      disabled={evaluating || !answer.trim()}
+                      disabled={
+                        evaluating ||
+                        (isWordBank
+                          ? !isWordBankAnswerComplete(
+                              exercise.question,
+                              exercise.options,
+                              answer
+                            )
+                          : !answer.trim())
+                      }
                       className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground focus-visible:outline-fl-fg w-full rounded-lg py-3 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                     >
                       {evaluating ? tCommon('checking') : t('submitAnswer')}
@@ -1615,7 +1855,7 @@ export default function LessonPage() {
                       >
                         {exercise.explanation}
                       </TargetLanguageText>
-                      {exercise.native_explanation && nativeLanguageName && (
+                      {exercise.native_explanation && showExerciseLanguageHelp && (
                         <div className="border-fl-border mt-4 border-t pt-4">
                           <p className="text-fl-label text-fl-muted-3 mb-2 font-sans">
                             {nativeLanguageName}
@@ -1625,7 +1865,7 @@ export default function LessonPage() {
                           </p>
                         </div>
                       )}
-                      {!exercise.native_explanation && nativeLanguageName && (
+                      {!exercise.native_explanation && showExerciseLanguageHelp && (
                         <div className="border-fl-border mt-4 border-t pt-4 text-center">
                           <button
                             type="button"
@@ -1811,20 +2051,12 @@ export default function LessonPage() {
         onCancel={() => setShowExitConfirm(false)}
       />
 
-      {/* Word-save tooltip */}
-      {selectedWord && (
-        <WordTooltip
-          word={selectedWord}
-          pos={tooltipPos}
-          saveState={saveState}
-          onSave={() => handleSaveWord()}
-          onDismiss={dismissTooltip}
-          labels={{
-            saveWord: tCommon('saveWord'),
-            wordSaved: tCommon('wordSaved'),
-            wordAlreadySaved: tCommon('wordAlreadySaved'),
-            wordSaveError: tCommon('wordSaveError'),
-          }}
+      {lesson && (
+        <LessonSelectionTranslation
+          key={JSON.stringify([lesson.id, currentExercise, activeQuestion, targetLanguageCode])}
+          rootRef={lessonTextRef}
+          lessonId={lesson.id}
+          language={targetLanguageCode}
         />
       )}
     </>

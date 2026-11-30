@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { apiFetch } from '@/lib/api'
+import { apiFetch, refreshSession } from '@/lib/api'
 import { mapUser } from '@/lib/mappers'
 import { useAuthStore } from '@/store/auth'
 
@@ -34,17 +34,9 @@ export default function BillingSuccessPage() {
 
     async function confirmSubscription() {
       try {
-        if (!useAuthStore.getState().accessToken) {
-          const refreshRes = await fetch('/api/auth/refresh', {
-            method: 'POST',
-            credentials: 'include',
-          })
-          if (!refreshRes.ok) {
-            if (!cancelled) setStatus('error')
-            return
-          }
-          const { access_token } = await refreshRes.json()
-          useAuthStore.getState().setTokens(access_token)
+        if (!(await refreshSession())) {
+          if (!cancelled) setStatus('error')
+          return
         }
 
         for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS; attempt += 1) {

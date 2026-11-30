@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/store/auth'
-import { apiFetch } from '@/lib/api'
+import { withAuthCookieLock } from '@/lib/api'
 
 /**
  * Returns a stable `handleLogout` function that:
@@ -15,9 +15,11 @@ export function useLogout() {
   const logout = useAuthStore((s) => s.logout)
 
   async function handleLogout() {
-    await apiFetch('/api/auth/logout', { method: 'POST' })
-    logout()
-    router.push('/login')
+    await withAuthCookieLock(async () => {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+      logout()
+    })
+    router.replace('/login')
   }
 
   return handleLogout

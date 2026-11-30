@@ -1,10 +1,13 @@
 'use client'
 
-import { useState, useEffect, use, useCallback } from 'react'
-import { notFound, useRouter } from 'next/navigation'
+import { Suspense, useState, useEffect, use, useCallback } from 'react'
+import { notFound, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { PageLoading } from '@/components/ui/page-loading'
+import { AudioPlayer } from '@/components/ui/AudioPlayer'
+import { Button } from '@/components/ui/button'
+import { VocabularyPractice } from '@/components/vocabulary/VocabularyPractice'
 import type { VocabularyNativeHelp, VocabularySet } from '@/data/types'
 import { useLanguageStore } from '@/store/language'
 import { useAuthStore } from '@/store/auth'
@@ -24,17 +27,32 @@ const POS_LABELS: Record<string, string> = {
   pronoun: 'pron.',
 }
 
-export default function VocabularySetPage({
-  params,
-}: {
+interface PageProps {
   params: Promise<{ setId: string }>
-}) {
+}
+
+export default function VocabularySetPage({ params }: PageProps) {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <VocabularySetDetail params={params} />
+    </Suspense>
+  )
+}
+
+function VocabularySetDetail({ params }: PageProps) {
   const { setId } = use(params)
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const setPath = `/vocabulary/${encodeURIComponent(setId)}`
   const t = useTranslations('vocabulary')
   const tCommon = useTranslations('common')
-  const tTargetLang = useTranslations('targetLanguages')
+  const tLanguages = useTranslations('languages')
   const activeLanguage = useLanguageStore((s) => s.activeLanguage)
+  const activePlanId = useLanguageStore((s) =>
+    s.userLanguages.find(({ target_language }) =>
+      target_language === (s.activeLanguage?.code ?? 'en-GB')
+    )?.plan?.id
+  )
   const user = useAuthStore((s) => s.user)
   const [vocabSet, setVocabSet] = useState<VocabularySet | null>(null)
   const [loading, setLoading] = useState(true)
@@ -48,7 +66,7 @@ export default function VocabularySetPage({
   const [loadingNativeHelp, setLoadingNativeHelp] = useState(false)
   const [nativeHelpError, setNativeHelpError] = useState(false)
   const nativeLanguageName = user?.native_language
-    ? tTargetLang(user.native_language)
+    ? tLanguages(user.native_language)
     : ''
 
   useEffect(() => {
@@ -96,6 +114,22 @@ export default function VocabularySetPage({
   }
 
   if (!vocabSet) notFound()
+
+  const practiceScope = JSON.stringify([user?.id, targetLanguageCode, activePlanId])
+  const currentPracticeKey = JSON.stringify([practiceScope, setId])
+  const canPractise = Boolean(user && vocabSet.id === setId && vocabSet.words.length)
+  if (canPractise && searchParams.get('practice') === '1') {
+    return (
+      <VocabularyPractice
+        key={currentPracticeKey}
+        topic={vocabSet.topic}
+        words={vocabSet.words}
+        language={targetLanguageCode}
+        storageKey={`freelingo:vocabulary-practice:v1:${practiceScope}`}
+        onClose={() => router.replace(setPath)}
+      />
+    )
+  }
 
   async function handleAddAll() {
     if (!vocabSet) return
@@ -174,6 +208,12 @@ export default function VocabularySetPage({
           <p className="text-sm text-fl-muted-3 font-sans">
             {vocabSet.words.length} {t('words')}
           </p>
+
+          {canPractise && (
+            <Button onClick={() => router.replace(`${setPath}?practice=1`)}>
+              {t('practice.title')}
+            </Button>
+          )}
 
           {/* Add to flashcards */}
           {FLASHCARDS_ENABLED && (addedCount !== null ? (
@@ -360,7 +400,7 @@ export default function VocabularySetPage({
       <div className="border-fl-border bg-fl-surface divide-fl-border divide-y border rounded-xl">
         {vocabSet.words.map((word, i) => (
           <div key={i} className="space-y-1.5 px-5 py-4">
-            <div className="flex items-baseline gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <TargetLanguageText
                 languageCode={targetLanguageCode}
                 className="text-fl-fg font-bold"
@@ -375,12 +415,27 @@ export default function VocabularySetPage({
                   {word.ipa}
                 </span>
               )}
+              {word.audio_url && (
+                <AudioPlayer
+                  key={word.audio_url}
+                  text={word.word}
+                  labelText={word.word}
+                  audioUrl={word.audio_url}
+                  fallbackToTts
+                  className="min-h-9 min-w-9"
+                />
+              )}
               {word.frequency_rank && (
                 <span className="text-sm text-fl-muted-2 ml-auto font-sans">
                   #{word.frequency_rank}
                 </span>
               )}
             </div>
+            {word.translation_ru && (
+              <p lang="ru" className="font-sans text-fl-fg">
+                {word.translation_ru}
+              </p>
+            )}
             <TargetLanguageText
               as="p"
               languageCode={targetLanguageCode}

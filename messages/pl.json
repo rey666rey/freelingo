@@ -105,6 +105,7 @@
     "nativeHelpPractice": "Ćwiczenie"
   },
   "nav": {
+    "dictionary": "Mój słownik",
     "home": "Strona główna",
     "myPlan": "Mój plan",
     "progress": "Postępy",
@@ -578,6 +579,12 @@
     "voiceTrialSkip": "Skip for now"
   },
   "plan": {
+    "empowerDescription": "12 modułów brytyjskiego angielskiego dla początkujących. Zmiana planu nie usuwa postępów.",
+    "empowerOpen": "Otwórz Empower A1",
+    "empowerRestorePlan": "Wróć do poprzedniego planu",
+    "empowerError": "Nie udało się zmienić planu. Spróbuj ponownie.",
+    "searchUnits": "Szukaj według nazwy lub poziomu",
+    "noMatchingUnits": "Nie znaleziono pasujących rozdziałów.",
     "unitLocked": "Jednostka zablokowana",
     "unitAvailable": "Jednostka dostępna",
     "lessonPending": "Zaległa lekcja",
@@ -637,6 +644,17 @@
     "noPlanHint": "Zajmuje około 10 minut"
   },
   "lesson": {
+    "selectionTranslation": {
+      "title": "Tłumaczenie na rosyjski",
+      "loading": "Tłumaczenie…",
+      "error": "Nie udało się przetłumaczyć. Zaznacz tekst ponownie."
+    },
+    "wordBank": {
+      "title": "Bank słów",
+      "instructions": "Przeciągnij słowo do luki lub wybierz słowo, a następnie lukę.",
+      "words": "Dostępne słowa",
+      "blank": "Luka {number}"
+    },
     "loading": "Ładowanie lekcji...",
     "notFound": "Nie znaleziono lekcji",
     "backToPlan": "Wróć do planu",
@@ -644,6 +662,7 @@
     "exercise": "Ćwiczenie",
     "of": "z",
     "checkAnswer": "Sprawdź odpowiedź",
+    "nextLesson": "Następna lekcja",
     "nextExercise": "Następne ćwiczenie",
     "submitWriting": "Wyślij tekst",
     "yourAnswer": "Twoja odpowiedź...",
@@ -818,7 +837,45 @@
     "notFound": "Nie znaleziono tematu.",
     "topicsFound": "{count, plural, one {# temat znaleziony} few {# tematy znalezione} other {# tematów znalezionych}}"
   },
+  "dictionary": {
+    "wordOrPhrase": "Słowo lub wyrażenie",
+    "add": "Dodaj do słownika",
+    "search": "Szukaj w moim słowniku",
+    "empty": "Twój słownik jest pusty.",
+    "noResults": "Nie znaleziono słów."
+  },
   "vocabulary": {
+    "practice": {
+      "fromDefinition": "Definicja → słowo",
+      "toDefinition": "Słowo → definicja",
+      "flip": "Odwróć fiszkę",
+      "previousCard": "Poprzednia fiszka",
+      "nextCard": "Następna fiszka",
+      "title": "Ćwicz",
+      "backToSet": "Wróć do zestawu",
+      "mode": "Tryb ćwiczeń",
+      "cards": "Fiszki",
+      "write": "Wpisz odpowiedź",
+      "direction": "Kierunek",
+      "fromRussian": "Rosyjski → angielski",
+      "toRussian": "Angielski → rosyjski",
+      "progress": "Znane: {known} z {total}",
+      "start": "Zacznij",
+      "practiceMissed": "Przećwicz trudne słowa ({count})",
+      "repeatRound": "Runda powtórkowa",
+      "end": "Zakończ sesję",
+      "reveal": "Pokaż odpowiedź",
+      "known": "Znam",
+      "repeat": "Powtórz",
+      "answer": "Twoja odpowiedź",
+      "check": "Sprawdź",
+      "correct": "Poprawnie",
+      "needsRepeat": "To słowo wróci w rundzie powtórkowej.",
+      "finished": "Sesja zakończona",
+      "settings": "Ustawienia ćwiczeń",
+      "storageError": "Wyniki są dostępne w tej sesji. Przeglądarka nie mogła ich zapisać."
+    },
+    "searchWords": "Szukaj słów lub tematów",
     "title": "Centrum słownictwa",
     "subtitle": "Słownictwo",
     "all": "Wszystkie",

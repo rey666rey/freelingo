@@ -8,6 +8,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: ['/', '/login', '/register', '/privacy', '/terms'],
         disallow: [
           '/dashboard',
+          '/dictionary',
           '/settings',
           '/chat',
           '/conversation',

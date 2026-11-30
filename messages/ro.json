@@ -105,6 +105,7 @@
     "nativeHelpPractice": "Practică"
   },
   "nav": {
+    "dictionary": "Dicționarul meu",
     "home": "Acasă",
     "myPlan": "Planul meu",
     "progress": "Progres",
@@ -578,6 +579,12 @@
     "voiceTrialSkip": "Skip for now"
   },
   "plan": {
+    "empowerDescription": "12 unități de engleză britanică pentru începători. Progresul se păstrează la schimbarea planului.",
+    "empowerOpen": "Deschide Empower A1",
+    "empowerRestorePlan": "Revino la planul anterior",
+    "empowerError": "Planul nu a putut fi schimbat. Încearcă din nou.",
+    "searchUnits": "Caută unități după nume sau nivel",
+    "noMatchingUnits": "Nu s-au găsit unități.",
     "unitLocked": "Unitate blocată",
     "unitAvailable": "Unitate disponibilă",
     "lessonPending": "Lecție restantă",
@@ -637,6 +644,17 @@
     "noPlanHint": "Durează aproximativ 10 minute"
   },
   "lesson": {
+    "selectionTranslation": {
+      "title": "Traducere în rusă",
+      "loading": "Se traduce…",
+      "error": "Traducerea nu a reușit. Selectează din nou textul."
+    },
+    "wordBank": {
+      "title": "Bancă de cuvinte",
+      "instructions": "Trage un cuvânt într-un spațiu liber sau selectează cuvântul, apoi spațiul.",
+      "words": "Cuvinte disponibile",
+      "blank": "Spațiul {number}"
+    },
     "loading": "Se încarcă lecția...",
     "notFound": "Lecția nu a fost găsită",
     "backToPlan": "Înapoi la plan",
@@ -644,6 +662,7 @@
     "exercise": "Exercițiu",
     "of": "din",
     "checkAnswer": "Verifică răspunsul",
+    "nextLesson": "Lecția următoare",
     "nextExercise": "Exercițiul următor",
     "submitWriting": "Trimite textul",
     "yourAnswer": "Răspunsul tău...",
@@ -818,7 +837,45 @@
     "notFound": "Subiect negăsit.",
     "topicsFound": "{count, plural, one {# subiect găsit} other {# subiecte găsite}}"
   },
+  "dictionary": {
+    "wordOrPhrase": "Cuvânt sau expresie",
+    "add": "Adaugă în dicționar",
+    "search": "Caută în dicționarul meu",
+    "empty": "Dicționarul tău este gol.",
+    "noResults": "Nu s-au găsit cuvinte."
+  },
   "vocabulary": {
+    "practice": {
+      "fromDefinition": "Definiție → cuvânt",
+      "toDefinition": "Cuvânt → definiție",
+      "flip": "Întoarce fișa",
+      "previousCard": "Fișa anterioară",
+      "nextCard": "Fișa următoare",
+      "title": "Exersează",
+      "backToSet": "Înapoi la set",
+      "mode": "Mod de exersare",
+      "cards": "Fișe",
+      "write": "Scrie răspunsul",
+      "direction": "Direcție",
+      "fromRussian": "Rusă → engleză",
+      "toRussian": "Engleză → rusă",
+      "progress": "Cunoscute: {known} din {total}",
+      "start": "Începe",
+      "practiceMissed": "Exersează cuvintele dificile ({count})",
+      "repeatRound": "Rundă de recapitulare",
+      "end": "Încheie sesiunea",
+      "reveal": "Arată răspunsul",
+      "known": "Știu",
+      "repeat": "Repetă",
+      "answer": "Răspunsul tău",
+      "check": "Verifică",
+      "correct": "Corect",
+      "needsRepeat": "Acest cuvânt va reveni în runda de recapitulare.",
+      "finished": "Sesiune finalizată",
+      "settings": "Setări de exersare",
+      "storageError": "Rezultatele sunt disponibile pentru această sesiune. Browserul nu le-a putut salva."
+    },
+    "searchWords": "Caută cuvinte sau teme",
     "title": "Centrul de vocabular",
     "subtitle": "Vocabular",
     "all": "Toate",

@@ -55,6 +55,8 @@ export interface VocabularyEntry {
   example: string
   ipa?: string
   frequency_rank?: number
+  translation_ru?: string | null
+  audio_url?: string | null
 }
 
 export interface VocabularySet {

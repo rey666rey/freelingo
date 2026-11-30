@@ -1,0 +1,57 @@
+.frame {
+  position: relative;
+  perspective: 1200px;
+}
+
+.faces {
+  display: grid;
+  min-height: clamp(19rem, 48vh, 32rem);
+  transform-style: preserve-3d;
+  transition: transform 240ms ease-in-out;
+}
+
+.faces[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+}
+
+.face:last-child {
+  transform: rotateY(180deg);
+}
+
+.card[data-dropping='true'] {
+  pointer-events: none;
+  animation: drop-known-card 420ms cubic-bezier(0.45, 0, 0.85, 0.63) both;
+}
+
+@keyframes drop-known-card {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0) scale(1);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translate3d(0.2rem, -0.2rem, 0) rotate(0.5deg) scale(0.99);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(1rem, 5rem, 0) rotate(5deg) scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faces {
+    transition: none;
+  }
+
+  .card[data-dropping='true'] {
+    animation-duration: 1ms;
+  }
+}

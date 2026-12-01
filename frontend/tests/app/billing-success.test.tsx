@@ -27,7 +27,8 @@ vi.mock('next/link', () => ({
     React.createElement('a', { href: String(href), ...props }, children),
 }))
 
-vi.mock('@/lib/api', () => ({
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
   apiFetch: mockApiFetch,
 }))
 

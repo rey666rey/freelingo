@@ -11,6 +11,9 @@ Voice conversation lets the learner speak through browser Voice Activity Detecti
 spoken responses from Lingu over one WebSocket connection. The backend orchestrates STT, LLM, memory,
 TTS, quota tracking, timeout enforcement, and transcript persistence.
 
+The learner-facing Conversation route redirects to Dashboard. Assessment opens My Plan after
+plan creation. The voice client and backend protocol remain implemented.
+
 The browser sends one complete WAV frame per accepted utterance. Audio is not streamed continuously
 from the microphone to the backend.
 

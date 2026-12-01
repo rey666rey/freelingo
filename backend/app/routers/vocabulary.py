@@ -15,6 +15,7 @@ from app.data.vocabulary import (
     get_vocabulary_sets,
 )
 from app.models.user import User
+from app.routers.empower import vocabulary_audio_url
 from app.schemas.vocabulary import (
     VocabularyEntryResponse,
     VocabularyNativeHelpContentResponse,
@@ -50,6 +51,8 @@ def _set_to_response(s: VocabularySet) -> VocabularySetResponse:
                 example=w.example,
                 ipa=w.ipa,
                 frequency_rank=w.frequency_rank,
+                translation_ru=w.translation_ru,
+                audio_url=vocabulary_audio_url(w.audio_url),
             )
             for w in s.words
         ],

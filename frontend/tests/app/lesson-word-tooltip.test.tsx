@@ -31,18 +31,19 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 
-function mockSelection(word: string) {
-  const rect = { left: 10, top: 20, width: 30, height: 10 }
-  const selection = {
-    isCollapsed: false,
-    rangeCount: 1,
-    toString: () => word,
-    getRangeAt: () => ({ getBoundingClientRect: () => rect }),
-    removeAllRanges: vi.fn(),
-  }
-  vi.spyOn(window, 'getSelection').mockReturnValue(
-    selection as unknown as Selection
-  )
+function selectWord(question: HTMLElement, word: string) {
+  const text = question.firstChild!
+  const offset = text.textContent!.indexOf(word)
+  const range = document.createRange()
+  range.setStart(text, offset)
+  range.setEnd(text, offset + word.length)
+  Object.assign(range, {
+    getBoundingClientRect: () => new DOMRect(10, 20, 30, 10),
+  })
+
+  const selection = window.getSelection()!
+  selection.removeAllRanges()
+  selection.addRange(range)
 }
 
 const lesson = {
@@ -85,6 +86,11 @@ const exercises = [
 ]
 
 function mockApiFetchImplementation(url: string) {
+  if (url === '/api/lessons/1/selection-translation') {
+    return Promise.resolve(
+      new Response(JSON.stringify({ translation: 'вопрос' }), { status: 200 })
+    )
+  }
   if (url === '/api/lessons/1') {
     return Promise.resolve(
       new Response(JSON.stringify({ lesson, exercises }), { status: 200 })
@@ -117,9 +123,11 @@ async function selectWordInQuestion(word: string, questionText: string) {
   const question = await screen.findByText(questionText)
   // Flush the initial question-change effect before creating a selection.
   await act(async () => {})
-  mockSelection(word)
+  fireEvent.pointerDown(question)
+  selectWord(question, word)
   fireEvent.pointerUp(question)
-  await screen.findByText('saveWord')
+  fireEvent(document, new Event('selectionchange'))
+  await screen.findByText('вопрос')
 }
 
 async function submitCurrentAnswer(answer: string) {
@@ -153,27 +161,27 @@ describe('Lesson page word tooltip', () => {
     render(<LessonPage />)
 
     await selectWordInQuestion('pregunta', 'Primera pregunta')
-    expect(screen.getByText('saveWord')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /saveWord/ })).toBeInTheDocument()
 
     // Submitting the answer replaces the current exercise item in `exercises`
     // without changing `currentExercise` — this must not close the tooltip.
     await submitCurrentAnswer('respuesta')
 
-    expect(screen.getByText('saveWord')).toBeInTheDocument()
+    expect(screen.getByText('вопрос')).toBeInTheDocument()
   })
 
   it('dismisses the word tooltip when navigating to the next exercise', async () => {
     render(<LessonPage />)
 
     await selectWordInQuestion('pregunta', 'Primera pregunta')
-    expect(screen.getByText('saveWord')).toBeInTheDocument()
+    expect(screen.getByText('вопрос')).toBeInTheDocument()
 
     await submitCurrentAnswer('respuesta')
 
     fireEvent.click(screen.getByRole('button', { name: /next/i }))
     await screen.findByText('Segunda pregunta')
 
-    expect(screen.queryByText('saveWord')).not.toBeInTheDocument()
+    expect(screen.queryByText('вопрос')).not.toBeInTheDocument()
   })
 
   it('dismisses a selection made while question regeneration is pending', async () => {
@@ -187,13 +195,13 @@ describe('Lesson page word tooltip', () => {
     await screen.findByText('Primera pregunta')
     fireEvent.click(screen.getByRole('button', { name: 'regenerateExercise' }))
     await selectWordInQuestion('pregunta', 'Primera pregunta')
-    expect(screen.getByText('saveWord')).toBeInTheDocument()
+    expect(screen.getByText('вопрос')).toBeInTheDocument()
     await act(async () => {
       resolveRegeneration(new Response(JSON.stringify({
         ...exercises[0], question: 'Una pregunta nueva',
       }), { status: 200 }))
     })
     await screen.findByText('Una pregunta nueva')
-    expect(screen.queryByText('saveWord')).not.toBeInTheDocument()
+    expect(screen.queryByText('вопрос')).not.toBeInTheDocument()
   })
 })

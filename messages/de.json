@@ -105,6 +105,7 @@
     "nativeHelpPractice": "Übung"
   },
   "nav": {
+    "dictionary": "Mein Wörterbuch",
     "home": "Startseite",
     "myPlan": "Mein Plan",
     "progress": "Fortschritt",
@@ -578,6 +579,12 @@
     "voiceTrialSkip": "Skip for now"
   },
   "plan": {
+    "empowerDescription": "12 Lektionen in britischem Englisch für Anfänger. Dein Fortschritt bleibt beim Planwechsel erhalten.",
+    "empowerOpen": "Empower A1 öffnen",
+    "empowerRestorePlan": "Zum vorherigen Plan zurück",
+    "empowerError": "Planwechsel fehlgeschlagen. Versuche es erneut.",
+    "searchUnits": "Nach Einheit oder Niveau suchen",
+    "noMatchingUnits": "Keine passenden Einheiten gefunden.",
     "unitLocked": "Einheit gesperrt",
     "unitAvailable": "Einheit verfügbar",
     "lessonPending": "Ausstehende Lektion",
@@ -637,6 +644,17 @@
     "noPlanHint": "Dauert etwa 10 Minuten"
   },
   "lesson": {
+    "selectionTranslation": {
+      "title": "Russische Übersetzung",
+      "loading": "Wird übersetzt…",
+      "error": "Die Übersetzung ist fehlgeschlagen. Markiere den Text erneut."
+    },
+    "wordBank": {
+      "title": "Wortbank",
+      "instructions": "Ziehe ein Wort in eine Lücke oder wähle zuerst ein Wort und dann die Lücke.",
+      "words": "Verfügbare Wörter",
+      "blank": "Lücke {number}"
+    },
     "loading": "Lektion wird geladen...",
     "notFound": "Lektion nicht gefunden",
     "backToPlan": "Zurück zum Plan",
@@ -644,6 +662,7 @@
     "exercise": "Übung",
     "of": "von",
     "checkAnswer": "Antwort prüfen",
+    "nextLesson": "Nächste Lektion",
     "nextExercise": "Nächste Übung",
     "submitWriting": "Schreiben einreichen",
     "yourAnswer": "Ihre Antwort...",
@@ -818,7 +837,45 @@
     "notFound": "Thema nicht gefunden.",
     "topicsFound": "{count, plural, one {# Thema gefunden} other {# Themen gefunden}}"
   },
+  "dictionary": {
+    "wordOrPhrase": "Wort oder Ausdruck",
+    "add": "Hinzufügen",
+    "search": "Wörterbuch durchsuchen",
+    "empty": "Noch keine Wörter gespeichert.",
+    "noResults": "Keine Wörter gefunden."
+  },
   "vocabulary": {
+    "practice": {
+      "fromDefinition": "Definition → Wort",
+      "toDefinition": "Wort → Definition",
+      "flip": "Karte umdrehen",
+      "previousCard": "Vorherige Karte",
+      "nextCard": "Nächste Karte",
+      "title": "Üben",
+      "backToSet": "Zurück zum Set",
+      "mode": "Übungsmodus",
+      "cards": "Karteikarten",
+      "write": "Antwort eingeben",
+      "direction": "Richtung",
+      "fromRussian": "Russisch → Englisch",
+      "toRussian": "Englisch → Russisch",
+      "progress": "Bekannt: {known} von {total}",
+      "start": "Starten",
+      "practiceMissed": "Schwierige Wörter üben ({count})",
+      "repeatRound": "Wiederholungsrunde",
+      "end": "Übung beenden",
+      "reveal": "Antwort anzeigen",
+      "known": "Weiß ich",
+      "repeat": "Wiederholen",
+      "answer": "Deine Antwort",
+      "check": "Prüfen",
+      "correct": "Richtig",
+      "needsRepeat": "Dieses Wort kommt in der Wiederholungsrunde erneut vor.",
+      "finished": "Übung abgeschlossen",
+      "settings": "Übungseinstellungen",
+      "storageError": "Die Ergebnisse sind für diese Übung verfügbar. Der Browser konnte sie nicht speichern."
+    },
+    "searchWords": "Wörter oder Themen suchen",
     "title": "Vokabular",
     "subtitle": "Vokabular",
     "all": "Alle",

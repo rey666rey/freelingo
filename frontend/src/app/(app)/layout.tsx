@@ -6,10 +6,7 @@ import {
   House,
   Route,
   ChartNoAxesCombined,
-  MessageCircle,
-  Headphones,
   BookOpen,
-  Mic,
   ClipboardCheck,
   Library,
   Languages,
@@ -18,9 +15,9 @@ import {
 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useAuthStore, isSubscribed } from '@/store/auth'
+import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
-import { apiFetch } from '@/lib/api'
+import { apiFetch, refreshSession } from '@/lib/api'
 import { mapUser } from '@/lib/mappers'
 import { useLogout } from '@/hooks/useLogout'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -39,16 +36,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: '/dashboard', label: tNav('home'), icon: House },
     { href: '/plan', label: tNav('myPlan'), icon: Route },
     { href: '/progress', label: tNav('progress'), icon: ChartNoAxesCombined },
-    { href: '/chat', label: tNav('tutor'), icon: MessageCircle },
-    { href: '/listening', label: tNav('listening'), icon: Headphones },
-    { href: '/reading', label: tNav('reading'), icon: BookOpen },
-    { href: '/conversation', label: tNav('conversation'), icon: Mic },
+    { href: '/dictionary', label: tNav('dictionary'), icon: BookOpen },
+    { href: '/vocabulary', label: tNav('vocabulary'), icon: Languages },
     { href: '/assessment', label: tNav('assessment'), icon: ClipboardCheck },
   ]
 
   const resourceNavItems = [
     { href: '/grammar', label: tNav('grammar'), icon: Library },
-    { href: '/vocabulary', label: tNav('vocabulary'), icon: Languages },
     { href: '/phrasebook', label: tNav('phrasebook'), icon: BookText },
   ]
 
@@ -58,26 +52,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
-  const accessToken = useAuthStore((s) => s.accessToken)
-  const setTokens = useAuthStore((s) => s.setTokens)
   const setUser = useAuthStore((s) => s.setUser)
   const logout = useAuthStore((s) => s.logout)
   const handleLogout = useLogout()
-  const [initializing, setInitializing] = useState(true)
+  const [sessionStatus, setSessionStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [sessionAttempt, setSessionAttempt] = useState(0)
   const loadConfig = useConfigStore((s) => s.load)
   const [logoutConfirm, setLogoutConfirm] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [resourcesOpen, setResourcesOpen] = useState(false)
   const [resendSent, setResendSent] = useState(false)
 
-  const PREMIUM_HREFS = new Set([
-    '/chat',
-    '/listening',
-    '/reading',
-    '/conversation',
-  ])
   const stripeEnabled = useConfigStore((s) => s.stripeEnabled)
-  const showPremiumBadge = stripeEnabled && !isSubscribed(user, stripeEnabled)
   const [trialDaysLeft, setTrialDaysLeft] = useState(0)
 
   async function handleResendVerification() {
@@ -87,50 +73,52 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     if (res.ok) setResendSent(true)
   }
 
-  // On every page load, Zustand is empty. Use the httpOnly refresh cookie
-  // to silently get a new access token, then fetch /me to populate the user.
   useEffect(() => {
+    void loadConfig()
+  }, [loadConfig])
+
+  useEffect(() => {
+    let cancelled = false
+
+    function redirectToLogin() {
+      if (cancelled) return
+      logout()
+      router.replace('/login')
+    }
+
     async function init() {
-      // Load Stripe config once (non-blocking)
-      loadConfig()
       try {
-        if (!accessToken) {
-          const res = await fetch('/api/auth/refresh', {
-            method: 'POST',
-            credentials: 'include',
-          })
-          if (!res.ok) {
-            logout()
-            router.push('/login')
-            return
-          }
-          const { access_token } = await res.json()
-          setTokens(access_token)
-        }
-        // Fetch user info if not already loaded
-        const meRes = await apiFetch('/api/auth/me')
-        if (!meRes.ok) {
-          logout()
-          router.push('/login')
+        if (!useAuthStore.getState().accessToken && !(await refreshSession())) {
+          redirectToLogin()
           return
         }
-        const me = await meRes.json()
-        setUser(mapUser(me))
+        if (cancelled) return
 
+        const response = await apiFetch('/api/auth/me')
+        if (response.status === 401) {
+          redirectToLogin()
+          return
+        }
+        if (!response.ok) throw new Error('Could not load the current user')
+
+        const me = await response.json()
+        if (cancelled) return
+        setUser(mapUser(me))
         if (me.learning_goals === null) {
           router.replace('/onboarding')
           return
         }
+        setSessionStatus('ready')
       } catch {
-        logout()
-        router.push('/login')
-      } finally {
-        setInitializing(false)
+        if (!cancelled) setSessionStatus('error')
       }
     }
-    init()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+
+    void init()
+    return () => {
+      cancelled = true
+    }
+  }, [logout, router, sessionAttempt, setUser])
 
   useEffect(() => {
     // Stripe trial countdown
@@ -174,7 +162,27 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     stripeEnabled,
   ])
 
-  if (initializing) {
+  if (sessionStatus === 'error') {
+    return (
+      <main className="bg-fl-bg grid min-h-screen place-items-center px-6">
+        <div className="border-fl-border bg-fl-surface space-y-4 rounded-xl border p-6 text-center">
+          <p role="status" className="text-fl-fg text-sm">{tCommon('error')}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSessionStatus('loading')
+              setSessionAttempt((attempt) => attempt + 1)
+            }}
+            className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground rounded-lg px-4 py-2 text-sm font-medium"
+          >
+            {tCommon('retry')}
+          </button>
+        </div>
+      </main>
+    )
+  }
+
+  if (sessionStatus === 'loading') {
     return (
       <PageLoading
         label={tCommon('initializing')}
@@ -220,9 +228,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               >
                 <item.icon className="size-4 shrink-0" aria-hidden="true" />
                 {item.label}
-                {showPremiumBadge && PREMIUM_HREFS.has(item.href) && (
-                  <span className="text-fl-accent ml-auto text-xs">★</span>
-                )}
               </Link>
             )
           })}
@@ -343,7 +348,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-            v1.9.10
+            v1.10.0
           </p>
           <button
             onClick={() => setLogoutConfirm(true)}
@@ -395,9 +400,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 >
                   <item.icon className="size-4 shrink-0" aria-hidden="true" />
                   {item.label}
-                  {showPremiumBadge && PREMIUM_HREFS.has(item.href) && (
-                    <span className="text-fl-accent ml-auto text-xs">★</span>
-                  )}
                 </Link>
               )
             })}
@@ -522,7 +524,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </p>
               )}
               <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-                v1.9.10
+                v1.10.0
               </p>
               <button
                 onClick={() => {

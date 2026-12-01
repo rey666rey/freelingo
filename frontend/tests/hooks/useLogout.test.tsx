@@ -1,12 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
+import { useAuthStore } from '@/store/auth'
 
-const mockPush = vi.fn()
+const mockReplace = vi.fn()
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
-    push: mockPush,
-    replace: vi.fn(),
+    push: vi.fn(),
+    replace: mockReplace,
     refresh: vi.fn(),
     back: vi.fn(),
     forward: vi.fn(),
@@ -16,20 +17,19 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 
-vi.mock('@/lib/api', () => ({
-  apiFetch: vi.fn(),
-}))
-
 describe('useLogout', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('calls API logout and redirects to /login', async () => {
-    const { apiFetch } = await import('@/lib/api')
-    vi.mocked(apiFetch).mockResolvedValueOnce(
-      new Response(null, { status: 200 })
-    )
+    useAuthStore.setState({ accessToken: 'test-token' })
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null))
+    vi.stubGlobal('fetch', fetchMock)
 
     const { useLogout } = await import('@/hooks/useLogout')
     const { result } = renderHook(() => useLogout())
@@ -38,9 +38,11 @@ describe('useLogout', () => {
       await result.current()
     })
 
-    expect(apiFetch).toHaveBeenCalledWith('/api/auth/logout', {
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/logout', {
       method: 'POST',
+      credentials: 'include',
     })
-    expect(mockPush).toHaveBeenCalledWith('/login')
+    expect(useAuthStore.getState().accessToken).toBeNull()
+    expect(mockReplace).toHaveBeenCalledWith('/login')
   })
 })

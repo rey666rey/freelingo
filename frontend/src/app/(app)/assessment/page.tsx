@@ -5,8 +5,6 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { apiFetch } from '@/lib/api'
 import { useLanguageStore } from '@/store/language'
-import { isSubscribed, useAuthStore } from '@/store/auth'
-import { useConfigStore } from '@/store/config'
 import BeginnerGate from '@/components/assessment/BeginnerGate'
 import AdaptiveQuizCard from '@/components/assessment/AdaptiveQuizCard'
 import DurationSelector, {
@@ -34,18 +32,6 @@ interface ExistingPlan {
   created_at: string
 }
 
-interface VoiceTrialOffer {
-  available: boolean
-  token?: string
-  duration_seconds?: number
-}
-
-interface AssessmentCompleteResponse {
-  plan_id: number
-  cefr_level: string
-  voice_trial?: VoiceTrialOffer
-}
-
 type FlowStep =
   | 'checking'
   | 'existing'
@@ -53,7 +39,6 @@ type FlowStep =
   | 'quiz'
   | 'result'
   | 'duration'
-  | 'voice-trial-offer'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 
@@ -89,10 +74,6 @@ export default function AssessmentPage() {
   const tCommon = useTranslations('common')
   const router = useRouter()
   const activeLanguage = useLanguageStore((s) => s.activeLanguage)
-  const user = useAuthStore((s) => s.user)
-  const stripeEnabled = useConfigStore((s) => s.stripeEnabled)
-  const configLoaded = useConfigStore((s) => s.loaded)
-  const loadConfig = useConfigStore((s) => s.load)
 
   const [step, setStep] = useState<FlowStep>('checking')
   const [existingPlan, setExistingPlan] = useState<ExistingPlan | null>(null)
@@ -120,16 +101,9 @@ export default function AssessmentPage() {
     'vocabulary',
   ])
   const [submitting, setSubmitting] = useState(false)
-  const [trialLoading, setTrialLoading] = useState(false)
-  const [createdPlanId, setCreatedPlanId] = useState<number | null>(null)
-  const [voiceTrial, setVoiceTrial] = useState<VoiceTrialOffer | null>(null)
 
   // Warning dialog shown before the adaptive quiz starts
   const [showStartWarning, setShowStartWarning] = useState(false)
-
-  useEffect(() => {
-    void loadConfig()
-  }, [loadConfig])
 
   useEffect(() => {
     async function check() {
@@ -160,13 +134,6 @@ export default function AssessmentPage() {
     }
     void check()
   }, [activeLanguage?.code])
-
-  const canOfferVoiceTrial =
-    configLoaded &&
-    stripeEnabled &&
-    user !== null &&
-    !isSubscribed(user, stripeEnabled) &&
-    !user.assessment_voice_trial_used
 
   function loadNextQuestion(level: CEFRLevel, usedSet: Set<string>) {
     const q = pickNextQuestion(bank, usedSet, level)
@@ -299,14 +266,6 @@ export default function AssessmentPage() {
           (d as { detail?: string }).detail ?? `Error ${res.status}`
         )
       }
-      const data = (await res.json()) as AssessmentCompleteResponse
-      setCreatedPlanId(data.plan_id)
-      if (data.voice_trial?.available && data.voice_trial.token) {
-        setVoiceTrial(data.voice_trial)
-        setStep('voice-trial-offer')
-        setSubmitting(false)
-        return
-      }
       router.push('/plan')
     } catch (err) {
       const msg = err instanceof Error ? err.message : ''
@@ -316,54 +275,6 @@ export default function AssessmentPage() {
           : msg || 'Failed to create plan'
       )
       setSubmitting(false)
-    }
-  }
-
-  function startVoiceTrial() {
-    if (!voiceTrial?.token) return
-    sessionStorage.setItem(
-      'assessment_voice_trial',
-      JSON.stringify({
-        token: voiceTrial.token,
-        durationSeconds: voiceTrial.duration_seconds ?? 300,
-        cefrLevel: selectedLevel,
-        planId: createdPlanId,
-        targetLanguage: activeLanguage?.code,
-      })
-    )
-    router.push('/conversation')
-  }
-
-  async function requestVoiceTrial() {
-    if (!existingPlan) return
-    setTrialLoading(true)
-    setError('')
-    try {
-      const res = await apiFetch('/api/assessment/voice-trial', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target_language: activeLanguage?.code }),
-      })
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}))
-        throw new Error(
-          (d as { detail?: string }).detail ?? `Error ${res.status}`
-        )
-      }
-      const data = (await res.json()) as AssessmentCompleteResponse
-      if (data.voice_trial?.available && data.voice_trial.token) {
-        setCreatedPlanId(data.plan_id)
-        setSelectedLevel(data.cefr_level as CEFRLevel)
-        setVoiceTrial(data.voice_trial)
-        setStep('voice-trial-offer')
-        return
-      }
-      setError(tCommon('errorMessage'))
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : ''
-      setError(msg || tCommon('errorMessage'))
-    } finally {
-      setTrialLoading(false)
     }
   }
 
@@ -416,23 +327,6 @@ export default function AssessmentPage() {
             <p className="text-sm text-fl-muted-3 font-sans leading-relaxed">
               {t('alreadyHasPlan')}
             </p>
-            {canOfferVoiceTrial && (
-              <div className="border-fl-border bg-fl-surface-2 space-y-3 border px-4 py-5 rounded-xl">
-                <p className="text-fl-fg font-sans text-sm font-bold">
-                  {t('voiceTrialTitle')}
-                </p>
-                <p className="text-fl-muted-1 font-sans text-sm leading-relaxed">
-                  {t('voiceTrialDesc', { minutes: 5 })}
-                </p>
-                <button
-                  onClick={requestVoiceTrial}
-                  disabled={trialLoading}
-                  className="w-full py-3 font-sans text-sm font-bold transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
-                  {trialLoading ? '...' : `${t('voiceTrialStart')} →`}
-                </button>
-              </div>
-            )}
             {error && (
               <div className="border-fl-error/40 text-fl-error-fg border px-4 py-3 font-sans text-sm rounded-xl">
                 ✕ {error}
@@ -636,53 +530,6 @@ export default function AssessmentPage() {
         cefr_level={selectedLevel}
         loading={submitting}
       />
-    )
-  }
-
-  // ── Voice trial offer ─────────────────────────────────────────────────────
-  if (step === 'voice-trial-offer') {
-    const minutes = Math.round((voiceTrial?.duration_seconds ?? 300) / 60)
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center p-6">
-        <div className="border-fl-border bg-fl-surface w-full max-w-md border rounded-xl">
-          <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-            <span className="text-sm text-fl-muted-3">●</span>
-            <span className="text-sm text-fl-muted-2 font-sans">
-              {t('voiceTrialLabel')}
-            </span>
-          </div>
-          <div className="space-y-6 p-8 text-center">
-            <div>
-              <p className="text-sm text-fl-muted-3 mb-2 font-sans">
-                {t('cefrLevel')}
-              </p>
-              <p className="text-fl-fg font-sans text-6xl font-bold">
-                {selectedLevel}
-              </p>
-            </div>
-            <div className="border-fl-border bg-fl-surface-2 border px-4 py-5 rounded-xl">
-              <p className="text-fl-fg mb-2 font-sans text-base font-bold">
-                {t('voiceTrialTitle')}
-              </p>
-              <p className="text-fl-muted-1 font-sans text-sm leading-relaxed">
-                {t('voiceTrialDesc', { minutes })}
-              </p>
-            </div>
-            <button
-              onClick={startVoiceTrial}
-              className="w-full py-3 font-sans text-sm font-bold transition-colors bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              {t('voiceTrialStart')} →
-            </button>
-            <button
-              onClick={() => router.push('/plan')}
-              className="text-sm text-fl-muted-2 hover:text-fl-muted-2 w-full font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              {t('voiceTrialSkip')}
-            </button>
-          </div>
-        </div>
-      </div>
     )
   }
 

@@ -29,6 +29,7 @@ class FlashcardFromWordRequest(BaseModel):
     word: str
     context: str = ""
     cefr_level: str = "B1"
+    lesson_id: int | None = Field(default=None, gt=0)
 
 
 class FlashcardGenerateRequest(BaseModel):

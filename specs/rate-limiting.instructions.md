@@ -5,6 +5,12 @@ applyTo: "backend/app/main.py, backend/app/core/{config,limiter}.py, backend/app
 
 # Rate Limiting
 
+## Empower A1 Starter
+
+- Course status is limited to 30 requests per minute.
+- Enrollment and returning to the previous plan each allow 5 requests per minute.
+- Authenticated course media allows 120 requests per minute.
+
 ## Integration
 
 FreeLingo uses SlowAPI with Redis storage from `REDIS_URL`. `RATE_LIMIT_ENABLED` enables or disables
@@ -62,6 +68,7 @@ flashcard CRUD/review, admin operations, memories, feedback reads/mutations, and
 - `POST /api/lessons/exercises/{exercise_id}/remediation`: `10/minute`.
 - `POST /api/lessons/exercises/{exercise_id}/regenerate`: `5/hour`.
 - Lesson/exercise native explanation or hint generation: `10/minute`.
+- `POST /api/lessons/{lesson_id}/selection-translation`: `20/minute`.
 - Grammar, Vocabulary, or Phrasebook native-help generation: `10/minute`.
 - `GET /api/phrasebook/audio/{category_id}/{phrase_index}`: `30/minute`.
 - `POST /api/flashcards/generate`: `20/minute`.

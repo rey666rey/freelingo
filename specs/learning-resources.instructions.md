@@ -5,6 +5,13 @@ applyTo: "backend/app/data/**, backend/app/models/{resource_native_help,progress
 
 # Learning Resources
 
+## Empower course media
+
+Vocabulary pronunciation uses the authenticated Empower media endpoint when the server
+has an installed bundle. The local authoring environment can serve the same clips from
+local resource paths. Publisher images and recordings are installed privately by the
+operator.
+
 ## Purpose and source of truth
 
 Grammar, Vocabulary, Phrasebook, curriculum, and assessment-bank content is defined in backend Python
@@ -62,7 +69,8 @@ current-slug chat context. Lesson `grammar_refs` provide the implemented cross-l
 
 A `VocabularySet` contains ID, CEFR level, topic, curriculum `unit_ref`, and entries. Each entry
 contains target-language word, part of speech, target-language definition and example, plus optional
-IPA and frequency rank. Set IDs need only be unique within one target language; size varies by
+IPA, frequency rank, Russian translation (`translation_ru`), and pronunciation clip URL
+(`audio_url`). Set IDs need only be unique within one target language; size varies by
 language.
 
 - `GET /api/vocabulary`: authenticated, `60/minute`; returns complete sets and entries.
@@ -72,8 +80,35 @@ language.
 - `POST /api/vocabulary/{set_id}/native-help`: authenticated, `10/minute`; uses the shared cache and
   returns `404`/`503` under the shared rules.
 
-The index groups and filters by level and searches set topic or ID; it does not search inside words
-or show deck coverage. Detail shows word, part of speech, IPA, frequency, definition, and example.
+The index groups sets by CEFR level and then by curriculum unit. Search matches words within sets
+as well as set topics and identifiers. Detail shows word, part of speech, IPA, frequency,
+definition, and example. Entries with a Russian translation show it on the card. Entries with a
+pronunciation clip offer playback of the headword or expression through `AudioPlayer`.
+
+The British English A1 catalog includes thematic sets for Empower Starter Units 2–12.
+Unit 2’s numbers set covers numbers up to 1,000 through base forms and examples. Units 3–6
+cover food, family, places, accommodation, work and routines. Units 7–12 add shopping and
+clothes, past events, holidays and transport, the home and travel information, life events
+and abilities, future time, dates and invitations. Authored entries include Russian translations,
+English examples and pronunciation clips served by the local Empower installation.
+The local Empower import checks declared vocabulary targets and number choices for each lesson
+against its unit's catalog before writing lesson data. It also checks spelling exercise answers.
+
+Every non-empty vocabulary set offers practice from the set card and the set detail page.
+Sets with a Russian gloss for each entry allow flashcards and typed answers in both language
+directions. Other sets use definitions. Flashcards work in both directions, and typed answers
+ask for the headword given its definition. Each flashcard reveals the
+other side when activated. Learners can browse freely with side controls or the left and right
+arrow keys. Browsing does not grade a card. Marking a card as known saves the result, then animates
+the card out before advancing. Both transitions respect reduced-motion preferences.
+Typed answers show the expected answer after checking. Missed
+words return in a repeat round, and the practice setup can start a session with words previously
+marked for repeat. Pronunciation is available when the English headword is visible and has an
+audio URL.
+
+The browser saves the latest known or repeat result by user, target language, plan, word sense,
+practice mode, and direction. Identical entries share their result across sets in that scope.
+Practice results are local to the browser and do not update account progress or XP.
 
 The available deck action adds the entire set through flashcard bulk creation. There is no per-entry
 add control. Bulk creation requires the active plan and deduplicates normalized words within it. The
@@ -81,6 +116,18 @@ page currently sends an empty translation and the bulk endpoint does not generat
 
 Vocabulary native help begins collapsed and is generated on request. Progress treats an item as
 covered only when its plan-owned flashcard has `repetitions > 0`.
+
+## My Dictionary
+
+The personal dictionary lists saved entries for the active study plan. Learners enter a word or
+phrase and the backend uses the existing flashcard word-lookup flow to save a native-language
+translation, target-language definition, and example sentence. The list supports search and
+pagination. Dictionary lookup requires an active plan and uses its persisted target language.
+
+Vocabulary sets come from the curriculum data. Dictionary additions belong to the learner's plan.
+
+The lesson translation popover can save an individual selected word using the same dictionary
+lookup. In that flow, the lesson determines the owned study plan, target language, and CEFR level.
 
 ## Phrasebook
 
@@ -177,8 +224,8 @@ repeat a plan.
 
 ## Navigation
 
-Grammar, Vocabulary, and Phrasebook appear in the Resources group on desktop and mobile. Progress
-and Assessment remain learning pages. Middleware checks refresh-cookie presence and every resource
+My Dictionary and Vocabulary appear in the primary navigation on desktop and mobile. Grammar and
+Phrasebook appear under Resources. Middleware checks refresh-cookie presence and every resource
 endpoint independently requires backend authentication.
 
 ## Related specifications

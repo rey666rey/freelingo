@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
-import { apiFetch } from '@/lib/api'
+import { apiFetch, refreshSession } from '@/lib/api'
 import { splitYearlyCta, type BillingInterval } from '@/lib/billing-copy'
 import { mapUser } from '@/lib/mappers'
 import { useAuthStore, isSubscribed, isFreemiumTrialActive } from '@/store/auth'
@@ -127,17 +127,9 @@ export default function OnboardingPage() {
     setCheckoutLoading(interval)
     setCheckoutError('')
     try {
-      if (!useAuthStore.getState().accessToken) {
-        const refreshRes = await fetch('/api/auth/refresh', {
-          method: 'POST',
-          credentials: 'include',
-        })
-        if (!refreshRes.ok) {
-          router.push('/login')
-          return
-        }
-        const { access_token } = await refreshRes.json()
-        useAuthStore.getState().setTokens(access_token)
+      if (!(await refreshSession())) {
+        router.replace('/login')
+        return
       }
 
       const res = await apiFetch('/api/billing/checkout', {

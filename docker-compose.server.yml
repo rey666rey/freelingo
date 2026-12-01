@@ -41,6 +41,7 @@ services:
     volumes:
       - ./server-data/avatars:/app/avatars
       - ./server-data/audio:/data/audio
+      - ./server-data/empower:/data/empower:ro
       - ./server-data/tts_previews:/app/tts_previews
     ports:
       - "127.0.0.1:7446:8000"

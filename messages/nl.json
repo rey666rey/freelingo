@@ -105,6 +105,7 @@
     "nativeHelpPractice": "Oefening"
   },
   "nav": {
+    "dictionary": "Mijn woordenboek",
     "home": "Home",
     "myPlan": "Mijn plan",
     "progress": "Voortgang",
@@ -578,6 +579,12 @@
     "voiceTrialSkip": "Skip for now"
   },
   "plan": {
+    "empowerDescription": "12 onderdelen Brits Engels voor beginners. Je voortgang blijft bewaard als je van plan wisselt.",
+    "empowerOpen": "Empower A1 openen",
+    "empowerRestorePlan": "Terug naar het vorige plan",
+    "empowerError": "Wisselen van plan is mislukt. Probeer het opnieuw.",
+    "searchUnits": "Zoek op unit of niveau",
+    "noMatchingUnits": "Geen overeenkomende units.",
     "unitLocked": "Eenheid vergrendeld",
     "unitAvailable": "Eenheid beschikbaar",
     "lessonPending": "Openstaande les",
@@ -637,6 +644,17 @@
     "noPlanHint": "Duurt ongeveer 10 minuten"
   },
   "lesson": {
+    "selectionTranslation": {
+      "title": "Russische vertaling",
+      "loading": "Bezig met vertalen…",
+      "error": "Vertalen is mislukt. Selecteer de tekst opnieuw."
+    },
+    "wordBank": {
+      "title": "Woordbank",
+      "instructions": "Sleep een woord naar een lege plek of kies eerst een woord en dan een plek.",
+      "words": "Beschikbare woorden",
+      "blank": "Lege plek {number}"
+    },
     "loading": "Les laden...",
     "notFound": "Les niet gevonden",
     "backToPlan": "Terug naar plan",
@@ -644,6 +662,7 @@
     "exercise": "Oefening",
     "of": "van",
     "checkAnswer": "Antwoord controleren",
+    "nextLesson": "Volgende les",
     "nextExercise": "Volgende oefening",
     "submitWriting": "Tekst versturen",
     "yourAnswer": "Jouw antwoord...",
@@ -818,7 +837,45 @@
     "notFound": "Onderwerp niet gevonden.",
     "topicsFound": "{count, plural, one {# onderwerp gevonden} other {# onderwerpen gevonden}}"
   },
+  "dictionary": {
+    "wordOrPhrase": "Woord of uitdrukking",
+    "add": "Toevoegen aan woordenboek",
+    "search": "Zoek in mijn woordenboek",
+    "empty": "Je woordenboek is leeg.",
+    "noResults": "Geen woorden gevonden."
+  },
   "vocabulary": {
+    "practice": {
+      "fromDefinition": "Definitie → woord",
+      "toDefinition": "Woord → definitie",
+      "flip": "Kaart omdraaien",
+      "previousCard": "Vorige kaart",
+      "nextCard": "Volgende kaart",
+      "title": "Oefenen",
+      "backToSet": "Terug naar de set",
+      "mode": "Oefenmodus",
+      "cards": "Flitskaarten",
+      "write": "Typ het antwoord",
+      "direction": "Richting",
+      "fromRussian": "Russisch → Engels",
+      "toRussian": "Engels → Russisch",
+      "progress": "Gekend: {known} van {total}",
+      "start": "Start",
+      "practiceMissed": "Oefen moeilijke woorden ({count})",
+      "repeatRound": "Herhaalronde",
+      "end": "Sessie beëindigen",
+      "reveal": "Toon antwoord",
+      "known": "Ik weet het",
+      "repeat": "Herhalen",
+      "answer": "Jouw antwoord",
+      "check": "Controleren",
+      "correct": "Goed",
+      "needsRepeat": "Dit woord komt in de herhaalronde terug.",
+      "finished": "Sessie voltooid",
+      "settings": "Oefeninstellingen",
+      "storageError": "De resultaten zijn beschikbaar voor deze sessie. De browser kon ze niet opslaan."
+    },
+    "searchWords": "Zoek woorden of onderwerpen",
     "title": "Woordenschatcentrum",
     "subtitle": "Woordenschat",
     "all": "Alle",

@@ -1,17 +1,118 @@
 from __future__ import annotations
 
+import json
+from collections import Counter
 from datetime import datetime
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import (
     BaseModel,
     Field,
     SerializerFunctionWrapHandler,
+    StringConstraints,
+    TypeAdapter,
     field_serializer,
     field_validator,
     model_serializer,
     model_validator,
 )
+
+
+ActivityText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+ActivityPath = Annotated[
+    str,
+    StringConstraints(pattern=r"^/(?:[\w-]+/)*[\w.-]+\.(?:mp3|mp4|vtt|ogg|wav|webm)$"),
+]
+
+
+class LessonIllustration(BaseModel):
+    src: Annotated[
+        str, StringConstraints(pattern=r"^/(?:[\w-]+/)*[\w.-]+\.(?:jpe?g|png|webp)$")
+    ]
+    alt: ActivityText
+    width: Annotated[int, Field(gt=0)]
+    height: Annotated[int, Field(gt=0)]
+    caption: ActivityText | None = None
+
+
+class LessonActivitySource(BaseModel):
+    label: ActivityText
+    exercise_ids: list[Annotated[int, Field(gt=0)]] = Field(min_length=1)
+    illustration: LessonIllustration | None = None
+
+
+class LessonReadingActivity(LessonActivitySource):
+    kind: Literal["reading"]
+    paragraphs: list[ActivityText] = Field(min_length=1)
+
+
+class LessonImageActivity(LessonActivitySource):
+    kind: Literal["image"]
+    illustration: LessonIllustration
+
+
+class LessonActivityCaptions(BaseModel):
+    src: ActivityPath
+    language: ActivityText
+    label: ActivityText
+
+
+class LessonMediaActivity(LessonActivitySource):
+    kind: Literal["audio", "video"]
+    src: ActivityPath
+    captions: LessonActivityCaptions | None = None
+
+
+LessonActivity = Annotated[
+    LessonReadingActivity | LessonImageActivity | LessonMediaActivity,
+    Field(discriminator="kind"),
+]
+_lesson_activities = TypeAdapter(list[LessonActivity])
+
+
+def validate_lesson_activities(activities: list[dict], exercise_ids: list[int]) -> list[dict]:
+    """Validate authored materials against the lesson's ordered exercise rows."""
+    parsed = _lesson_activities.validate_python(activities)
+    positions = {exercise_id: index for index, exercise_id in enumerate(exercise_ids)}
+    assigned: set[int] = set()
+    for activity in parsed:
+        indices = [positions.get(exercise_id, -1) for exercise_id in activity.exercise_ids]
+        if (
+            indices[0] < 0
+            or indices != list(range(indices[0], indices[0] + len(indices)))
+            or assigned.intersection(activity.exercise_ids)
+        ):
+            raise ValueError("Each lesson activity must reference its own consecutive exercises")
+        assigned.update(activity.exercise_ids)
+    return _lesson_activities.dump_python(parsed, mode="json", exclude_none=True)
+
+
+def word_bank_solution(question: str, options: list | None, correct: str) -> list[str]:
+    solution = json.loads(correct)
+    blanks = question.count("___")
+    if (
+        not blanks
+        or not isinstance(solution, list)
+        or len(solution) != blanks
+        or not all(isinstance(word, str) and word.strip() for word in solution)
+        or not options
+        or not all(isinstance(word, str) and word.strip() for word in options)
+        or Counter(solution) - Counter(options)
+    ):
+        raise ValueError("Word bank needs one available word for each blank")
+    return solution
+
+
+def matches_word_completion(pattern: str, word: str) -> bool:
+    return (
+        "_" in pattern
+        and any(letter.isalpha() for letter in pattern)
+        and len(pattern) == len(word)
+        and all(
+            letter.isalpha() and (hint == "_" or hint.casefold() == letter.casefold())
+            for hint, letter in zip(pattern, word, strict=True)
+        )
+    )
 
 
 class ExerciseContent(BaseModel):
@@ -29,6 +130,13 @@ class ExerciseContent(BaseModel):
             raise ValueError("exercises must include a question")
         if not self.correct.strip():
             raise ValueError("exercises must include a correct answer")
+        if self.type == "word_bank":
+            word_bank_solution(self.question, self.options, self.correct)
+            return self
+        if self.type == "word_completion":
+            if self.options or not matches_word_completion(self.question, self.correct):
+                raise ValueError("Word completion needs fixed letters and a matching solution")
+            return self
         if self.type == "fill_blank" and "___" not in self.question:
             if self.explanation and "___" in self.explanation:
                 self.question, self.explanation = self.explanation, self.question
@@ -86,10 +194,14 @@ class LessonResponse(BaseModel):
         return v.isoformat() if v else None
 
 
+ExerciseCategory = Literal["grammar", "vocabulary", "reading", "listening", "writing"]
+
+
 class ExerciseResponse(BaseModel):
     id: int
     lesson_id: int
     exercise_type: str
+    category: ExerciseCategory | None = None
     question: str
     options: list | None = None
     correct_answer: str
@@ -239,6 +351,15 @@ class NativeExplanationResponse(BaseModel):
     examples: list[dict]
     common_traps: list[dict] | None = None
     mini_glossary: list[dict] | None = None
+
+
+class SelectionTranslationRequest(BaseModel):
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=600)]
+    context: str = Field(default="", max_length=800)
+
+
+class SelectionTranslationResponse(BaseModel):
+    translation: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class NativeExerciseExplanationResponse(BaseModel):

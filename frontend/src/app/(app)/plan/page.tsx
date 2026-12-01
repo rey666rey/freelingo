@@ -9,8 +9,13 @@ import { getCurriculumUnits, type CurriculumUnit } from '@/data/curriculum'
 import { useLanguageStore } from '@/store/language'
 import UnitCard from '@/components/plan/UnitCard'
 import UnitDrawer from '@/components/plan/UnitDrawer'
+import {
+  AuthoredRoadmap,
+  type RoadmapUnit,
+} from '@/components/plan/AuthoredRoadmap'
 import LevelTestBanner from '@/components/plan/LevelTestBanner'
 import NoPlanBanner from '@/components/plan/NoPlanBanner'
+import EmpowerPlanActions from '@/components/plan/EmpowerPlanActions'
 import type { CEFRLevel } from '@/data/grammar'
 import {
   getRoadmapCurrentUnitId,
@@ -50,6 +55,8 @@ interface Lesson {
   week: number
   day: number
   unit_id?: string
+  block_id?: string
+  short_title?: string
   completed?: boolean
   action?: RoadmapLessonAction
 }
@@ -65,6 +72,7 @@ interface StudyPlan {
   completion_test_score: number | null
   completion_test_recommendation: string | null
   generated_plan: {
+    roadmap_units?: RoadmapUnit[]
     weekly_plan: {
       week: number
       days: {
@@ -72,6 +80,8 @@ interface StudyPlan {
         title: string
         lesson_type: string
         unit_id: string
+        block_id?: string
+        short_title?: string
       }[]
     }[]
   }
@@ -94,6 +104,8 @@ function flattenLessons(plan: StudyPlan): Lesson[] {
         week: week.week,
         day: day.day,
         unit_id: day.unit_id,
+        block_id: day.block_id,
+        short_title: day.short_title,
         completed: false,
       })
     }
@@ -164,11 +176,12 @@ export default function PlanPage() {
         throw new Error(`Failed to load plan (${planRes.status})`)
       }
 
-      const planData = (await planRes.json()) as StudyPlan
+      const planData = (await planRes.json()) as StudyPlan | null
       setPlan(planData)
+      if (!planData) return
 
       const [loadedUnits, compRes, pendingRes, lessonsRes] = await Promise.all([
-        activeLanguageCode
+        activeLanguageCode && !planData.generated_plan.roadmap_units?.length
           ? getCurriculumUnits(planData.cefr_level, activeLanguageCode).catch(
               () => []
             )
@@ -225,7 +238,13 @@ export default function PlanPage() {
         }
       }
 
-      const scheduledLesson = flattenLessons(planData)[planData.progress_day]
+      const week = Math.floor(planData.progress_day / planData.days_per_week) + 1
+      const day = (planData.progress_day % planData.days_per_week) + 1
+      const scheduledLesson = flattenLessons(planData).find(
+        (lesson) =>
+          lesson.week === week && lesson.day === day &&
+          !states[lessonKey(lesson.week, lesson.day, lesson.title)]?.completed
+      )
       if (scheduledLesson) {
         const scheduledState =
           states[
@@ -293,7 +312,12 @@ export default function PlanPage() {
   }
 
   if (error || !plan) {
-    return <NoPlanBanner />
+    return (
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+        <EmpowerPlanActions />
+        <NoPlanBanner />
+      </div>
+    )
   }
 
   const level = plan.cefr_level as CEFRLevel
@@ -302,6 +326,7 @@ export default function PlanPage() {
     ...lessonStates[lessonKey(lesson.week, lesson.day, lesson.title)],
   }))
   const byUnit = lessonsByUnit(allLessons)
+  const authoredUnits = plan.generated_plan.roadmap_units ?? []
   const currentUnitId = activeUnitId
 
   const allUnitsCompleted =
@@ -309,6 +334,7 @@ export default function PlanPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+      <EmpowerPlanActions />
       {/* ── Header ── */}
       <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
         <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
@@ -344,13 +370,22 @@ export default function PlanPage() {
               {t('unitsLabel')}
             </p>
             <p className="text-fl-body text-fl-muted-1 font-sans">
-              {units.length}
+              {authoredUnits.length || units.length}
             </p>
           </div>
         </div>
       </div>
 
       {/* ── Unit list ── */}
+      {authoredUnits.length > 0 ? (
+        <AuthoredRoadmap
+          units={authoredUnits}
+          lessons={allLessons}
+          activeLessonId={activeLessonId}
+          language={activeLanguageCode ?? ''}
+          level={level}
+        />
+      ) : (
       <div className="space-y-3">
         {units.length === 0 && (
           <div className="border-fl-border bg-fl-surface space-y-3 rounded-xl border px-6 py-10 text-center">
@@ -431,9 +466,10 @@ export default function PlanPage() {
           />
         )}
       </div>
+      )}
 
       {/* ── Pending lessons ── */}
-      {pendingLessons.length > 0 && (
+      {authoredUnits.length === 0 && pendingLessons.length > 0 && (
         <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
           <div className="border-fl-border space-y-2 border-b px-6 py-4">
             <div className="flex items-center gap-2">

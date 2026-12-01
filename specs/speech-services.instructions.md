@@ -154,6 +154,9 @@ Voice conversation uses its own capture pipeline and WebSocket contract, describ
 `AudioPlayer` requests TTS, creates a Blob URL, and plays it with the browser Audio API. Voice
 precedence is explicit prop, stored `tts_voice`, then backend default. It supports loading, playing,
 stop, and error states and is used across lessons, flashcards, vocabulary, chat, and phrasebook.
+Empower Starter Unit 2 vocabulary entries use pre-generated British English MP3 clips in the local
+preview. When a clip URL returns `404`, the vocabulary player requests the headword or expression
+from the existing authenticated `/api/tts` endpoint.
 
 `DialogueAudioPlayer` is used by lesson listening content. It maps structured or legacy-extracted
 speakers to available female/male voices, requests only each utterance through the authenticated TTS

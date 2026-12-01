@@ -26,12 +26,11 @@ describe('apiFetch', () => {
     expect(fetch).toHaveBeenCalledWith(
       '/api/test',
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: 'Bearer test-token',
-        }),
         credentials: 'include',
       })
     )
+    const headers = new Headers(vi.mocked(fetch).mock.calls[0][1]?.headers)
+    expect(headers.get('Authorization')).toBe('Bearer test-token')
   })
 
   it('does not attach Authorization header when no token', async () => {
@@ -40,8 +39,7 @@ describe('apiFetch', () => {
     await apiFetch('/api/test')
 
     const callArgs = vi.mocked(fetch).mock.calls[0]
-    const headers = callArgs[1]?.headers as Record<string, string>
-    expect(headers.Authorization).toBeUndefined()
+    expect(new Headers(callArgs[1]?.headers).has('Authorization')).toBe(false)
   })
 
   it('retries with new token on 401', async () => {
@@ -124,8 +122,8 @@ describe('apiFetch', () => {
     })
 
     const callArgs = vi.mocked(fetch).mock.calls[0]
-    const headers = callArgs[1]?.headers as Record<string, string>
-    expect(headers['Content-Type']).toBe('application/json')
-    expect(headers['Authorization']).toBe('Bearer token')
+    const headers = new Headers(callArgs[1]?.headers)
+    expect(headers.get('Content-Type')).toBe('application/json')
+    expect(headers.get('Authorization')).toBe('Bearer token')
   })
 })

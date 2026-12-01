@@ -8,15 +8,13 @@ const PROTECTED_ROUTES = [
   '/admin',
   '/assessment',
   '/billing',
-  '/chat',
-  '/conversation',
   '/dashboard',
+  '/dictionary',
   '/faq',
   '/feedback',
   '/flashcards',
   '/grammar',
   '/lesson',
-  '/listening',
   '/onboarding',
   '/phrasebook',
   '/plan',
@@ -27,7 +25,14 @@ const PROTECTED_ROUTES = [
 
 // Keep dormant authenticated screens in the codebase without exposing them in
 // the learner-facing application. Remove a route from this list to restore it.
-const HIDDEN_APP_ROUTES = ['/faq', '/feedback']
+const HIDDEN_APP_ROUTES = [
+  '/chat',
+  '/conversation',
+  '/faq',
+  '/feedback',
+  '/listening',
+  '/reading',
+]
 
 function detectLocale(req: NextRequest): Locale {
   // 1. Cookie already set — respect user choice

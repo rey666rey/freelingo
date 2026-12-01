@@ -105,6 +105,7 @@
     "nativeHelpPractice": "Prática"
   },
   "nav": {
+    "dictionary": "Meu dicionário",
     "home": "Início",
     "myPlan": "Meu plano",
     "progress": "Progresso",
@@ -578,6 +579,12 @@
     "voiceTrialSkip": "Skip for now"
   },
   "plan": {
+    "empowerDescription": "12 unidades de inglês britânico para iniciantes. O seu progresso é guardado ao mudar de plano.",
+    "empowerOpen": "Abrir Empower A1",
+    "empowerRestorePlan": "Voltar ao plano anterior",
+    "empowerError": "Não foi possível mudar de plano. Tente novamente.",
+    "searchUnits": "Pesquisar unidades por nome ou nível",
+    "noMatchingUnits": "Nenhuma unidade encontrada.",
     "unitLocked": "Unidade bloqueada",
     "unitAvailable": "Unidade disponível",
     "lessonPending": "Lição pendente",
@@ -637,6 +644,17 @@
     "noPlanHint": "Demora cerca de 10 minutos"
   },
   "lesson": {
+    "selectionTranslation": {
+      "title": "Tradução para russo",
+      "loading": "A traduzir…",
+      "error": "Não foi possível traduzir. Seleciona o texto novamente."
+    },
+    "wordBank": {
+      "title": "Banco de palavras",
+      "instructions": "Arraste uma palavra para uma lacuna ou selecione a palavra e depois a lacuna.",
+      "words": "Palavras disponíveis",
+      "blank": "Lacuna {number}"
+    },
     "loading": "Carregando aula...",
     "notFound": "Aula não encontrada",
     "backToPlan": "Voltar ao plano",
@@ -644,6 +662,7 @@
     "exercise": "Exercício",
     "of": "de",
     "checkAnswer": "Verificar resposta",
+    "nextLesson": "Próxima lição",
     "nextExercise": "Próximo exercício",
     "submitWriting": "Enviar escrita",
     "yourAnswer": "Sua resposta...",
@@ -818,7 +837,45 @@
     "notFound": "Tópico não encontrado.",
     "topicsFound": "{count, plural, one {# tópico encontrado} other {# tópicos encontrados}}"
   },
+  "dictionary": {
+    "wordOrPhrase": "Palavra ou expressão",
+    "add": "Adicionar ao dicionário",
+    "search": "Pesquisar no meu dicionário",
+    "empty": "O seu dicionário está vazio.",
+    "noResults": "Nenhuma palavra encontrada."
+  },
   "vocabulary": {
+    "practice": {
+      "fromDefinition": "Definição → palavra",
+      "toDefinition": "Palavra → definição",
+      "flip": "Virar cartão",
+      "previousCard": "Cartão anterior",
+      "nextCard": "Cartão seguinte",
+      "title": "Praticar",
+      "backToSet": "Voltar ao conjunto",
+      "mode": "Modo de prática",
+      "cards": "Cartões",
+      "write": "Escrever a resposta",
+      "direction": "Direção",
+      "fromRussian": "Russo → inglês",
+      "toRussian": "Inglês → russo",
+      "progress": "Conhecidas: {known} de {total}",
+      "start": "Começar",
+      "practiceMissed": "Praticar palavras difíceis ({count})",
+      "repeatRound": "Ronda de revisão",
+      "end": "Terminar a sessão",
+      "reveal": "Mostrar resposta",
+      "known": "Já sei",
+      "repeat": "Repetir",
+      "answer": "A tua resposta",
+      "check": "Verificar",
+      "correct": "Correto",
+      "needsRepeat": "Esta palavra vai voltar na ronda de revisão.",
+      "finished": "Sessão concluída",
+      "settings": "Definições da prática",
+      "storageError": "Os resultados estão disponíveis nesta sessão. O navegador não conseguiu guardá-los."
+    },
+    "searchWords": "Pesquisar palavras ou temas",
     "title": "Vocabulário",
     "subtitle": "Vocabulário",
     "all": "Todos",

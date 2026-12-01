@@ -105,6 +105,7 @@
     "nativeHelpPractice": "Practice"
   },
   "nav": {
+    "dictionary": "My Dictionary",
     "home": "Home",
     "myPlan": "My Plan",
     "progress": "Progress",
@@ -578,6 +579,12 @@
     "voiceTrialSkip": "Skip for now"
   },
   "plan": {
+    "empowerDescription": "12 units of British English for beginners. Switching plans saves your progress.",
+    "empowerOpen": "Open Empower A1",
+    "empowerRestorePlan": "Return to previous plan",
+    "empowerError": "Could not switch plans. Please try again.",
+    "searchUnits": "Search units by name or level",
+    "noMatchingUnits": "No matching units.",
     "unitLocked": "Unit locked",
     "unitAvailable": "Unit available",
     "lessonPending": "Pending lesson",
@@ -637,6 +644,17 @@
     "noPlanHint": "Takes about 10 minutes"
   },
   "lesson": {
+    "selectionTranslation": {
+      "title": "Russian translation",
+      "loading": "Translating…",
+      "error": "Couldn’t translate the selection. Select the text again to retry."
+    },
+    "wordBank": {
+      "title": "Word bank",
+      "instructions": "Drag a word into a blank, or select a word and then a blank.",
+      "words": "Available words",
+      "blank": "Blank {number}"
+    },
     "loading": "Loading lesson...",
     "notFound": "Lesson not found",
     "backToPlan": "Back to Plan",
@@ -644,6 +662,7 @@
     "exercise": "Exercise",
     "of": "of",
     "checkAnswer": "Check Answer",
+    "nextLesson": "Next lesson",
     "nextExercise": "Next Exercise",
     "submitWriting": "Submit Writing",
     "yourAnswer": "Your answer...",
@@ -818,7 +837,45 @@
     "notFound": "Topic not found.",
     "topicsFound": "{count, plural, one {# topic found} other {# topics found}}"
   },
+  "dictionary": {
+    "wordOrPhrase": "Word or phrase",
+    "add": "Add to dictionary",
+    "search": "Search my dictionary",
+    "empty": "Your dictionary is empty.",
+    "noResults": "No matching words."
+  },
   "vocabulary": {
+    "practice": {
+      "fromDefinition": "Definition → word",
+      "toDefinition": "Word → definition",
+      "flip": "Flip card",
+      "previousCard": "Previous card",
+      "nextCard": "Next card",
+      "title": "Practice",
+      "backToSet": "Back to set",
+      "mode": "Practice mode",
+      "cards": "Flashcards",
+      "write": "Type the answer",
+      "direction": "Direction",
+      "fromRussian": "Russian → English",
+      "toRussian": "English → Russian",
+      "progress": "Known: {known} of {total}",
+      "start": "Start",
+      "practiceMissed": "Practise difficult words ({count})",
+      "repeatRound": "Repeat round",
+      "end": "End session",
+      "reveal": "Show answer",
+      "known": "Know it",
+      "repeat": "Repeat",
+      "answer": "Your answer",
+      "check": "Check",
+      "correct": "Correct",
+      "needsRepeat": "Added to this session’s repeat round.",
+      "finished": "Session complete",
+      "settings": "Practice settings",
+      "storageError": "Results are available for this session. This browser could not save them."
+    },
+    "searchWords": "Search words or topics",
     "title": "Vocabulary Hub",
     "subtitle": "Vocabulary",
     "all": "All",

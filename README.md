@@ -1,5 +1,7 @@
 # FreeLingo — personal fork
 
+![Version 1.10.0](https://img.shields.io/badge/version-1.10.0-blue)
+
 This repository contains a personal, independently maintained derivative of
 [FreeLingo](https://github.com/artcc/freelingo). It is used to experiment with the product,
 adapt it for a private deployment, and develop features that may differ from the upstream project.

@@ -693,12 +693,6 @@ export default function DashboardPage() {
             </Link>
           )}
           <Link
-            href="/chat"
-            className="text-fl-fg border-fl-border hover:border-fl-border-2 inline-flex min-h-10 items-center justify-center rounded-lg border px-4 py-2 font-sans text-xs transition-colors"
-          >
-            {tNav('tutor')}
-          </Link>
-          <Link
             href="/assessment"
             className="text-fl-fg border-fl-border hover:border-fl-border-2 inline-flex min-h-10 items-center justify-center rounded-lg border px-4 py-2 font-sans text-xs transition-colors"
           >

@@ -1,13 +1,12 @@
 'use client'
 
-import { Suspense, useCallback, useState } from 'react'
+import { Suspense, useRef, useState, type FormEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
-import { apiFetch } from '@/lib/api'
-import { mapUser } from '@/lib/mappers'
+import { withAuthCookieLock } from '@/lib/api'
 import { useAuthStore } from '@/store/auth'
 
 function LoginForm() {
@@ -17,59 +16,59 @@ function LoginForm() {
   const searchParams = useSearchParams()
   const registered = searchParams.get('registered') === 'true'
   const setTokens = useAuthStore((s) => s.setTokens)
-  const setUser = useAuthStore((s) => s.setUser)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const submitting = useRef(false)
 
-  const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault()
-      setError('')
-      if (!email.trim()) {
-        setError(t('emailRequired'))
-        return
-      }
-      if (!password) {
-        setError(t('passwordRequired'))
-        return
-      }
-      setLoading(true)
-      try {
-        const res = await apiFetch('/api/auth/login', {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (submitting.current) return
+
+    setError('')
+    const data = new FormData(event.currentTarget)
+    const email = String(data.get('email') ?? '').trim()
+    const password = String(data.get('password') ?? '')
+    if (!email) {
+      setError(t('emailRequired'))
+      return
+    }
+    if (!password) {
+      setError(t('passwordRequired'))
+      return
+    }
+
+    submitting.current = true
+    setLoading(true)
+    try {
+      await withAuthCookieLock(async () => {
+        const response = await fetch('/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password }),
+          credentials: 'include',
         })
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}))
-          if (Array.isArray(data.detail) && data.detail.length > 0) {
-            const first = data.detail[0] as { loc?: string[]; msg?: string }
-            const loc = (first.loc ?? []).join('.')
-            if (
-              loc.includes('email') ||
-              first.msg?.toLowerCase().includes('email')
-            ) {
-              throw new Error(t('invalidEmail'))
-            }
+        if (!response.ok) {
+          const body = await response.json().catch(() => ({}))
+          if (Array.isArray(body.detail) && body.detail.some(
+            (item: { loc?: string[] }) => item.loc?.includes('email')
+          )) {
+            throw new Error(t('invalidEmail'))
           }
-          throw new Error(t('error'))
+          throw new Error(t(response.status === 401 ? 'error' : 'loginFailed'))
         }
-        const { access_token } = await res.json()
-        setTokens(access_token)
-        const meRes = await apiFetch('/api/auth/me')
-        if (meRes.ok) setUser(mapUser(await meRes.json()))
-        router.push('/dashboard')
-      } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : t('loginFailed'))
-      } finally {
-        setLoading(false)
-      }
-    },
-    [email, password, router, setTokens, setUser, t]
-  )
+        const { access_token: token } = await response.json()
+        setTokens(token)
+      })
+      // The application shell loads the profile through the shared session flow.
+      router.replace('/dashboard')
+    } catch (error) {
+      setError(error instanceof Error ? error.message : t('loginFailed'))
+    } finally {
+      submitting.current = false
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="bg-fl-bg flex min-h-screen items-center justify-center px-4">
@@ -111,15 +110,16 @@ function LoginForm() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <form method="post" onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
-              <label className="text-fl-muted-2 mb-2 block font-sans text-sm">
+              <label htmlFor="login-email" className="text-fl-muted-2 mb-2 block font-sans text-sm">
                 {t('email')}
               </label>
               <input
-                type="text"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                id="login-email"
+                name="email"
+                type="email"
+                enterKeyHint="go"
                 autoComplete="username"
                 autoCorrect="off"
                 autoCapitalize="none"
@@ -128,14 +128,15 @@ function LoginForm() {
               />
             </div>
             <div>
-              <label className="text-fl-muted-2 mb-2 block font-sans text-sm">
+              <label htmlFor="login-password" className="text-fl-muted-2 mb-2 block font-sans text-sm">
                 {t('password')}
               </label>
               <div className="relative">
                 <input
+                  id="login-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  enterKeyHint="go"
                   autoComplete="current-password"
                   autoCorrect="off"
                   autoCapitalize="none"

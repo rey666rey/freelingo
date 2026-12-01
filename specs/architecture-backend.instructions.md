@@ -5,6 +5,13 @@ applyTo: "backend/**"
 
 # Backend Architecture
 
+## Authored Empower course
+
+The `empower` router reads the operator-installed course bundle from `/data/empower`.
+Enrollment writes a user-owned en-GB plan, validates lesson activities and remaps references
+to its new exercise IDs. Plan switches preserve lesson rows and results. The authenticated
+media endpoint limits paths and file types to the course mount.
+
 ## Role
 
 The backend is the authoritative boundary for business rules, authorization, persistence, quotas, and

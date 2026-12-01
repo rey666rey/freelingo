@@ -5,9 +5,9 @@ const BASE_URL = ''
 
 let refreshPromise: Promise<string | null> | null = null
 
-export function withAuthCookieLock<T>(callback: () => Promise<T>): Promise<T> {
+export async function withAuthCookieLock<T>(callback: () => Promise<T>): Promise<T> {
   const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
-  return locks ? locks.request('freelingo-auth-cookie', callback) : callback()
+  return locks ? await locks.request('freelingo-auth-cookie', callback) : callback()
 }
 
 export function refreshSession(expiredToken?: string): Promise<string | null> {

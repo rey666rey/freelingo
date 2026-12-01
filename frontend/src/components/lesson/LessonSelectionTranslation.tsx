@@ -185,7 +185,6 @@ export function LessonSelectionTranslation({
     }
 
     function schedule() {
-      cancelTimer()
       if (pointerHeld || !scope) return
       if (document.activeElement?.closest('[data-selection-translation]')) return
       const selection = readSelection(scope, language)

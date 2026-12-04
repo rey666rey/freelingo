@@ -197,6 +197,12 @@ class LessonResponse(BaseModel):
 ExerciseCategory = Literal["grammar", "vocabulary", "reading", "listening", "writing"]
 
 
+class ExerciseReviewRule(BaseModel):
+    name: str
+    text: str
+    example: str
+
+
 class ExerciseResponse(BaseModel):
     id: int
     lesson_id: int
@@ -212,6 +218,7 @@ class ExerciseResponse(BaseModel):
     explanation: str | None = None
     native_explanation: str | None = None
     native_hint: str | None = None
+    review_rule: ExerciseReviewRule | None = None
     answered_at: datetime | None = None
 
     model_config = {"from_attributes": True}
@@ -360,6 +367,20 @@ class SelectionTranslationRequest(BaseModel):
 
 class SelectionTranslationResponse(BaseModel):
     translation: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
+class ExerciseDiscussionTurn(BaseModel):
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    reply: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1800)]
+
+
+class ExerciseDiscussionRequest(BaseModel):
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    history: list[ExerciseDiscussionTurn] = Field(default_factory=list, max_length=4)
+
+
+class ExerciseDiscussionResponse(BaseModel):
+    reply: str
 
 
 class NativeExerciseExplanationResponse(BaseModel):

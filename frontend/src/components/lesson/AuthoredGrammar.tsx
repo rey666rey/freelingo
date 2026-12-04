@@ -1,6 +1,6 @@
 import { TargetLanguageText } from '@/components/TargetLanguageText'
 
-interface GrammarRule {
+export interface GrammarRule {
   name: string
   text: string
   example: string
@@ -42,18 +42,22 @@ export function AuthoredGrammar({
     <section
       lang="ru"
       aria-labelledby="authored-grammar-heading"
-      className="mt-5 max-w-[70ch] space-y-4"
+      className="bg-fl-bg border-fl-border mt-5 max-w-[72ch] space-y-4 rounded-xl border p-4 sm:p-5"
     >
-      <h2 id="authored-grammar-heading" className="text-fl-fg text-base font-medium">
+      <h2 id="authored-grammar-heading" className="text-fl-fg text-lg font-semibold">
         {title}
       </h2>
-      <dl className="space-y-3">
+      <dl className="divide-fl-border border-fl-border divide-y border-t">
         {rules.map((rule) => (
-          <div key={rule.name}>
-            <dt className="text-fl-fg text-sm font-medium">{rule.name}</dt>
-            <dd className="text-fl-muted-1 mt-1 space-y-1 text-sm leading-relaxed">
+          <div key={rule.name} className="py-3 last:pb-0">
+            <dt className="text-fl-fg text-sm font-semibold">{rule.name}</dt>
+            <dd className="text-fl-muted-1 mt-1 space-y-2 text-sm leading-relaxed">
               <p>{rule.text}</p>
-              <TargetLanguageText as="p" languageCode={language} className="text-fl-fg">
+              <TargetLanguageText
+                as="p"
+                languageCode={language}
+                className="bg-fl-surface text-fl-fg rounded-md px-3 py-2 font-medium whitespace-pre-line"
+              >
                 {rule.example}
               </TargetLanguageText>
             </dd>

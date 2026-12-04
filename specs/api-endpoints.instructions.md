@@ -171,9 +171,17 @@ Auth required (`get_current_user`). Serves canonical backend vocabulary data org
 
 ## Lessons — `/api/lessons`
 
-Lesson viewing and exercise answering use `get_current_user` (always free). Only completion is gated by `require_subscription_or_freemium("lessons")`.
+Lesson viewing and exercise answering use `get_current_user` (always free). Completion is gated
+by the lessons quota. Exercise discussion uses the chat access and quota rules.
 
 - **GET `/{lesson_id}`** — Rate limit: 60/min. Auth: get_current_user. Lesson detail with exercises. Exercise responses include optional `native_explanation` and `native_hint` copied from generated lesson JSON when available. The optional `category` field contains the authored exercise skill (`grammar`, `vocabulary`, `reading`, `listening`, or `writing`) or null. Lesson content may include enriched vocabulary items with optional native-language translation, example translation, usage note, and reading fields.
+  A reviewed exercise may also provide a Russian `review_rule` with `name`, `text`, and `example`.
+- **POST `/exercises/{id}/discussion`** — Rate limit: 10/min. Requires authentication, ownership
+  through the lesson's plan, and a saved answer below full credit. Takes `question` up to 500
+  characters and optional `history` with up to four pairs of `question` and `reply` (replies up to
+  1,800 characters). Returns `{reply}` in the user's native language. Server-side context comes
+  from the persisted exercise and plan. Returns 404 for inaccessible exercises, 409 for ineligible
+  answers, and 503 when Lingu is unavailable. Applies chat access, maintenance and token limits.
 - **POST `/{lesson_id}/selection-translation`** — Rate limit: 20/min. Requires authentication and
   ownership of the lesson. Body: `{text, context?}`. Text is limited to 600 characters and context to
   800. Uses the persisted study-plan language as the source and returns `{translation}` in Russian.

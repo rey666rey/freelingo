@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-04
+
+### Added
+
+- Discuss a graded mistake with Lingu directly inside the lesson. The tutor uses the exercise and
+  the learner's saved answer and supports follow-up questions. Discussion leaves progress intact.
+
+### Changed
+
+- Empower's Russian grammar notes use short rule blocks and distinct English examples. Unit 1B
+  explains when full forms and contractions are used, including short answers.
+- Lesson discussion uses a compact answer comparison, separate learner messages, and formatted
+  examples from Lingu. The composer stays visible below a scrollable transcript.
+
 ## [1.10.0] - 2026-12-01
 
 ### Added

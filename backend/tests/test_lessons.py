@@ -1,8 +1,10 @@
+import json
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
 from app.schemas.lessons import ExerciseContent
+from app.services.llm_adapter import LLMStream
 
 
 @pytest.fixture
@@ -94,6 +96,74 @@ async def test_get_lesson_with_exercises(client, test_user, db_session):
     data = response.json()
     assert data["lesson"]["title"] == "Test Lesson"
     assert len(data["exercises"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_discuss_owned_wrong_answer(client, test_user, admin_user, db_session):
+    user, headers = test_user
+    _, other_headers = admin_user
+
+    from app.models.lesson import Exercise, Lesson
+    from tests.conftest import make_study_plan
+
+    plan = await make_study_plan(
+        db_session, user_id=user.id, target_language="en-GB", cefr_level="A1"
+    )
+    lesson = Lesson(
+        study_plan_id=plan.id,
+        title="Empower Unit 1B · He’s Italian",
+        lesson_type="grammar",
+        cefr_level="A1",
+        week_number=1,
+        day_number=1,
+        content={"authored": True, "explanation": {}},
+    )
+    db_session.add(lesson)
+    await db_session.flush()
+    exercise = Exercise(
+        lesson_id=lesson.id,
+        exercise_type="multiple_choice",
+        question="Are they Spanish? Yes, ___.",
+        correct_answer="they are",
+        options=["they are", "they’re"],
+    )
+    db_session.add(exercise)
+    await db_session.commit()
+    url = f"/api/lessons/exercises/{exercise.id}/discussion"
+    payload = {
+        "question": "А если ответ «нет»?",
+        "history": [{"question": "Почему?", "reply": "Здесь нужна полная форма."}],
+    }
+
+    async def tutor_reply():
+        yield "Можно сказать No, they aren’t."
+
+    with patch(
+        "app.routers.lessons.llm_adapter.chat",
+        new=AsyncMock(return_value=LLMStream(tutor_reply())),
+    ) as tutor:
+        assert (await client.post(url, headers=headers, json=payload)).status_code == 409
+        exercise.score = 0
+        exercise.user_answer = "they’re"
+        await db_session.commit()
+        assert (await client.post(url, headers=other_headers, json=payload)).status_code == 404
+        tutor.assert_not_called()
+
+        detail = await client.get(f"/api/lessons/{lesson.id}", headers=headers)
+        assert detail.status_code == 200
+        assert detail.json()["lesson"]["content"]["explanation"]["authored_grammar"]["rules"]
+        assert detail.json()["exercises"][0]["review_rule"]["name"].startswith(
+            "В коротком ответе"
+        )
+
+        response = await client.post(url, headers=headers, json=payload)
+        assert response.status_code == 200
+        assert response.json() == {"reply": "Можно сказать No, they aren’t."}
+        context = json.loads(tutor.call_args.args[0][1]["content"])
+        assert context["exercise"]["learner_answer"] == "they’re"
+        assert context["exercise"]["expected_answer_or_model"] == "they are"
+        assert context["history"] == payload["history"]
+        assert exercise.score == 0
 
 
 @pytest.mark.asyncio

@@ -22,10 +22,12 @@ import { useFreemiumStore } from '@/store/freemium'
 import { useConfigStore } from '@/store/config'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
 import { LessonQuestionGroup } from '@/components/lesson/LessonQuestionGroup'
+import { ExerciseAnswerReview } from '@/components/lesson/ExerciseAnswerReview'
 import { WordCompletion } from '@/components/lesson/WordCompletion'
 import {
   AuthoredGrammar,
   getAuthoredGrammar,
+  type GrammarRule,
 } from '@/components/lesson/AuthoredGrammar'
 import { LessonOptionAudio } from '@/components/lesson/LessonOptionAudio'
 import { LessonIllustration } from '@/components/lesson/LessonIllustration'
@@ -70,6 +72,7 @@ interface ExerciseItem {
   feedback: string | null
   corrections: FreeWriteCorrection[] | null
   native_hint: string | null
+  review_rule?: GrammarRule | null
 }
 
 interface LessonData {
@@ -735,6 +738,10 @@ function LessonSession({ id }: { id: string }) {
   const isWordBank = exercise?.exercise_type === 'word_bank'
   const isWordCompletion = exercise?.exercise_type === 'word_completion'
   const isAnswerCorrect = (exercise?.score ?? 0) >= 1
+  const canDiscussAnswer =
+    exercise?.score != null && !isAnswerCorrect && exercise.user_answer != null
+  const showAnswerComparison = canDiscussAnswer &&
+    ['multiple_choice', 'fill_blank', 'anagram', 'word_completion'].includes(exercise.exercise_type)
   const showExerciseLanguageHelp =
     nativeLanguageName && (!isAuthoredLesson || !isAnswerCorrect)
   const exerciseCorrectionEntries = (exercise?.corrections ?? [])
@@ -1662,7 +1669,7 @@ function LessonSession({ id }: { id: string }) {
                 ) : null
               ) : (
                 <div className="space-y-4">
-                  {exercise.feedback && (
+                  {exercise.feedback && (!showAnswerComparison || exercise.exercise_type === 'fill_blank') && (
                     <div className="border-fl-border rounded-lg border px-4 py-4">
                       <p className="text-fl-label text-fl-muted-2 mb-2 font-sans">
                         {t('feedback')}
@@ -1843,7 +1850,17 @@ function LessonSession({ id }: { id: string }) {
                       </ul>
                     </div>
                   )}
-                  {exercise.explanation && (
+                  {canDiscussAnswer && (
+                    <ExerciseAnswerReview
+                      key={exercise.id}
+                      exerciseId={exercise.id}
+                      language={targetLanguageCode}
+                      answer={exercise.user_answer ?? ''}
+                      expected={showAnswerComparison ? exercise.correct_answer : undefined}
+                      rule={exercise.review_rule}
+                    />
+                  )}
+                  {exercise.explanation && !(canDiscussAnswer && exercise.review_rule) && (
                     <div className="border-fl-border rounded-lg border px-4 py-4">
                       <p className="text-fl-label text-fl-muted-2 mb-2 font-sans">
                         {t('explanation')}

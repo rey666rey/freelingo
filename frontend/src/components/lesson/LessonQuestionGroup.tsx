@@ -4,6 +4,8 @@ import { useRef, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
 import { LessonIllustration } from './LessonIllustration'
+import { ExerciseAnswerReview } from './ExerciseAnswerReview'
+import type { GrammarRule } from './AuthoredGrammar'
 import { LessonOptionAudio } from './LessonOptionAudio'
 import { WordCompletion } from './WordCompletion'
 import { useCourseMedia } from './useCourseMedia'
@@ -22,6 +24,7 @@ interface GroupQuestion {
   user_answer: string | null
   score: number | null
   feedback: string | null
+  review_rule?: GrammarRule | null
 }
 
 interface Props {
@@ -199,6 +202,7 @@ export function LessonQuestionGroup({
         {questions.map((question, index) => {
           const evaluated = showResults && question.score != null
           const correct = (question.score ?? 0) >= 0.5
+          const canDiscuss = evaluated && (question.score ?? 0) < 1 && question.user_answer != null
           const showLanguageHelp = !authored || !correct
           const selected = question.user_answer ?? answers[question.id] ?? ''
           const disabled = review || submitting || question.score != null
@@ -307,23 +311,34 @@ export function LessonQuestionGroup({
               )}
               {evaluated && (
                 <div className="space-y-2 text-sm">
-                  <p className={correct ? 'text-fl-success' : 'text-fl-error'}>
-                    {question.feedback || tLesson(correct ? 'correct' : 'incorrect')}
-                  </p>
+                  {(!canDiscuss || question.exercise_type === 'fill_blank') && (
+                    <p className={correct ? 'text-fl-success' : 'text-fl-error'}>
+                      {question.feedback || tLesson(correct ? 'correct' : 'incorrect')}
+                    </p>
+                  )}
                   {!review && (
                     <p className="text-fl-success text-xs font-medium">
                       {tLesson('xpEarned', { xp: correct ? 5 : 1 })}
                     </p>
                   )}
-                  {question.explanation && (
+                  {canDiscuss && (
+                    <ExerciseAnswerReview
+                      exerciseId={question.id}
+                      language={language}
+                      answer={selected}
+                      expected={question.correct_answer}
+                      rule={question.review_rule}
+                    />
+                  )}
+                  {question.explanation && !(canDiscuss && question.review_rule) && (
                     <TargetLanguageText as="p" languageCode={language} className="text-fl-muted-1">
                       {question.explanation}
                     </TargetLanguageText>
                   )}
-                  {showLanguageHelp && question.native_explanation && (
+                  {showLanguageHelp && !(canDiscuss && question.review_rule) && question.native_explanation && (
                     <p className="text-fl-muted-1">{question.native_explanation}</p>
                   )}
-                  {showLanguageHelp && !question.native_explanation &&
+                  {showLanguageHelp && !(canDiscuss && question.review_rule) && !question.native_explanation &&
                     question.explanation && nativeLanguageName && (
                       <button
                         type="button"

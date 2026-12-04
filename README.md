@@ -1,6 +1,6 @@
 # FreeLingo — personal fork
 
-![Version 1.10.0](https://img.shields.io/badge/version-1.10.0-blue)
+![Version 1.11.0](https://img.shields.io/badge/version-1.11.0-blue)
 
 This repository contains a personal, independently maintained derivative of
 [FreeLingo](https://github.com/artcc/freelingo). It is used to experiment with the product,
@@ -12,9 +12,23 @@ maintainers. The original project was created by
 
 ## What it is
 
-FreeLingo is a self-hosted language-learning application with personalized study plans, generated
-lessons, reading and listening exercises, flashcards, and text or voice practice with the Lingu AI
-tutor.
+FreeLingo is a self-hosted language-learning application. This fork focuses on British English as
+the default learning language and keeps study plans and progress separate for each language.
+FreeLingo also supports generated lessons, reading and listening exercises, and text or voice
+practice with the Lingu AI tutor. The fork has its own hosted installation.
+[Open the fork's deployment](https://lang.reyrey.space)
+
+- **My Plan** groups lessons by unit and shows their completion status. On installations with the
+  optional Empower bundle, signed-in learners can start the 12-unit Empower A1 Starter course and
+  switch back to their previous British English plan with their progress preserved.
+- **Lesson review** shows Russian grammar rules with English examples where the course provides them.
+  Learners can discuss a graded mistake with Lingu and ask follow-up questions inside the lesson.
+- **Vocabulary** groups curriculum words by level, unit and topic. Sets offer flashcards and
+  typed-answer practice. Entries with Russian glosses and pronunciation clips show them on the word
+  cards.
+- **My Dictionary** holds words saved to the active study plan. Add a word or phrase to look up its
+  translation and an example. In a lesson, select a word or sentence for a Russian translation.
+  An individual word can also be saved from the translation popover.
 
 The application is a monorepo:
 
@@ -25,7 +39,18 @@ The application is a monorepo:
 - `specs/` — authoritative behavior and architecture specifications
 
 The backend owns business logic and access control and proxies all LLM, TTS, and STT integrations.
-The frontend does not contact AI providers directly.
+
+## Start here when opening the project
+
+- [AGENTS.md](AGENTS.md) has the repository rules and a map from product areas to the relevant code
+  and specifications.
+- [DEVELOPMENT.md](DEVELOPMENT.md) covers the macOS development environment and where the optional
+  Empower files live.
+- [Study plan and lessons](specs/study-plan.instructions.md) covers course enrollment, lesson formats
+  and progress. [Learning resources](specs/learning-resources.instructions.md) covers Vocabulary
+  and My Dictionary.
+- [Docker runtime](specs/docker.instructions.md) covers deployment and the course bundle.
+  [CHANGELOG.md](CHANGELOG.md) records released changes.
 
 ## Repository layout
 
@@ -53,19 +78,18 @@ cp .env.example .env
 At minimum, review the database and Redis credentials, `SECRET_KEY`, registration settings, and the
 selected LLM, TTS, and STT providers. Never commit `.env`; it is intentionally ignored by Git.
 
-The default production stack can then be started with Docker Compose:
+For the fork's source-based development setup, follow [DEVELOPMENT.md](DEVELOPMENT.md).
+The generic `docker-compose.yml` uses published upstream FreeLingo images and starts with:
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
 The app is available on `http://localhost:3000` unless the deployment configuration or reverse proxy
 uses a different address. Voice conversation requires HTTPS outside localhost and a reverse proxy
 that forwards WebSocket requests under `/ws/` to the backend.
 
-For development details, see [DEVELOPMENT.md](DEVELOPMENT.md). Current behavior and operating rules
-are documented in [specs/](specs/). The planned interface modernization is tracked separately in
-[UI_KIT_MIGRATION.md](UI_KIT_MIGRATION.md).
+The planned interface modernization is tracked in [UI_KIT_MIGRATION.md](UI_KIT_MIGRATION.md).
 
 ## Automatic production deployment
 
@@ -75,13 +99,11 @@ type checking, and unit tests in GitHub Actions. After both CI jobs pass, GitHub
 tags, and begins production deployment only after both image builds succeed. Documentation-only
 changes to Markdown or `specs/` stay in GitHub and do not run tests, build images, or deploy.
 
-The deploy job connects with a repository-specific SSH key and invokes only
-`deploy/github-actions-deploy.sh`. The matching server key is restricted to that command, with shell,
-PTY, agent forwarding, and port forwarding disabled. The script refuses dirty, unexpected, or
-non-fast-forward server state, updates `/home/rey/freelingo` to the requested `main` commit, pulls its
-prebuilt images, starts `docker-compose.server.yml` with local builds disabled, and checks both backend
-and frontend health. GHCR access uses the workflow's short-lived `GITHUB_TOKEN`, delivered through SSH
-stdin and kept only in a temporary Docker configuration for the duration of the pull.
+The deploy job connects with a repository-specific SSH key restricted to
+`deploy/github-actions-deploy.sh`. The script advances the server checkout to the requested
+`main` commit, pulls its prebuilt images, starts `docker-compose.server.yml` with local builds
+disabled, and checks backend and frontend health. GHCR access uses the workflow's short-lived
+`GITHUB_TOKEN`, delivered through SSH stdin and kept in a temporary Docker configuration.
 
 The workflow requires repository secrets named `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, and
 `DEPLOY_KNOWN_HOSTS`; no persistent registry token is required. Runtime credentials remain only in the
@@ -92,7 +114,7 @@ server's ignored `.env` file.
 The intended remotes are:
 
 ```text
-origin    private personal repository
+origin    https://github.com/rey666rey/freelingo.git
 upstream  https://github.com/artcc/freelingo.git
 ```
 

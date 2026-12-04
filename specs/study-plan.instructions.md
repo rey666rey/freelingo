@@ -151,6 +151,13 @@ Existing answers and scores retain their exercise IDs when categories are added.
 returns a null category for exercises without a stored assignment. Progress totals currently use
 the existing scoring and aggregation rules.
 
+Authored Empower grammar appears before the exercises as short Russian rules and distinct English
+examples. Unit 1B includes definitions of full and contracted forms for existing course copies.
+Selected exercises include a short authored review rule. Learners can discuss saved answers
+scored below full credit with Lingu. The tutor uses the question, expected answer, saved response
+and available lesson context. Follow-up questions stay in the lesson and leave scores, XP and
+progress unchanged.
+
 Selecting learned-language text in a lesson opens a Russian translation beside the selection.
 This applies to words, phrases, and sentences in prompts, options, reading passages, transcripts,
 and other marked lesson text, including selected text in answer fields. Selection does not choose

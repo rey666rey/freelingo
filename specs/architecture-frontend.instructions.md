@@ -127,6 +127,10 @@ backend authorization.
   bookmarked standalone Chat, Listening, Reading, and Conversation routes to Dashboard.
 - Plan and lesson surfaces use the same neutral card and primary-action palette. Resource ownership,
   action availability, target-language rendering, and learning state remain independent of styling.
+- Individual and grouped lesson exercises use `ExerciseAnswerReview` for graded mistakes. The
+  comparison shows closed-format answers. The collapsible Lingu panel keeps the transcript and
+  draft in local component state, with a scrollable message area and composer below. Assistant
+  replies render paragraph breaks, bold text, inline code and quoted examples as escaped text.
 - Practice, reference libraries, chat, account flows, public pages, billing, and administration share
   rounded panels, rounded controls and tags, readable sentence-case labels, and visible focus rings.
   Primary actions pair foreground and background changes; nested button labels inherit their color.

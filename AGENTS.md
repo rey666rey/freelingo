@@ -1,6 +1,6 @@
 # AGENTS.md — FreeLingo
 
-**Current version: 1.10.0**
+**Current version: 1.11.0**
 
 ## Project
 
@@ -8,6 +8,22 @@
 - The backend owns business logic and proxies every external service; the frontend must not call LLM, TTS, or STT providers directly.
 - The AI tutor persona is Lingu.
 - Specifications describe current behavior. Release history belongs only in `CHANGELOG.md`.
+
+## Starting a new session
+
+- Read `README.md` for the fork's product scope and `DEVELOPMENT.md` for the local and production workflows. Check the current branch and working tree before changing files. A workstation may contain local changes and course assets outside Git.
+- My Plan and lesson rendering live under `frontend/src/app/(app)/plan/` and `frontend/src/app/(app)/lesson/`. Start with `specs/study-plan.instructions.md`. The catalog enrollment API lives in `backend/app/routers/empower.py`. Empower A1 is opt-in from My Plan. Enrollment preserves the previous en-GB plan and its progress. Each learner owns their copy of the course plan.
+- After-answer discussion lives in `frontend/src/components/lesson/ExerciseAnswerReview.tsx` and `backend/app/routers/lessons.py`. Use the persisted exercise and owning plan for context. Discussion must preserve answers, scores and progress.
+- Curriculum Vocabulary lives under `backend/app/data/`, with British English sets under `backend/app/data/en_GB/`. The frontend entry points are `/vocabulary` and `/dictionary`. Vocabulary practice results are stored in the browser. My Dictionary entries belong to the learner's active plan. Saving a word from a lesson uses that lesson's persisted plan. See `specs/learning-resources.instructions.md`.
+- For session changes, start with `specs/platform.instructions.md`. `frontend/src/lib/api.ts` coordinates refresh requests. The backend sets the HttpOnly refresh cookie and the frontend keeps the access token in memory.
+- Local Empower source files and working notes may be present under the untracked `empower/` directory. When available, read `empower/digitized/authoring-guide.md` before editing the course. Keep publisher material, private course exports and learner data out of Git and container images. The production bundle is mounted separately, as described in `specs/docker.instructions.md`.
+
+## Authoring Empower lessons
+
+- Open grammar-focused units with a clear Russian explanation and short English examples. Include Writing with a model or visible criteria where needed. Keep Speaking and video-viewing or answer-checking prompts out of the authored exercises.
+- Preserve the source images, labels and context needed to solve each exercise. Before skipping a preparatory step, check what the later tasks depend on. Include the missing clue without giving away the answer, or skip the dependent task if it cannot stand on its own.
+- Match the category to the skill each exercise assesses. Naming objects is Vocabulary, choosing an inflection is Grammar, extracting information from a recording is Listening, and composing an answer is Writing.
+- Check instructions, options, spelling masks, answer keys and media references against the source. Keep a themed Vocabulary list that covers the words and phrases taught or required by the unit, with Russian glosses and pronunciation where available.
 
 ## Non-negotiable invariants
 

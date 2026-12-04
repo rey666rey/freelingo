@@ -66,6 +66,8 @@ flashcard CRUD/review, admin operations, memories, feedback reads/mutations, and
 - `GET /api/study-plan/today`: `20/minute`.
 - `POST /api/lessons/exercises/{exercise_id}/answer`: `20/minute`.
 - `POST /api/lessons/exercises/{exercise_id}/remediation`: `10/minute`.
+- `POST /api/lessons/exercises/{exercise_id}/discussion`: `10/minute`. Also applies the chat
+  freemium quota and monthly token limit.
 - `POST /api/lessons/exercises/{exercise_id}/regenerate`: `5/hour`.
 - Lesson/exercise native explanation or hint generation: `10/minute`.
 - `POST /api/lessons/{lesson_id}/selection-translation`: `20/minute`.

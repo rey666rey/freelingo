@@ -644,6 +644,8 @@
     "noPlanHint": "Duurt ongeveer 10 minuten"
   },
   "lesson": {
+    "videoError": "De video kon niet worden geladen.",
+    "playVideo": "Video afspelen",
     "selectionTranslation": {
       "title": "Russische vertaling",
       "loading": "Bezig met vertalen…",

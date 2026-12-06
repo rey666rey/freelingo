@@ -644,6 +644,8 @@
     "noPlanHint": "Durează aproximativ 10 minute"
   },
   "lesson": {
+    "videoError": "Videoclipul nu a putut fi încărcat.",
+    "playVideo": "Redă videoclipul",
     "selectionTranslation": {
       "title": "Traducere în rusă",
       "loading": "Se traduce…",

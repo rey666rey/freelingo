@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-06
+
+### Fixed
+
+- Protected Empower videos load only when selected for playback. The native player can begin
+  playback and seek while the MP4 downloads in ranges.
+
 ## [1.11.0] - 2026-12-04
 
 ### Added

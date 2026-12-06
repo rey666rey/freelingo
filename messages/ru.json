@@ -644,6 +644,8 @@
     "noPlanHint": "Займёт около 10 минут"
   },
   "lesson": {
+    "videoError": "Не удалось загрузить видео.",
+    "playVideo": "Смотреть видео",
     "selectionTranslation": {
       "title": "Перевод на русский",
       "loading": "Перевожу…",

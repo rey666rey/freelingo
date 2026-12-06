@@ -33,6 +33,8 @@ def course_bundle(monkeypatch, tmp_path):
     bundle.write_text(json.dumps(course), encoding="utf-8")
     (tmp_path / "01").mkdir()
     (tmp_path / "01" / "greeting.mp3").write_bytes(b"audio")
+    (tmp_path / "01" / "clip.mp4").write_bytes(b"0123456789")
+    (tmp_path / "01" / "other.mp4").write_bytes(b"other video")
     monkeypatch.setattr(empower, "COURSE_ROOT", tmp_path)
     monkeypatch.setattr(empower, "COURSE_FILE", bundle)
 
@@ -74,3 +76,45 @@ async def test_course_media_requires_authentication(client, test_user, course_bu
     assert (await client.get(url)).status_code == 401
     assert (await client.get(url, headers=headers)).content == b"audio"
     assert (await client.get("/api/empower/media/13/greeting.mp3", headers=headers)).status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_video_playback_grant_supports_ranges_and_requires_a_live_session(
+    client, test_user, course_bundle, mock_redis,
+):
+    user, headers = test_user
+    url = "/api/empower/playback/01/clip.mp4"
+    await mock_redis.setex("refresh:media-test", 600, str(user.id))
+    client.cookies.set("refresh_token", "media-test")
+
+    assert (await client.get(url)).status_code == 401
+    assert (await client.post(url)).status_code == 401
+    assert (
+        await client.post("/api/empower/playback/01/greeting.mp3", headers=headers)
+    ).status_code == 404
+
+    grant = await client.post(url, headers=headers)
+    assert grant.status_code == 204
+    assert f"Path={url}" in grant.headers["set-cookie"]
+    assert "HttpOnly" in grant.headers["set-cookie"]
+    assert (await client.head(url)).headers["accept-ranges"] == "bytes"
+
+    part = await client.get(url, headers={"Range": "bytes=3-5"})
+    assert part.status_code == 206
+    assert part.content == b"345"
+    assert part.headers["content-range"] == "bytes 3-5/10"
+    assert (await client.get(url, headers={"Range": "bytes=50-"})).status_code == 416
+    ticket = grant.cookies[empower.PLAYBACK_COOKIE]
+    different = await client.get(
+        "/api/empower/playback/01/other.mp4",
+        headers={"Cookie": f"refresh_token=media-test; {empower.PLAYBACK_COOKIE}={ticket}"},
+    )
+    assert different.status_code == 401
+
+    await mock_redis.delete("refresh:media-test")
+    assert (await client.get(url)).status_code == 401
+    await mock_redis.setex("refresh:media-new", 600, str(user.id))
+    client.cookies.set("refresh_token", "media-new")
+    assert (await client.get(url, headers={"Range": "bytes=0-1"})).content == b"01"
+    await mock_redis.delete(f"empower:video:{ticket}")
+    assert (await client.get(url)).status_code == 401

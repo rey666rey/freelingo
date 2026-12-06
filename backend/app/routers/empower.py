@@ -2,17 +2,20 @@
 
 import json
 import re
+import secrets
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse
+from redis.asyncio import Redis
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.database import get_db
-from app.core.deps import get_current_user
+from app.core.deps import get_current_user, get_redis
 from app.core.limiter import limiter
 from app.models.lesson import Exercise, Lesson
 from app.models.study_plan import StudyPlan
@@ -27,6 +30,9 @@ COURSE_ROOT = Path("/data/empower")
 COURSE_FILE = COURSE_ROOT / "course.json"
 COURSE_ID = "empower-a1"
 MEDIA_PREFIX = "/api/empower/media/"
+PLAYBACK_PREFIX = "/api/empower/playback/"
+PLAYBACK_COOKIE = "empower_video_ticket"
+PLAYBACK_TTL = 30 * 60
 LOCAL_MEDIA_PREFIX = "/local-empower-unit-"
 MEDIA_TYPES = {
     ".jpg": "image/jpeg",
@@ -39,6 +45,7 @@ MEDIA_TYPES = {
 }
 CurrentUser = Annotated[User, Depends(get_current_user)]
 Database = Annotated[AsyncSession, Depends(get_db)]
+RedisClient = Annotated[Redis, Depends(get_redis)]
 
 
 def course_available() -> bool:
@@ -193,14 +200,71 @@ async def restore_plan(request: Request, current_user: CurrentUser, db: Database
     return {"plan_id": plan_id}
 
 
-@router.get("/media/{unit}/{asset:path}")
-@limiter.limit("120/minute")
-async def course_media(request: Request, unit: str, asset: str, current_user: CurrentUser) -> FileResponse:
+def _course_media_path(unit: str, asset: str) -> Path:
     if not course_available() or not re.fullmatch(r"0[1-9]|1[0-2]", unit):
         raise HTTPException(404, "Media not found")
     folder = (COURSE_ROOT / unit).resolve()
     path = (folder / asset).resolve()
-    content_type = MEDIA_TYPES.get(path.suffix)
-    if not content_type or not path.is_relative_to(folder) or not path.is_file():
+    if path.suffix not in MEDIA_TYPES or not path.is_relative_to(folder) or not path.is_file():
         raise HTTPException(404, "Media not found")
-    return FileResponse(path, media_type=content_type, headers={"Cache-Control": "private, no-store"})
+    return path
+
+
+def _media_response(path: Path) -> FileResponse:
+    return FileResponse(
+        path, media_type=MEDIA_TYPES[path.suffix], headers={"Cache-Control": "private, no-store"}
+    )
+
+
+@router.get("/media/{unit}/{asset:path}")
+@limiter.limit("120/minute")
+async def course_media(
+    request: Request, unit: str, asset: str, current_user: CurrentUser
+) -> FileResponse:
+    return _media_response(_course_media_path(unit, asset))
+
+
+@router.post("/playback/{unit}/{asset:path}", status_code=204)
+@limiter.limit("20/minute")
+async def authorize_video_playback(
+    request: Request, unit: str, asset: str, current_user: CurrentUser, redis: RedisClient
+) -> Response:
+    if not re.fullmatch(r"[a-zA-Z0-9._/-]+\.mp4", asset):
+        raise HTTPException(404, "Video not found")
+    path = _course_media_path(unit, asset)
+    if path.suffix != ".mp4":
+        raise HTTPException(404, "Video not found")
+    refresh = request.cookies.get("refresh_token")
+    if not refresh or await redis.get(f"refresh:{refresh}") != str(current_user.id):
+        raise HTTPException(401, "Video requires an active browser session")
+
+    ticket = secrets.token_urlsafe(32)
+    await redis.setex(
+        f"empower:video:{ticket}", PLAYBACK_TTL, f"{current_user.id}:{unit}/{asset}"
+    )
+    response = Response(status_code=204, headers={"Cache-Control": "private, no-store"})
+    response.set_cookie(
+        PLAYBACK_COOKIE, ticket, path=f"{PLAYBACK_PREFIX}{unit}/{asset}",
+        max_age=PLAYBACK_TTL, httponly=True, secure=settings.COOKIE_SECURE, samesite="strict",
+    )
+    return response
+
+
+@router.get("/playback/{unit}/{asset:path}")
+@router.head("/playback/{unit}/{asset:path}", include_in_schema=False)
+@limiter.limit("120/minute")
+async def stream_course_video(
+    request: Request, unit: str, asset: str, db: Database, redis: RedisClient
+) -> FileResponse:
+    refresh = request.cookies.get("refresh_token")
+    ticket = request.cookies.get(PLAYBACK_COOKIE)
+    if not refresh or not ticket:
+        raise HTTPException(401, "Video playback is not authorized")
+    user_id = await redis.get(f"refresh:{refresh}")
+    grant = await redis.get(f"empower:video:{ticket}")
+    if not user_id or grant != f"{user_id}:{unit}/{asset}":
+        raise HTTPException(401, "Video playback is not authorized")
+    user = await db.get(User, int(user_id))
+    if user is None or not user.is_active:
+        raise HTTPException(401, "Video playback is not authorized")
+    return _media_response(_course_media_path(unit, asset))

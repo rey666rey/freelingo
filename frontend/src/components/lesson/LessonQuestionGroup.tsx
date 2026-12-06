@@ -7,6 +7,7 @@ import { LessonIllustration } from './LessonIllustration'
 import { ExerciseAnswerReview } from './ExerciseAnswerReview'
 import type { GrammarRule } from './AuthoredGrammar'
 import { LessonOptionAudio } from './LessonOptionAudio'
+import { LessonVideoPlayer } from './LessonVideoPlayer'
 import { WordCompletion } from './WordCompletion'
 import { useCourseMedia } from './useCourseMedia'
 import { cn } from '@/lib/utils'
@@ -76,8 +77,7 @@ export function LessonQuestionGroup({
   const reading = activity?.kind === 'reading' ? activity : undefined
   const recording =
     activity?.kind === 'audio' || activity?.kind === 'video' ? activity : undefined
-  const media = useCourseMedia(recording?.src)
-  const captions = useCourseMedia(recording?.kind === 'video' ? recording.captions?.src : undefined)
+  const media = useCourseMedia(recording?.kind === 'audio' ? recording.src : undefined)
   const tLesson = useTranslations('lesson')
   const tCommon = useTranslations('common')
   const [answers, setAnswers] = useState<Record<number, string>>({})
@@ -172,25 +172,8 @@ export function LessonQuestionGroup({
           onError={() => setMediaError(true)}
         />
       )}
-      {recording?.kind === 'video' && media.url && (
-        <video
-          aria-label={recording.label}
-          className="bg-fl-bg block max-h-[55vh] w-full rounded-lg"
-          controls
-          playsInline
-          preload="metadata"
-          src={media.url}
-          onError={() => setMediaError(true)}
-        >
-          {recording.captions && captions.url && (
-            <track
-              kind="captions"
-              src={captions.url}
-              srcLang={recording.captions.language}
-              label={recording.captions.label}
-            />
-          )}
-        </video>
+      {recording?.kind === 'video' && (
+        <LessonVideoPlayer key={recording.src} recording={recording} />
       )}
       {(media.error || mediaError) && (
         <p role="alert" className="text-fl-error text-sm">

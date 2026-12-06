@@ -644,6 +644,8 @@
     "noPlanHint": "Zajmuje około 10 minut"
   },
   "lesson": {
+    "videoError": "Nie udało się wczytać filmu.",
+    "playVideo": "Odtwórz film",
     "selectionTranslation": {
       "title": "Tłumaczenie na rosyjski",
       "loading": "Tłumaczenie…",

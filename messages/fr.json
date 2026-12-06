@@ -644,6 +644,8 @@
     "noPlanHint": "Prend environ 10 minutes"
   },
   "lesson": {
+    "videoError": "Impossible de charger la vidéo.",
+    "playVideo": "Lire la vidéo",
     "selectionTranslation": {
       "title": "Traduction en russe",
       "loading": "Traduction en cours…",

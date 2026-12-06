@@ -64,6 +64,8 @@ flashcard CRUD/review, admin operations, memories, feedback reads/mutations, and
 - `POST /api/assessment/level-test/submit`: `10/minute`.
 - `POST /api/study-plan/generate`: `10/minute`.
 - `GET /api/study-plan/today`: `20/minute`.
+- `POST /api/empower/playback/{unit}/{asset}`: `20/minute`.
+- `GET` and `HEAD /api/empower/playback/{unit}/{asset}`: `120/minute`.
 - `POST /api/lessons/exercises/{exercise_id}/answer`: `20/minute`.
 - `POST /api/lessons/exercises/{exercise_id}/remediation`: `10/minute`.
 - `POST /api/lessons/exercises/{exercise_id}/discussion`: `10/minute`. Also applies the chat

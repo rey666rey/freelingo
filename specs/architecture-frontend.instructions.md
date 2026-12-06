@@ -127,6 +127,9 @@ backend authorization.
   bookmarked standalone Chat, Listening, Reading, and Conversation routes to Dashboard.
 - Plan and lesson surfaces use the same neutral card and primary-action palette. Resource ownership,
   action availability, target-language rendering, and learning state remain independent of styling.
+- `LessonVideoPlayer` requests a file-scoped playback grant when the learner selects a protected
+  Empower video. It assigns the same-origin playback URL to the native player for Range requests.
+  Existing local video URLs and the lesson image, audio and caption loading paths remain supported.
 - Individual and grouped lesson exercises use `ExerciseAnswerReview` for graded mistakes. The
   comparison shows closed-format answers. The collapsible Lingu panel keeps the transcript and
   draft in local component state, with a scrollable message area and composer below. Assistant

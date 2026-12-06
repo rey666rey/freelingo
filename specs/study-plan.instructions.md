@@ -13,6 +13,9 @@ new lesson and exercise IDs. The previous en-GB plan is kept inactive and can be
 Reopening Empower reactivates the saved course plan and its lesson results. Plans for other
 languages remain available.
 
+Protected videos in lesson activities load when the learner selects Play. The native player
+requests byte ranges for the selected MP4. Captions are loaded for that video once it is ready.
+
 ## Core model
 
 Each target-language track can have one active `StudyPlan`. The owning `UserLanguage` and persisted

@@ -11,7 +11,8 @@ Most REST endpoints are prefixed under `/api`. The public health check is at `/h
 
 ## Empower A1 Starter
 
-All Empower routes require an active user and use Bearer authentication.
+Empower routes require an active user. The browser playback GET and HEAD use a video grant cookie
+and a live session. Other routes use Bearer authentication.
 
 - `GET /api/empower/status` (30/minute) returns whether the bundle is available,
   whether the learner’s en-GB Empower plan is active, and whether a previous plan exists.
@@ -21,6 +22,12 @@ All Empower routes require an active user and use Bearer authentication.
   returns its `plan_id`. It returns 404 when there is no plan to restore.
 - `GET /api/empower/media/{unit}/{asset}` (120/minute) serves allowed image, audio, video, and
   subtitle files from the private bundle. Missing or invalid paths return 404.
+- `POST /api/empower/playback/{unit}/{asset}` (20/minute) issues a 30-minute HttpOnly, SameSite=Strict
+  cookie scoped to one MP4 path. Requests require Bearer authentication and a live refresh session
+  for the same account. A successful response is 204.
+- `GET` and `HEAD /api/empower/playback/{unit}/{asset}` (120/minute) validate the video grant, the
+  requesting account and its live refresh session. The response is private and uses `no-store`.
+  Valid Range requests return 206 with `Content-Range`. Unsatisfiable ranges return 416.
 
 ## Health — `/health`
 

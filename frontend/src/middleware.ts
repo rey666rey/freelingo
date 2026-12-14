@@ -6,17 +6,9 @@ import { SUPPORTED_LOCALES, type Locale } from '@/lib/locales'
 // URLs reach Next.js's 404 handler instead of being redirected to /login.
 const PROTECTED_ROUTES = [
   '/admin',
-  '/assessment',
-  '/billing',
   '/dashboard',
   '/dictionary',
-  '/faq',
-  '/feedback',
-  '/flashcards',
-  '/grammar',
   '/lesson',
-  '/onboarding',
-  '/phrasebook',
   '/plan',
   '/progress',
   '/settings',

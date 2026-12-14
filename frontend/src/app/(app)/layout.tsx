@@ -7,574 +7,144 @@ import {
   Route,
   ChartNoAxesCombined,
   BookOpen,
-  ClipboardCheck,
-  Library,
   Languages,
-  BookText,
   Settings,
+  Menu,
+  LogOut,
 } from 'lucide-react'
-import { usePathname, useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { usePathname } from 'next/navigation'
 import { useAuthStore } from '@/store/auth'
-import { useConfigStore } from '@/store/config'
-import { apiFetch, refreshSession } from '@/lib/api'
+import { useLanguageStore } from '@/store/language'
+import { refreshSession } from '@/lib/api'
 import { mapUser } from '@/lib/mappers'
 import { useLogout } from '@/hooks/useLogout'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { LoadingBar } from '@/components/ui/loading-bar'
-import { PageLoading } from '@/components/ui/page-loading'
-import LanguageSwitcher from '@/components/LanguageSwitcher'
-import { AuthAvatarImage } from '@/components/AuthAvatarImage'
+import { get } from '@/linger/course'
+
+const links = [
+  ['/dashboard', 'Главная', House],
+  ['/plan', 'Мой план', Route],
+  ['/progress', 'Прогресс', ChartNoAxesCombined],
+  ['/dictionary', 'Мой словарь', BookOpen],
+  ['/vocabulary', 'Лексика', Languages],
+  ['/settings', 'Настройки', Settings],
+] as const
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const tNav = useTranslations('nav')
-  const tCommon = useTranslations('common')
-  const tBilling = useTranslations('billing')
-  const pathname = usePathname()
-
-  const mainNavItems = [
-    { href: '/dashboard', label: tNav('home'), icon: House },
-    { href: '/plan', label: tNav('myPlan'), icon: Route },
-    { href: '/progress', label: tNav('progress'), icon: ChartNoAxesCombined },
-    { href: '/dictionary', label: tNav('dictionary'), icon: BookOpen },
-    { href: '/vocabulary', label: tNav('vocabulary'), icon: Languages },
-    { href: '/assessment', label: tNav('assessment'), icon: ClipboardCheck },
-  ]
-
-  const resourceNavItems = [
-    { href: '/grammar', label: tNav('grammar'), icon: Library },
-    { href: '/phrasebook', label: tNav('phrasebook'), icon: BookText },
-  ]
-
-  const bottomNavItems = [
-    { href: '/settings', label: tNav('settings'), icon: Settings },
-  ]
-
-  const router = useRouter()
+  const path = usePathname()
+  const logout = useLogout()
   const user = useAuthStore((s) => s.user)
-  const setUser = useAuthStore((s) => s.setUser)
-  const logout = useAuthStore((s) => s.logout)
-  const handleLogout = useLogout()
-  const [sessionStatus, setSessionStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [sessionAttempt, setSessionAttempt] = useState(0)
-  const loadConfig = useConfigStore((s) => s.load)
-  const [logoutConfirm, setLogoutConfirm] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [resourcesOpen, setResourcesOpen] = useState(false)
-  const [resendSent, setResendSent] = useState(false)
-
-  const stripeEnabled = useConfigStore((s) => s.stripeEnabled)
-  const [trialDaysLeft, setTrialDaysLeft] = useState(0)
-
-  async function handleResendVerification() {
-    const res = await apiFetch('/api/auth/resend-verification', {
-      method: 'POST',
-    })
-    if (res.ok) setResendSent(true)
-  }
+  const [open, menu] = useState(false)
+  const [status, set] = useState('loading')
 
   useEffect(() => {
-    void loadConfig()
-  }, [loadConfig])
-
-  useEffect(() => {
-    let cancelled = false
-
-    function redirectToLogin() {
-      if (cancelled) return
-      logout()
-      router.replace('/login')
-    }
+    let alive = true
 
     async function init() {
-      try {
-        if (!useAuthStore.getState().accessToken && !(await refreshSession())) {
-          redirectToLogin()
-          return
-        }
-        if (cancelled) return
-
-        const response = await apiFetch('/api/auth/me')
-        if (response.status === 401) {
-          redirectToLogin()
-          return
-        }
-        if (!response.ok) throw new Error('Could not load the current user')
-
-        const me = await response.json()
-        if (cancelled) return
-        setUser(mapUser(me))
-        if (me.learning_goals === null) {
-          router.replace('/onboarding')
-          return
-        }
-        setSessionStatus('ready')
-      } catch {
-        if (!cancelled) setSessionStatus('error')
-      }
-    }
-
-    void init()
-    return () => {
-      cancelled = true
-    }
-  }, [logout, router, sessionAttempt, setUser])
-
-  useEffect(() => {
-    // Stripe trial countdown
-    if (
-      user?.subscription_status === 'trialing' &&
-      user?.subscription_ends_at &&
-      stripeEnabled
-    ) {
-      const days = Math.max(
-        1,
-        Math.ceil(
-          (new Date(user.subscription_ends_at).getTime() - Date.now()) /
-            (1000 * 60 * 60 * 24)
-        )
-      )
-      setTrialDaysLeft(days)
-      return
-    }
-    // Freemium trial countdown
-    if (
-      user?.freemium_trial_ends_at &&
-      stripeEnabled &&
-      user?.subscription_status !== 'active' &&
-      user?.subscription_status !== 'trialing'
-    ) {
-      const end = new Date(user.freemium_trial_ends_at)
-      if (end > new Date()) {
-        const days = Math.max(
-          1,
-          Math.ceil((end.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-        )
-        setTrialDaysLeft(days)
+      const auth = useAuthStore.getState()
+      if (!auth.accessToken && !(await refreshSession())) {
+        location.replace('/login')
         return
       }
+      if (!alive) return
+      let me = await get('/auth/me')
+      if (!alive) return
+      if (me.learning_goals === null) {
+        me = await get('/auth/me', 'PATCH', {
+          target_language: 'en-GB',
+          learning_goals: [],
+        })
+      }
+      auth.setUser(mapUser(me))
+      const course = await get('/empower/status')
+      if (!alive) return
+      if (!course.active) {
+        if (!course.available) throw Error('Курс Empower пока недоступен.')
+        await get('/empower/enroll', 'POST')
+      }
+      await useLanguageStore.getState().fetchLanguages()
+      if (alive) set('ready')
     }
-    setTrialDaysLeft(0)
-  }, [
-    user?.subscription_status,
-    user?.subscription_ends_at,
-    user?.freemium_trial_ends_at,
-    stripeEnabled,
-  ])
 
-  if (sessionStatus === 'error') {
+    init().catch((e) => {
+      if (alive) set(e.message)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  if (status !== 'ready') {
     return (
-      <main className="bg-fl-bg grid min-h-screen place-items-center px-6">
-        <div className="border-fl-border bg-fl-surface space-y-4 rounded-xl border p-6 text-center">
-          <p role="status" className="text-fl-fg text-sm">{tCommon('error')}</p>
-          <button
-            type="button"
-            onClick={() => {
-              setSessionStatus('loading')
-              setSessionAttempt((attempt) => attempt + 1)
-            }}
-            className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground rounded-lg px-4 py-2 text-sm font-medium"
-          >
-            {tCommon('retry')}
-          </button>
-        </div>
-      </main>
+      <div className="waiting">
+        <img width="125" src="/linger/cat1.svg" alt="" />
+        {status === 'loading' ? (
+          'Открываем Empower…'
+        ) : (
+          <>
+            <p>{status}</p>
+            <button onClick={() => location.reload()}>Повторить</button>
+            <button onClick={logout}>Выйти</button>
+          </>
+        )}
+      </div>
     )
   }
 
-  if (sessionStatus === 'loading') {
-    return (
-      <PageLoading
-        label={tCommon('initializing')}
-        minHeight="min-h-screen"
-        className="bg-fl-bg"
-      />
-    )
-  }
+  if (path.startsWith('/lesson/')) return <div className="study">{children}</div>
+
+  const home = path === '/dashboard'
+  const resource = /^\/(dictionary|vocabulary)/.test(path)
 
   return (
-    <div className="bg-fl-bg flex min-h-screen md:h-screen md:overflow-hidden">
-      {/* Sidebar */}
-      <aside className="border-fl-border bg-sidebar hidden w-60 shrink-0 flex-col border-r px-0 py-0 md:flex">
-        {/* Logo area */}
-        <div className="border-fl-border flex items-center gap-2 border-b px-5 py-5">
-          <span className="text-fl-label text-fl-muted-2">●</span>
-          <span className="text-fl-fg font-code text-sm font-bold">
-            FreeLingo
-          </span>
-        </div>
-
-        {/* Language switcher */}
-        <div className="border-fl-border border-b">
-          <LanguageSwitcher />
-        </div>
-
-        {/* Nav */}
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-          {/* Main items */}
-          {mainNavItems.map((item) => {
-            const active =
-              pathname === item.href || pathname.startsWith(item.href + '/')
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  active
-                    ? 'text-fl-fg bg-fl-surface-2 font-medium'
-                    : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
-                }`}
-              >
-                <item.icon className="size-4 shrink-0" aria-hidden="true" />
-                {item.label}
-              </Link>
-            )
-          })}
-
-          {/* Resources group */}
-          <div className="mt-2">
-            <button
-              onClick={() => setResourcesOpen((o) => !o)}
-              aria-expanded={resourcesOpen}
-              className="text-fl-muted-4 hover:text-fl-muted-2 flex w-full items-center justify-between border-l-2 border-transparent px-5 py-2 font-sans text-sm tracking-wide wrap-anywhere transition-colors"
-            >
-              <span>{tNav('resources')}</span>
-              <span className="text-fl-label">{resourcesOpen ? '▴' : '▾'}</span>
-            </button>
-            {resourcesOpen &&
-              resourceNavItems.map((item) => {
-                const active =
-                  pathname === item.href || pathname.startsWith(item.href + '/')
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg py-2 pr-3 pl-6 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 ${
-                      active
-                        ? 'text-fl-fg bg-fl-surface-2 font-medium'
-                        : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
-                    }`}
-                  >
-                    <item.icon className="size-4 shrink-0" aria-hidden="true" />
-                    {item.label}
-                  </Link>
-                )
-              })}
-          </div>
-
-          {/* Bottom items */}
-          <div className="border-fl-border mt-2 border-t pt-2">
-            {bottomNavItems.map((item) => {
-              const active =
-                pathname === item.href || pathname.startsWith(item.href + '/')
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                    active
-                      ? 'text-fl-fg bg-fl-surface-2 font-medium'
-                      : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
-                  }`}
-                >
-                  <item.icon className="size-4 shrink-0" aria-hidden="true" />
-                  {item.label}
-                </Link>
-              )
-            })}
-          </div>
-
-          {user?.role === 'admin' && (
+    <div className="cabinet">
+      <aside className={open ? 'open' : ''}>
+        <Link href="/">
+          <img className="brand" src="/linger/logo.png" alt="Linger" />
+        </Link>
+        <nav>
+          {links.map(([href, title, Icon]) => (
             <Link
-              href="/admin"
-              className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                pathname.startsWith('/admin')
-                  ? 'text-fl-fg bg-fl-surface-2 font-medium'
-                  : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
-              }`}
+              key={href}
+              className={'nav ' + (path.startsWith(href) ? 'selected' : '')}
+              href={href}
+              onClick={() => menu(false)}
             >
-              <span className="text-fl-label text-fl-muted-4">●</span>
-              {tNav('admin')}
+              <Icon className="icon" />
+              {title}
             </Link>
-          )}
+          ))}
         </nav>
-
-        {/* User + logout */}
-        <div className="border-fl-border border-t px-5 py-4">
-          <div className="mb-3 flex items-center gap-3">
-            <div className="border-fl-border h-8 w-8 flex-shrink-0 overflow-hidden rounded-full border">
-              {user?.avatar ? (
-                <AuthAvatarImage
-                  avatar={user.avatar}
-                  alt=""
-                  width={32}
-                  height={32}
-                  className="h-full w-full object-cover"
-                  fallback={
-                    <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-                      <span className="text-fl-muted-1 font-sans text-xs select-none">
-                        {(user?.displayName ||
-                          user?.username ||
-                          '?')[0].toUpperCase()}
-                      </span>
-                    </div>
-                  }
-                />
-              ) : (
-                <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-                  <span className="text-fl-muted-1 font-sans text-xs select-none">
-                    {(user?.displayName ||
-                      user?.username ||
-                      '?')[0].toUpperCase()}
-                  </span>
-                </div>
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="text-fl-caption text-fl-muted-2 truncate font-sans">
-                {user?.displayName || user?.username}
-              </p>
-              <p className="text-fl-label text-fl-muted-4 truncate font-sans">
-                @{user?.username?.toLowerCase()}
-              </p>
-              {trialDaysLeft > 0 && (
-                <p className="text-fl-label text-fl-accent truncate font-sans text-xs">
-                  ★ {tBilling('trialDays', { days: trialDaysLeft })}
-                </p>
-              )}
-            </div>
-          </div>
-          <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-            v1.11.1
-          </p>
-          <button
-            onClick={() => setLogoutConfirm(true)}
-            className="text-fl-muted-2 hover:text-fl-fg w-full text-left font-sans text-xs transition-colors"
-          >
-            {tCommon('logout')}
+        <div className="bottom">
+          <button className="nav" onClick={logout}>
+            <LogOut className="icon" />
+            Выйти
           </button>
         </div>
       </aside>
-
-      {/* Mobile top bar */}
-      <div className="border-fl-border bg-fl-bg fixed top-0 right-0 left-0 z-50 border-b md:hidden">
-        <div className="flex items-center justify-between px-4 py-3">
-          <span className="text-fl-fg font-code text-xs font-bold">
-            FreeLingo
-          </span>
-          <button
-            onClick={() => setMobileMenuOpen((o) => !o)}
-            aria-expanded={mobileMenuOpen}
-            className="text-fl-muted-2 hover:text-fl-fg p-1 font-sans transition-colors"
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-          >
-            <span className="text-base leading-none">
-              {mobileMenuOpen ? '✕' : '☰'}
-            </span>
-          </button>
-        </div>
-
-        {/* Dropdown */}
-        {mobileMenuOpen && (
-          <nav className="border-fl-border bg-fl-bg max-h-[calc(100svh-3.5rem)] overflow-y-auto overscroll-contain border-t pb-2">
-            <div className="border-fl-border border-b">
-              <LanguageSwitcher />
-            </div>
-            {mainNavItems.map((item) => {
-              const active =
-                pathname === item.href || pathname.startsWith(item.href + '/')
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                    active
-                      ? 'text-fl-fg bg-fl-surface-2 font-medium'
-                      : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
-                  }`}
-                >
-                  <item.icon className="size-4 shrink-0" aria-hidden="true" />
-                  {item.label}
-                </Link>
-              )
-            })}
-
-            {/* Resources group (mobile) */}
-            <div>
-              <button
-                onClick={() => setResourcesOpen((o) => !o)}
-                aria-expanded={resourcesOpen}
-                className="text-fl-muted-4 hover:text-fl-muted-2 flex w-full items-center justify-between border-l-2 border-transparent px-5 py-2 font-sans text-sm tracking-wide wrap-anywhere transition-colors"
-              >
-                <span>{tNav('resources')}</span>
-                <span className="text-fl-label">
-                  {resourcesOpen ? '▴' : '▾'}
-                </span>
+      <button id="shade" aria-label="Закрыть меню" onClick={() => menu(false)} />
+      <main>
+        <div className="container">
+          <header>
+            <div className="row">
+              <button className="mobile" onClick={() => menu(true)} aria-label="Меню">
+                <Menu />
               </button>
-              {resourcesOpen &&
-                resourceNavItems.map((item) => {
-                  const active =
-                    pathname === item.href ||
-                    pathname.startsWith(item.href + '/')
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={active ? 'page' : undefined}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg py-2 pr-3 pl-6 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 ${
-                        active
-                          ? 'text-fl-fg bg-fl-surface-2 font-medium'
-                          : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
-                      }`}
-                    >
-                      <item.icon
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      {item.label}
-                    </Link>
-                  )
-                })}
-            </div>
-
-            {/* Bottom items (mobile) */}
-            {bottomNavItems.map((item) => {
-              const active =
-                pathname === item.href || pathname.startsWith(item.href + '/')
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                    active
-                      ? 'text-fl-fg bg-fl-surface-2 font-medium'
-                      : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
-                  }`}
-                >
-                  <item.icon className="size-4 shrink-0" aria-hidden="true" />
-                  {item.label}
-                </Link>
-              )
-            })}
-
-            {user?.role === 'admin' && (
-              <Link
-                href="/admin"
-                onClick={() => setMobileMenuOpen(false)}
-                className={`focus-visible:outline-ring flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-sans text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  pathname.startsWith('/admin')
-                    ? 'text-fl-fg bg-fl-surface-2 font-medium'
-                    : 'text-fl-muted-1 hover:text-fl-fg hover:bg-fl-surface-2'
-                }`}
-              >
-                <span className="text-fl-label text-fl-muted-4">●</span>
-                {tNav('admin')}
-              </Link>
-            )}
-            <div className="border-fl-border mx-5 mt-2 border-t pt-3">
-              <div className="mb-2 flex items-center gap-3">
-                <div className="border-fl-border h-7 w-7 flex-shrink-0 overflow-hidden rounded-full border">
-                  {user?.avatar ? (
-                    <AuthAvatarImage
-                      avatar={user.avatar}
-                      alt=""
-                      width={28}
-                      height={28}
-                      className="h-full w-full object-cover"
-                      fallback={
-                        <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-                          <span className="text-fl-hint text-fl-muted-1 font-sans select-none">
-                            {(user?.displayName ||
-                              user?.username ||
-                              '?')[0].toUpperCase()}
-                          </span>
-                        </div>
-                      }
-                    />
-                  ) : (
-                    <div className="bg-fl-surface-2 flex h-full w-full items-center justify-center">
-                      <span className="text-fl-hint text-fl-muted-1 font-sans select-none">
-                        {(user?.displayName ||
-                          user?.username ||
-                          '?')[0].toUpperCase()}
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-fl-caption text-fl-muted-2 truncate font-sans">
-                    {user?.displayName || user?.username}
-                  </p>
-                  <p className="text-fl-label text-fl-muted-4 truncate font-sans">
-                    @{user?.username?.toLowerCase()}
-                  </p>
-                </div>
+              <div>
+                <h1>
+                  {home
+                    ? 'Привет, ' + user?.displayName + '!'
+                    : links.find((l) => path.startsWith(l[0]))?.[1]}
+                </h1>
+                <p className="sub">Empower A1 Starter · Британский английский</p>
               </div>
-              {trialDaysLeft > 0 && (
-                <p className="text-fl-label text-fl-accent mb-2 font-sans text-xs">
-                  ★ {tBilling('trialDays', { days: trialDaysLeft })}
-                </p>
-              )}
-              <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-                v1.11.1
-              </p>
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false)
-                  setLogoutConfirm(true)
-                }}
-                className="text-fl-muted-2 hover:text-fl-fg font-sans text-xs transition-colors"
-              >
-                {tCommon('logout')}
-              </button>
             </div>
-          </nav>
-        )}
-      </div>
-
-      {/* Main */}
-      <main className="flex min-h-[100dvh] min-w-0 flex-1 flex-col overflow-hidden pt-14 md:min-h-screen md:pt-0">
-        {/* Email verification banner */}
-        {user && user.is_verified === false && (
-          <div className="border-fl-border bg-fl-surface flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2">
-            <span className="text-fl-muted-1 font-sans text-xs tracking-wide">
-              ● {tCommon('verifyEmailBanner')}
-            </span>
-            {resendSent ? (
-              <span className="text-fl-muted-2 font-sans text-xs">
-                {tCommon('verifyEmailSent')}
-              </span>
-            ) : (
-              <button
-                onClick={handleResendVerification}
-                className="text-fl-accent font-sans text-xs underline transition-all hover:no-underline"
-              >
-                {tCommon('resendVerification')}
-              </button>
-            )}
-          </div>
-        )}
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+            <Link href="/settings" className="circle avatar">
+              {user?.displayName?.[0]?.toUpperCase()}
+            </Link>
+          </header>
+          {resource ? <div className="resources panel">{children}</div> : children}
+        </div>
       </main>
-
-      <LoadingBar />
-
-      <ConfirmDialog
-        open={logoutConfirm}
-        title={tCommon('logoutConfirmTitle')}
-        message={tCommon('logoutConfirmMessage')}
-        confirmLabel={tCommon('logout')}
-        onConfirm={handleLogout}
-        onCancel={() => setLogoutConfirm(false)}
-      />
     </div>
   )
 }

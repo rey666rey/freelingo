@@ -113,8 +113,8 @@ function Dictionary({ language }: { language: string }) {
       {noPlan ? (
         <p className="text-fl-muted-1 text-sm">
           {tPlan('noPlan')}{' '}
-          <Link href="/assessment" className="text-fl-fg underline">
-            {tNav('assessment')}
+          <Link href="/plan" className="text-fl-fg underline">
+            {tNav('myPlan')}
           </Link>
         </p>
       ) : (

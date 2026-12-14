@@ -1,17 +1,1 @@
-import type { MetadataRoute } from 'next'
-
-export default function manifest(): MetadataRoute.Manifest {
-  return {
-    name: 'FreeLingo',
-    short_name: 'FreeLingo',
-    description: 'AI-powered language learning platform',
-    start_url: '/',
-    display: 'standalone',
-    background_color: '#0c1316',
-    theme_color: '#0c1316',
-    icons: [
-      { src: '/favicon.png', sizes: '32x32', type: 'image/png' },
-      { src: '/logo.png', sizes: '72x72', type: 'image/png' },
-    ],
-  }
-}
+export default function manifest(){return {name:'Linger · Empower A1',short_name:'Linger',start_url:'/',display:'standalone' as const,background_color:'#fffaf4',theme_color:'#ff8d8c',icons:[{src:'/linger/cat1.svg',sizes:'any',type:'image/svg+xml'}]}}

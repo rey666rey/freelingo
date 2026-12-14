@@ -36,6 +36,7 @@ services:
       cd /app && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
     env_file: .env
     environment:
+      EMPOWER_ONLY: "true"
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
     volumes:
@@ -56,6 +57,9 @@ services:
     restart: unless-stopped
     environment:
       BACKEND_URL: http://backend:8000
+      ALLOW_REGISTRATION: "${ALLOW_REGISTRATION:-false}"
+    volumes:
+      - ./server-data/mascot:/app/assets/MP4:ro
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

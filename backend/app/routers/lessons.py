@@ -10,6 +10,7 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.empower_xp import journey
 from app.core.database import get_db
 from app.core.deps import (
     check_subscription_or_freemium_access,
@@ -319,7 +320,17 @@ async def get_lesson(
                 "authored_grammar": UNIT_1B_GRAMMAR,
             },
         }
+    await _attach_rewards(detail, current_user.id, db)
     return LessonDetailResponse(lesson=detail, exercises=fixed)
+
+
+async def _attach_rewards(detail: LessonResponse, user_id: int, db: AsyncSession) -> None:
+    path = await journey(db, user_id)
+    rewards = path.plans.get(detail.study_plan_id)
+    if rewards and detail.id in rewards.lessons:
+        detail.content = {**detail.content, "rewards": {
+            **rewards.lessons[detail.id], "total": path.total,
+        }}
 
 
 @router.post("/{lesson_id}/start", response_model=LessonResponse)
@@ -350,6 +361,10 @@ async def complete_lesson(
 
     await check_subscription_or_freemium_access("lessons", redis, current_user)
 
+    if lesson.content.get("authored") and await db.scalar(
+        select(Exercise.id).where(Exercise.lesson_id == lesson_id, Exercise.answered_at.is_(None)).limit(1)
+    ):
+        raise HTTPException(409, "Finish all exercises first")
     lesson.is_completed = True
     lesson.completed_at = datetime.now(UTC).replace(tzinfo=None)
 
@@ -401,7 +416,9 @@ async def complete_lesson(
 
     await maybe_record_freemium_usage(current_user, "lessons")
 
-    return lesson
+    detail = LessonResponse.model_validate(lesson)
+    await _attach_rewards(detail, current_user.id, db)
+    return detail
 
 
 @router.post("/exercises/{exercise_id}/answer", response_model=ExerciseAnswerResponse)

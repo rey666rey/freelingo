@@ -5,8 +5,6 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { apiFetch } from '@/lib/api'
 import type { VocabularySet } from '@/data/types'
-import { CEFR_LEVELS, type CEFRLevel } from '@/data/curriculum'
-import { useLanguageStore } from '@/store/language'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
 import { buttonVariants } from '@/components/ui/button'
 
@@ -32,7 +30,7 @@ function SetCard({
     <div className="border-fl-border bg-fl-surface hover:border-fl-border-2 hover:bg-fl-surface-2 flex h-full flex-col rounded-lg border transition-colors">
       <Link
         href={href}
-        className="group block grow space-y-2 rounded-lg px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="group focus-visible:ring-ring focus-visible:ring-offset-background block grow space-y-2 rounded-lg px-4 py-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
         <TargetLanguageText
           as="p"
@@ -41,7 +39,9 @@ function SetCard({
         >
           {set.topic}
         </TargetLanguageText>
-        <p className="text-fl-muted-2 text-sm">{set.words.length} {wordsLabel}</p>
+        <p className="text-fl-muted-2 text-sm">
+          {set.words.length} {wordsLabel}
+        </p>
       </Link>
       {hasPractice && (
         <div className="px-4 pb-4">
@@ -65,170 +65,89 @@ function groupByUnit(sets: VocabularySet[]) {
     if (existing) existing.push(set)
     else units.set(set.unit_ref, [set])
   }
-  return [...units].sort(([left], [right]) => left.localeCompare(right, undefined, { numeric: true }))
+  return [...units].sort(([left], [right]) =>
+    left.localeCompare(right, undefined, { numeric: true })
+  )
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function VocabularyIndexPage() {
   const t = useTranslations('vocabulary')
-  const tCommon = useTranslations('common')
-  const tNav = useTranslations('nav')
-  const tPlan = useTranslations('plan')
-  const activeLanguage = useLanguageStore((s) => s.activeLanguage)
-  const language = activeLanguage?.code ?? 'en-GB'
-  const [activeLevel, setActiveLevel] = useState<CEFRLevel | 'All'>('All')
   const [search, setSearch] = useState('')
-  const [vocabSets, setVocabSets] = useState<VocabularySet[]>([])
-
+  const [sets, setSets] = useState<VocabularySet[]>([])
+  const [status, setStatus] = useState('Загружаем слова…')
   useEffect(() => {
     const controller = new AbortController()
-    apiFetch(`/api/vocabulary?language=${encodeURIComponent(language)}`, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error()
-        return response.json()
-      })
-      .then((data: { sets: VocabularySet[] }) => {
-        if (!controller.signal.aborted) setVocabSets(data.sets)
+    apiFetch('/api/vocabulary/level/A1?language=en-GB', {
+      signal: controller.signal,
+    })
+      .then(async (r) => {
+        if (!r.ok) throw Error()
+        const data: { sets: VocabularySet[] } = await r.json()
+        setSets(data.sets.filter((s) => s.id.startsWith('empower_a1_')))
+        setStatus('')
       })
       .catch(() => {
-        if (!controller.signal.aborted) setVocabSets([])
+        if (!controller.signal.aborted)
+          setStatus('Не удалось загрузить лексику. Обнови страницу.')
       })
     return () => controller.abort()
-  }, [language])
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return vocabSets.filter((s) => {
-      const matchesLevel = activeLevel === 'All' || s.level === activeLevel
-      const matchesSearch =
-        !q || s.topic.toLowerCase().includes(q) || s.id.includes(q) ||
-        s.words.some(({ word }) => word.toLowerCase().includes(q))
-      return matchesLevel && matchesSearch
-    })
-  }, [vocabSets, activeLevel, search])
-
-  const totalWords = vocabSets.reduce((acc, s) => acc + s.words.length, 0)
-  const usedLevels = [...new Set(vocabSets.map((s) => s.level))] as CEFRLevel[]
-
+  }, [])
+  const units = useMemo(() => {
+    const q = search.toLowerCase().trim()
+    return groupByUnit(
+      sets.filter((s) =>
+        [
+          s.topic,
+          'Unit ' + s.unit_ref.split('-').pop(),
+          ...s.words.flatMap((w) => [w.word, w.translation_ru]),
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(q)
+      )
+    )
+  }, [search, sets])
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8">
-      {/* Header */}
-      <div className="border-fl-border bg-fl-surface border rounded-xl">
-        <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-          <h1 className="text-fl-fg font-sans text-2xl font-semibold tracking-tight">
-            {tNav('vocabulary')}
-          </h1>
-        </div>
-        <div className="space-y-4 px-6 py-5">
-          <p className="text-fl-muted-2 font-sans text-sm leading-relaxed">
-            {vocabSets.length} {t('sets')} · {totalWords} {t('words')}
-            {usedLevels.length > 0 && (
-              <>
-                {' · '}
-                {usedLevels[0]} – {usedLevels[usedLevels.length - 1]}
-              </>
-            )}
-          </p>
-          {/* Search */}
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label={t('searchWords')}
-            placeholder={t('searchWords')}
-            className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 w-full max-w-sm border px-4 py-2.5 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
-          />
-          {/* Level filter */}
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setActiveLevel('All')}
-              className={`text-sm border px-3 py-1.5 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
-                activeLevel === 'All'
-                  ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
-                  : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
-              }`}
-            >
-              {t('all')}
-            </button>
-            {usedLevels.map((level) => (
-              <button
-                key={level}
-                onClick={() =>
-                  setActiveLevel(activeLevel === level ? 'All' : level)
-                }
-                className={`text-sm border px-3 py-1.5 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
-                  activeLevel === level
-                    ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
-                    : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
-                }`}
-              >
-                {level}
-              </button>
-            ))}
-          </div>
-        </div>
+    <div className="wordlist">
+      <div className="between">
+        <strong>Слова из уроков</strong>
+        <small>
+          {sets.length} тем · {sets.reduce((n, s) => n + s.words.length, 0)}{' '}
+          слов и фраз
+        </small>
       </div>
-
-      {/* Level sections */}
-      {CEFR_LEVELS.map((level) => {
-        const sets = filtered.filter((s) => s.level === level)
-        if (!sets.length) return null
+      <input
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        aria-label="Поиск по лексике"
+        placeholder="Слово, перевод или тема"
+      />
+      {status ||
+        (!units.length && <p>Совпадений нет. Попробуй другое слово.</p>)}
+      {units.map(([unit, items]) => {
+        const n = unit.split('-').pop()
         return (
-          <section key={level} className="space-y-3">
-            <div className="flex items-center gap-3">
-              <h2 className="text-fl-fg font-sans text-base font-bold">
-                {level}
-              </h2>
-              <div className="bg-fl-border h-px flex-1" />
-              <span className="text-sm text-fl-muted-3 font-sans">
-                {sets.length} set{sets.length !== 1 ? 's' : ''} ·{' '}
-                {sets.reduce((a, s) => a + s.words.length, 0)} {t('words')}
-              </span>
+          <section key={unit}>
+            <h3>
+              <Link href={'/plan?unit=' + n}>Unit {n} →</Link>
+            </h3>
+            <div className="topics">
+              {items.map((set) => (
+                <SetCard
+                  key={set.id}
+                  set={set}
+                  wordsLabel={t('words')}
+                  practiceLabel={t('practice.title')}
+                  language="en-GB"
+                />
+              ))}
             </div>
-            {groupByUnit(sets).map(([unit, unitSets]) => {
-              const number = unit.match(/-unit-(\d+)$/)?.[1]
-              return (
-                <section key={unit} className="space-y-2">
-                  <h3 className="text-fl-fg text-sm font-medium">
-                    {number ? `${tPlan('unitLabel')} ${number}` : unit}
-                  </h3>
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {unitSets.map((set) => (
-                      <SetCard
-                        key={set.id}
-                        set={set}
-                        wordsLabel={t('words')}
-                        practiceLabel={t('practice.title')}
-                        language={language}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )
-            })}
           </section>
         )
       })}
-
-      {filtered.length === 0 && (
-        <div className="border-fl-border bg-fl-surface space-y-4 border px-6 py-10 text-center rounded-xl">
-          <p className="text-fl-muted-3 font-sans text-sm">
-            {t('noResults')}
-          </p>
-          {(search || activeLevel !== 'All') && (
-            <button
-              onClick={() => {
-                setSearch('')
-                setActiveLevel('All')
-              }}
-              className="text-sm border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg border px-4 py-2 font-sans transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              {tCommon('clearFilters')}
-            </button>
-          )}
-        </div>
-      )}
     </div>
   )
 }

@@ -3,6 +3,8 @@
 .git
 data/**
 server-data/**
+work/**
+empower/**
 backup/**
 frontend/node_modules
 frontend/.next
@@ -10,3 +12,7 @@ frontend/.next
 **/.pytest_cache
 **/.mypy_cache
 **/.ruff_cache
+
+assets/MP4/**
+chrome-extension/**
+frontend/.next-*/**

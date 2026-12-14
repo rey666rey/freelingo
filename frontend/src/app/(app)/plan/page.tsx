@@ -1,554 +1,217 @@
 'use client'
-
-import { useState, useEffect, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
-import { PageLoading } from '@/components/ui/page-loading'
-import { apiFetch } from '@/lib/api'
-import { getCurriculumUnits, type CurriculumUnit } from '@/data/curriculum'
-import { useLanguageStore } from '@/store/language'
-import UnitCard from '@/components/plan/UnitCard'
-import UnitDrawer from '@/components/plan/UnitDrawer'
-import {
-  AuthoredRoadmap,
-  type RoadmapUnit,
-} from '@/components/plan/AuthoredRoadmap'
-import LevelTestBanner from '@/components/plan/LevelTestBanner'
-import NoPlanBanner from '@/components/plan/NoPlanBanner'
-import EmpowerPlanActions from '@/components/plan/EmpowerPlanActions'
-import type { CEFRLevel } from '@/data/grammar'
-import {
-  getRoadmapCurrentUnitId,
-  getUnitRoadmapAction,
-  type RoadmapLessonAction,
-} from '@/lib/plan-roadmap'
-
-// ── Types ──────────────────────────────────────────────────────────────────────
-
-interface PendingLesson {
-  id: number
-  title: string
-  lesson_type: string
-  week_number: number
-  day_number: number
+import { useEffect, useState } from 'react'
+import { ChevronRight, Map, List, LocateFixed, ArrowRight } from 'lucide-react'
+import { useCourse, type Course } from '@/linger/course'
+import { LessonLink, Bar } from '@/linger/Board'
+export default function Plan() {
+  const { course, message } = useCourse()
+  return course ? <Roadmap {...course} /> : <p>{message}</p>
 }
-
-interface PlanLesson extends PendingLesson {
-  unit_id: string | null
-  is_completed: boolean
-}
-
-interface TodayLesson {
-  id: number | null
-  title: string
-  lesson_type: string
-  week: number
-  day: number
-  unit_id?: string
-  is_completed?: boolean
-}
-
-interface Lesson {
-  id: number | null
-  title: string
-  lesson_type: string
-  week: number
-  day: number
-  unit_id?: string
-  block_id?: string
-  short_title?: string
-  completed?: boolean
-  action?: RoadmapLessonAction
-}
-
-interface StudyPlan {
-  id: number
-  cefr_level: string
-  duration_weeks: number
-  days_per_week: number
-  current_unit: string
-  progress_day: number
-  completion_test_taken: boolean
-  completion_test_score: number | null
-  completion_test_recommendation: string | null
-  generated_plan: {
-    roadmap_units?: RoadmapUnit[]
-    weekly_plan: {
-      week: number
-      days: {
-        day: number
-        title: string
-        lesson_type: string
-        unit_id: string
-        block_id?: string
-        short_title?: string
-      }[]
-    }[]
-  }
-}
-
-interface CompetencyMap {
-  [unitId: string]: number // 0–1
-}
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function flattenLessons(plan: StudyPlan): Lesson[] {
-  const result: Lesson[] = []
-  for (const week of plan.generated_plan.weekly_plan) {
-    for (const day of week.days) {
-      result.push({
-        id: null,
-        title: day.title,
-        lesson_type: day.lesson_type,
-        week: week.week,
-        day: day.day,
-        unit_id: day.unit_id,
-        block_id: day.block_id,
-        short_title: day.short_title,
-        completed: false,
-      })
-    }
-  }
-  return result
-}
-
-function lessonsByUnit(lessons: Lesson[]): Record<string, Lesson[]> {
-  const map: Record<string, Lesson[]> = {}
-  for (const l of lessons) {
-    const key = l.unit_id ?? '__unassigned'
-    if (!map[key]) map[key] = []
-    map[key].push(l)
-  }
-  return map
-}
-
-function lessonKey(week: number, day: number, title: string): string {
-  return `${week}:${day}:${title}`
-}
-
-// ── Page ──────────────────────────────────────────────────────────────────────
-
-export default function PlanPage() {
-  const t = useTranslations('plan')
-  const router = useRouter()
-  const activeLanguage = useLanguageStore((s) => s.activeLanguage)
-  const activeLanguageCode = activeLanguage?.code
-  const langName = activeLanguage?.name ?? ''
-
-  const [plan, setPlan] = useState<StudyPlan | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [competencies, setCompetencies] = useState<CompetencyMap>({})
-  const [activeDrawer, setActiveDrawer] = useState<CurriculumUnit | null>(null)
-  const [activeLessonId, setActiveLessonId] = useState<number | null>(null)
-  const [activeUnitId, setActiveUnitId] = useState<string | null>(null)
-  const [pendingLessons, setPendingLessons] = useState<PendingLesson[]>([])
-  const [lessonStates, setLessonStates] = useState<
-    Record<string, Pick<Lesson, 'id' | 'completed' | 'action'>>
-  >({})
-  const [units, setUnits] = useState<CurriculumUnit[]>([])
-
-  const loadPlan = useCallback(async () => {
-    setLoading(true)
-    setError('')
-    setActiveLessonId(null)
-    setActiveUnitId(null)
-    setUnits([])
-    try {
-      const compPromise = apiFetch('/api/progress/competencies').catch(
-        () => null
-      )
-      const todayPromise = apiFetch('/api/study-plan/today').catch(() => null)
-      const pendingPromise = apiFetch('/api/study-plan/pending-lessons').catch(
-        () => null
-      )
-      const lessonsPromise = apiFetch('/api/study-plan/lessons').catch(
-        () => null
-      )
-      const planRes = await apiFetch('/api/study-plan/current')
-
-      if (!planRes.ok) {
-        if (planRes.status === 404) {
-          router.push('/assessment')
-          return
-        }
-        throw new Error(`Failed to load plan (${planRes.status})`)
-      }
-
-      const planData = (await planRes.json()) as StudyPlan | null
-      setPlan(planData)
-      if (!planData) return
-
-      const [loadedUnits, compRes, pendingRes, lessonsRes] = await Promise.all([
-        activeLanguageCode && !planData.generated_plan.roadmap_units?.length
-          ? getCurriculumUnits(planData.cefr_level, activeLanguageCode).catch(
-              () => []
-            )
-          : Promise.resolve([]),
-        compPromise,
-        pendingPromise,
-        lessonsPromise,
-      ])
-      setUnits(loadedUnits)
-
-      if (compRes?.ok) {
-        const compData = await compRes.json()
-        // Backend returns [{unit_id, score}, ...] or Record<string, number>
-        if (Array.isArray(compData)) {
-          const map: CompetencyMap = {}
-          for (const item of compData as { unit_id: string; score: number }[]) {
-            map[item.unit_id] = item.score
-          }
-          setCompetencies(map)
-        } else {
-          setCompetencies(compData as CompetencyMap)
-        }
-      }
-
-      const states: Record<
-        string,
-        Pick<Lesson, 'id' | 'completed' | 'action'>
-      > = {}
-
-      if (lessonsRes?.ok) {
-        const generatedLessons = (await lessonsRes.json()) as PlanLesson[]
-        for (const lesson of generatedLessons) {
-          states[
-            lessonKey(lesson.week_number, lesson.day_number, lesson.title)
-          ] = {
-            id: lesson.id,
-            completed: lesson.is_completed,
-            action: lesson.is_completed ? 'review' : undefined,
-          }
-        }
-      }
-
-      if (pendingRes?.ok) {
-        const pendingData = (await pendingRes.json()) as PendingLesson[]
-        setPendingLessons(pendingData)
-        for (const lesson of pendingData) {
-          states[
-            lessonKey(lesson.week_number, lesson.day_number, lesson.title)
-          ] = {
-            id: lesson.id,
-            completed: false,
-            action: 'continue',
-          }
-        }
-      }
-
-      const week = Math.floor(planData.progress_day / planData.days_per_week) + 1
-      const day = (planData.progress_day % planData.days_per_week) + 1
-      const scheduledLesson = flattenLessons(planData).find(
-        (lesson) =>
-          lesson.week === week && lesson.day === day &&
-          !states[lessonKey(lesson.week, lesson.day, lesson.title)]?.completed
-      )
-      if (scheduledLesson) {
-        const scheduledState =
-          states[
-            lessonKey(
-              scheduledLesson.week,
-              scheduledLesson.day,
-              scheduledLesson.title
-            )
-          ]
-        setActiveUnitId(scheduledLesson.unit_id ?? null)
-        setActiveLessonId(
-          scheduledState?.completed ? null : (scheduledState?.id ?? null)
-        )
-      }
-
-      setLessonStates(states)
-      setLoading(false)
-
-      try {
-        const todayRes = await todayPromise
-        if (todayRes?.ok) {
-          const todayData = (await todayRes.json()) as {
-            lessons: TodayLesson[]
-          }
-          const nextLesson = todayData.lessons.find(
-            (lesson) => lesson.id != null && !lesson.is_completed
-          )
-          setActiveLessonId(nextLesson?.id ?? null)
-          setActiveUnitId(getRoadmapCurrentUnitId(todayData.lessons))
-          setLessonStates((current) => {
-            const updated = { ...current }
-            for (const lesson of todayData.lessons) {
-              if (lesson.id == null) continue
-              const key = lessonKey(lesson.week, lesson.day, lesson.title)
-              const pendingAction = updated[key]?.action
-              updated[key] = {
-                id: lesson.id,
-                completed: lesson.is_completed ?? false,
-                action: lesson.is_completed
-                  ? 'review'
-                  : pendingAction === 'continue'
-                    ? 'continue'
-                    : 'start',
-              }
-            }
-            return updated
-          })
-        }
-      } catch {
-        // The roadmap is already usable; a failed background refresh is non-fatal.
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load')
-    } finally {
-      setLoading(false)
-    }
-  }, [router, activeLanguageCode])
-
+function Roadmap({ units, rows, current }: Course) {
+  const here = units.findIndex((u) => u.id === current.unit_id)
+  const [chosen, set] = useState(here),
+    [expanded, expand] = useState(current.block_id)
+  const [catalog, mode] = useState(false),
+    [search, find] = useState('')
+  const unit = units[chosen],
+    list = rows.filter((l) => l.unit_id === unit.id)
+  const target = list.filter((l) => l.block_id === expanded)
+  const next =
+    target.find((l) => !l.is_completed) ||
+    target[0] ||
+    list.find((l) => !l.is_completed) ||
+    list[0]
   useEffect(() => {
-    void loadPlan()
-  }, [loadPlan])
-
-  if (loading) {
-    return <PageLoading />
-  }
-
-  if (error || !plan) {
-    return (
-      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
-        <EmpowerPlanActions />
-        <NoPlanBanner />
-      </div>
+    const params = new URLSearchParams(location.search)
+    const i = units.findIndex((u) => u.number === Number(params.get('unit')))
+    if (i < 0) return
+    const b = params.get('block') || units[i].blocks[0].id
+    const l = rows.find((l) => l.unit_id === units[i].id && l.block_id === b)
+    if (l && params.has('start')) location.replace('/lesson/' + l.id)
+    set(i)
+    expand(b)
+  }, [units, rows])
+  function select(i: number, b?: string) {
+    set(i)
+    expand(
+      b ||
+        rows.find((l) => l.unit_id === units[i].id && !l.is_completed)
+          ?.block_id ||
+        units[i].blocks[0].id
     )
+    if (innerWidth < 900)
+      document.getElementById('unit')?.scrollIntoView({ behavior: 'smooth' })
   }
-
-  const level = plan.cefr_level as CEFRLevel
-  const allLessons = flattenLessons(plan).map((lesson) => ({
-    ...lesson,
-    ...lessonStates[lessonKey(lesson.week, lesson.day, lesson.title)],
-  }))
-  const byUnit = lessonsByUnit(allLessons)
-  const authoredUnits = plan.generated_plan.roadmap_units ?? []
-  const currentUnitId = activeUnitId
-
-  const allUnitsCompleted =
-    units.length > 0 && units.every((u) => (competencies[u.id] ?? 0) >= 0.8)
-
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
-      <EmpowerPlanActions />
-      {/* ── Header ── */}
-      <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
-        <div className="border-fl-border flex items-center gap-2 border-b px-6 py-4">
-          <span className="text-fl-label text-fl-muted-3">●</span>
-          <span className="text-fl-label text-fl-muted-2 font-sans">
-            {t('learningRoadmap')}
-          </span>
+    <>
+      <div className="course">
+        <div>
+          <strong>Empower A1 Starter</strong>
+          <small>
+            {rows.filter((l) => l.is_completed).length} из {rows.length} уроков
+            · {units.length} юнитов
+          </small>
         </div>
-        <div className="flex flex-wrap items-center gap-4 px-6 py-4">
-          <div>
-            <p className="text-fl-hint text-fl-muted-3 font-sans">
-              {langName ? `${langName} — ${t('level')}` : t('level')}
-            </p>
-            <p className="text-fl-fg font-sans text-2xl font-medium tracking-widest">
-              {level}
-            </p>
-          </div>
-          <div className="bg-fl-border h-8 w-px" />
-          <div>
-            <p className="text-fl-hint text-fl-muted-3 font-sans">
-              {t('duration')}
-            </p>
-            <p className="text-fl-body text-fl-muted-1 font-sans">
-              {t('durationDetail', {
-                weeks: plan.duration_weeks,
-                days: plan.days_per_week,
-              })}
-            </p>
-          </div>
-          <div className="bg-fl-border h-8 w-px" />
-          <div>
-            <p className="text-fl-hint text-fl-muted-3 font-sans">
-              {t('unitsLabel')}
-            </p>
-            <p className="text-fl-body text-fl-muted-1 font-sans">
-              {authoredUnits.length || units.length}
-            </p>
-          </div>
+        <a href="/progress">Мой прогресс →</a>
+      </div>
+      <div className="between toolbar">
+        <div className="modes">
+          <button aria-pressed={!catalog} onClick={() => mode(false)}>
+            <Map className="icon" />
+            Карта
+          </button>
+          <button aria-pressed={catalog} onClick={() => mode(true)}>
+            <List className="icon" />
+            Список
+          </button>
         </div>
+        <button className="link" onClick={() => select(here, current.block_id)}>
+          <LocateFixed size={18} />К уроку
+        </button>
       </div>
-
-      {/* ── Unit list ── */}
-      {authoredUnits.length > 0 ? (
-        <AuthoredRoadmap
-          units={authoredUnits}
-          lessons={allLessons}
-          activeLessonId={activeLessonId}
-          language={activeLanguageCode ?? ''}
-          level={level}
-        />
-      ) : (
-      <div className="space-y-3">
-        {units.length === 0 && (
-          <div className="border-fl-border bg-fl-surface space-y-3 rounded-xl border px-6 py-10 text-center">
-            <p className="text-fl-muted-3 font-sans text-xs">
-              {t('noUnitsForLevel', { level })}
-            </p>
-            <p className="text-fl-label text-fl-muted-4 font-sans">
-              {t('noUnitsDesc')}
-            </p>
-          </div>
-        )}
-        {units.map((unit, i) => {
-          const unitLessons = byUnit[unit.id] ?? []
-          const completedLessons = unitLessons.filter((l) => l.completed).length
-          const isActive = unit.id === currentUnitId
-          const unitComp = competencies[unit.id] ?? 0
-          const isCompleted =
-            unitComp >= 0.8 ||
-            (completedLessons > 0 && completedLessons === unitLessons.length)
-          const lessonAction = getUnitRoadmapAction(unitLessons, unitComp)
-
-          // A unit is locked if its prerequisite is not completed
-          const prereqUnit = unit.prerequisite_unit
-          const prereqCompleted = prereqUnit
-            ? (competencies[prereqUnit] ?? 0) >= 0.8
-            : true
-          const isLocked =
-            !isActive && !isCompleted && !prereqCompleted && i > 0
-
-          return (
-            <UnitCard
-              key={unit.id}
-              title={unit.title}
-              index={i}
-              lessonCount={unitLessons.length || unit.lesson_types.length}
-              grammarCount={unit.grammar_points.length}
-              competency={unitComp}
-              status={{
-                completed: isCompleted,
-                active: isActive,
-                locked: isLocked,
-                isLevelTest: false,
-              }}
-              onClick={() => setActiveDrawer(unit)}
-              onStartLesson={
-                isActive && activeLessonId != null
-                  ? () => router.push(`/lesson/${activeLessonId}`)
-                  : undefined
-              }
-              lessonAction={lessonAction}
-            />
-          )
-        })}
-
-        {/* Level test pseudo-unit */}
-        {units.length > 0 && (
-          <UnitCard
-            title={t('completionTestTitle', { level })}
-            index={units.length}
-            lessonCount={1}
-            grammarCount={0}
-            competency={
-              plan.completion_test_score != null
-                ? plan.completion_test_score
-                : 0
-            }
-            status={{
-              completed: plan.completion_test_taken,
-              active: allUnitsCompleted && !plan.completion_test_taken,
-              locked: !allUnitsCompleted,
-              isLevelTest: true,
-            }}
-            onClick={() => {
-              if (allUnitsCompleted && !plan.completion_test_taken) {
-                router.push(`/assessment/level-test?plan=${plan.id}`)
-              }
-            }}
-          />
-        )}
-      </div>
-      )}
-
-      {/* ── Pending lessons ── */}
-      {authoredUnits.length === 0 && pendingLessons.length > 0 && (
-        <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
-          <div className="border-fl-border space-y-2 border-b px-6 py-4">
-            <div className="flex items-center gap-2">
-              <span className="text-fl-label text-fl-muted-3">●</span>
-              <span className="text-fl-label text-fl-muted-2 font-sans">
-                {pendingLessons.length} {t('pendingLessons')}
-              </span>
-            </div>
-            <p className="text-fl-caption text-fl-muted-1 font-sans">
-              {t('pendingReassurance')}
-            </p>
-          </div>
-          <div className="divide-fl-border divide-y">
-            {pendingLessons.map((lesson) => (
-              <div
-                key={lesson.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-6 py-3"
-              >
-                <div>
-                  <p className="text-fl-fg font-sans text-xs">{lesson.title}</p>
-                  <p className="text-fl-hint text-fl-muted-3 mt-0.5 font-sans">
-                    W{lesson.week_number} D{lesson.day_number} ·{' '}
-                    {lesson.lesson_type}
-                  </p>
-                </div>
-                <button
-                  onClick={() => router.push(`/lesson/${lesson.id}`)}
-                  className="bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground focus-visible:outline-fl-fg rounded-lg px-3 py-1 font-sans text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-                >
-                  {t('resume')}
-                </button>
+      <div className="layout">
+        <div className="left">
+          {catalog ? (
+            <div id="catalog">
+              <input
+                id="find"
+                placeholder="Найти юнит или урок"
+                value={search}
+                onChange={(e) => find(e.target.value)}
+              />
+              <div id="results">
+                {units.map((u, i) => {
+                  const b = u.blocks.find((b) =>
+                    [
+                      'unit',
+                      u.number,
+                      u.title,
+                      b.label,
+                      b.title,
+                      ...rows
+                        .filter(
+                          (l) => l.unit_id === u.id && l.block_id === b.id
+                        )
+                        .map((l) => l.title),
+                    ]
+                      .join(' ')
+                      .toLowerCase()
+                      .includes(search.trim().toLowerCase())
+                  )
+                  return b ? (
+                    <button
+                      key={u.id}
+                      className={'item ' + (here === i ? 'active' : '')}
+                      aria-pressed={i === chosen}
+                      onClick={() => select(i, search ? b.id : undefined)}
+                    >
+                      <span>
+                        {u.number}. {u.title}
+                        <small>
+                          {u.blocks.map((b) => b.label || 'Review').join(' · ')}
+                        </small>
+                      </span>
+                      <ChevronRight />
+                    </button>
+                  ) : null
+                })}
               </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── Level test banner ── */}
-      {allUnitsCompleted && !plan.completion_test_taken && (
-        <LevelTestBanner planId={plan.id} level={level} />
-      )}
-
-      {/* ── Completion test result ── */}
-      {plan.completion_test_taken && (
-        <div className="border-fl-border bg-fl-surface space-y-2 rounded-xl border px-6 py-4">
-          <p className="text-fl-hint text-fl-muted-3 font-sans">
-            {t('levelTestResult')}
-          </p>
-          <p className="text-fl-body text-fl-fg font-sans">
-            {t('testScore')}{' '}
-            <span className="font-medium">
-              {plan.completion_test_score != null
-                ? `${Math.round(plan.completion_test_score * 100)}%`
-                : 'n/a'}
-            </span>
-          </p>
-          {plan.completion_test_recommendation && (
-            <p className="text-fl-label text-fl-muted-1 font-sans">
-              {plan.completion_test_recommendation}
-            </p>
+            </div>
+          ) : (
+            <div id="map">
+              <img src="/linger/map.svg" className="land" alt="" />
+              <div id="stops">
+                {units.map((u, i) => {
+                  const r = Math.floor(i / 3),
+                    c = r % 2 ? 2 - (i % 3) : i % 3
+                  const done = rows
+                    .filter((l) => l.unit_id === u.id)
+                    .every((l) => l.is_completed)
+                  return (
+                    <button
+                      key={u.id}
+                      className={
+                        'stop ' +
+                        (done ? 'done' : i === here ? 'active' : 'future')
+                      }
+                      style={{
+                        left: [17.5, 50, 82.5][c] + '%',
+                        top: [88, 287, 481, 672][r] / 7.88 + '%',
+                      }}
+                      aria-pressed={i === chosen}
+                      onClick={() => select(i)}
+                    >
+                      {u.number}
+                      <span className="name">{u.title}</span>
+                      {i === here && !done && (
+                        <span className="here">Ты здесь</span>
+                      )}
+                      {done && <span className="stamp">✓</span>}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           )}
         </div>
-      )}
-
-      {/* ── Active drawer ── */}
-      {activeDrawer && (
-        <UnitDrawer
-          unit={activeDrawer}
-          lessons={(byUnit[activeDrawer.id] ?? []).map((l) => ({
-            ...l,
-            completed: l.completed ?? false,
-          }))}
-          onClose={() => setActiveDrawer(null)}
-          onStartLesson={(lessonId) => {
-            setActiveDrawer(null)
-            router.push(`/lesson/${lessonId}`)
-          }}
-        />
-      )}
-    </div>
+        <div>
+          <section id="unit" className="panel detail">
+            <div className="between">
+              <span className="tag">
+                Unit {unit.number} из {units.length}
+              </span>
+              <small>
+                {list.filter((l) => l.is_completed).length} из {list.length}{' '}
+                пройдено
+              </small>
+            </div>
+            <h2>{unit.title}</h2>
+            <Bar rows={list} />
+            {next && (
+              <a href={'/lesson/' + next.id} className="btn wide">
+                {next.is_completed ? 'Повторить' : 'Начать'}{' '}
+                {next.block_id.toUpperCase()} <ArrowRight size={18} />
+              </a>
+            )}
+            {unit.blocks.map((b) => {
+              const lessons = list.filter((l) => l.block_id === b.id),
+                done = lessons.filter((l) => l.is_completed).length,
+                open = b.id === expanded
+              return (
+                <div key={b.id} className={'group ' + (open ? 'open' : '')}>
+                  <button
+                    className="fold"
+                    aria-expanded={open}
+                    onClick={() => expand(open ? '' : b.id)}
+                  >
+                    <span
+                      className={
+                        'code ' +
+                        (done === lessons.length
+                          ? 'past'
+                          : here === chosen && current.block_id === b.id
+                            ? 'now'
+                            : '')
+                      }
+                    >
+                      {b.label || 'Review'}
+                    </span>
+                    <span>{b.title || 'Повторение'}</span>
+                    <span className="score">
+                      {done}/{lessons.length}
+                    </span>
+                    <ChevronRight className="icon" />
+                  </button>
+                  {open &&
+                    lessons.map((l) => (
+                      <LessonLink key={l.id} lesson={l} current={current} />
+                    ))}
+                </div>
+              )
+            })}
+          </section>
+        </div>
+      </div>
+    </>
   )
 }

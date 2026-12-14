@@ -25,6 +25,9 @@ class ProgressResponse(BaseModel):
 
 class ProgressSummary(BaseModel):
     total_xp: int
+    course_xp: dict[str, int] = {}
+    unit_xp: dict[str, int] = {}
+    lesson_stars: dict[int, int] = {}
     current_streak: int
     total_lessons: int
     total_exercises: int

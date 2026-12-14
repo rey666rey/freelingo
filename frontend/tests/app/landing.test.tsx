@@ -1,6 +1,6 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 
 const { mockHas } = vi.hoisted(() => ({
   mockHas: vi.fn(),
@@ -10,121 +10,70 @@ vi.mock('next/headers', () => ({
   cookies: async () => ({ has: mockHas }),
 }))
 
-vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string) => key,
-}))
-
-vi.mock('next/link', () => ({
-  default: ({
-    href,
-    children,
-    ...props
-  }: React.AnchorHTMLAttributes<HTMLAnchorElement>) =>
-    React.createElement('a', { href, ...props }, children),
-}))
-
-vi.mock('@/components/billing/PricingSection', () => ({
-  default: () => null,
-}))
-
-vi.mock('@/components/ui/landing-faq', () => ({
-  LandingFAQ: () => null,
-}))
-
-vi.mock('@/components/ui/landing-nav', () => ({
-  LandingNav: () => null,
-}))
-
-vi.mock('@/components/ui/scroll-reveal', () => ({
-  ScrollReveal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}))
-
-vi.mock('@/components/ui/contact-button', () => ({
-  ContactButton: () => null,
-}))
-
-vi.mock('@/components/LanguageBubbles', () => ({
-  LanguageBubbles: () => null,
-}))
-
-vi.mock('@/components/reviews/LandingReviewsCarousel', () => ({
-  LandingReviewsCarousel: () => null,
-}))
-
-import Home from '@/app/page'
+import Landing from '@/app/page'
 
 beforeEach(() => {
   mockHas.mockReset().mockReturnValue(false)
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string) => {
-      const { pathname } = new URL(url)
-      if (pathname === '/api/config') {
-        return new Response(JSON.stringify({ stripe_enabled: false }))
-      }
-      if (pathname === '/api/reviews/public') {
-        return new Response(JSON.stringify([]))
-      }
-      throw new Error(`Unexpected fetch: ${url}`)
-    })
-  )
 })
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   cleanup()
-  vi.unstubAllGlobals()
 })
 
 describe('Landing Home', () => {
-  it('shows the static microdemo and preserves anonymous CTAs', async () => {
-    render(await Home())
+  it('only offers login on a private installation', async () => {
+    vi.stubEnv('ALLOW_REGISTRATION', 'false')
+    const { container } = render(await Landing())
+    expect(container.querySelector('a[href="/register"]')).toBeNull()
+    expect(screen.queryByText(/Войти как гость/)).toBeNull()
+    expect(screen.getAllByText('Войти в кабинет')[0].closest('a')).toHaveAttribute('href', '/login')
+  })
+  it('shows Linger hero, guest CTAs, and FAQ for anonymous visitors', async () => {
+    render(await Landing())
 
     expect(mockHas).toHaveBeenCalledWith('refresh_token')
-    const demo = screen.getByRole('region', { name: 'microDemo.title' })
-    expect(
-      within(demo).getByRole('heading', { name: 'microDemo.title', level: 2 })
-    ).toBeInTheDocument()
-
-    const phrases = demo.querySelectorAll('p[lang]')
-    expect(phrases).toHaveLength(3)
-    phrases.forEach((phrase) => {
-      expect(phrase).toHaveAttribute('lang', 'en-GB')
-    })
-    expect(
-      Array.from(phrases, (phrase) =>
-        phrase.textContent?.replace(/\s+/g, ' ').trim()
-      )
-    ).toEqual([
-      'What did you do yesterday?',
-      'Yesterday I go to the park.',
-      'Yesterday I went to the park.',
-    ])
-    expect(within(demo).queryByRole('button')).not.toBeInTheDocument()
-    expect(demo.querySelector('button, input')).toBeNull()
-    expect(screen.getByRole('link', { name: 'start' })).toHaveAttribute(
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      /Английский.*с огоньком!/
+    )
+    expect(screen.getAllByRole('link', { name: /Начать учиться/ })[0]).toHaveAttribute(
       'href',
       '/register'
     )
-    expect(screen.getByRole('link', { name: /howItWorks/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Войти' })).toHaveAttribute(
       'href',
-      '#features'
+      '/login'
     )
+    expect(
+      screen.getByRole('button', { name: /Войти как гость/ })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Попробовать урок 3C/ })
+    ).toBeInTheDocument()
+    expect(screen.getByText('Можно начать с нуля?')).toBeInTheDocument()
   })
 
-  it('preserves the dashboard CTA for authenticated visitors', async () => {
+  it('shows cabinet and course CTAs for authenticated visitors', async () => {
     mockHas.mockImplementation((name: string) => name === 'refresh_token')
 
-    render(await Home())
+    render(await Landing())
 
     expect(mockHas).toHaveBeenCalledWith('refresh_token')
-    expect(screen.getByRole('link', { name: 'dashboard' })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: /Продолжить/ })[0]).toHaveAttribute(
       'href',
       '/dashboard'
     )
-    expect(screen.queryByRole('link', { name: 'start' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /howItWorks/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Мой кабинет' })).toHaveAttribute(
       'href',
-      '#features'
+      '/dashboard'
     )
+    expect(screen.getByRole('link', { name: /Карта курса/ })).toHaveAttribute(
+      'href',
+      '/plan'
+    )
+    expect(
+      screen.getByRole('link', { name: 'Перейти к уроку 3C' })
+    ).toHaveAttribute('href', '/plan?unit=3&block=3c')
+    expect(screen.queryByRole('button', { name: /Войти как гость/ })).toBeNull()
   })
 })

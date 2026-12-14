@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.empower_xp import journey
 from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.core.limiter import limiter
@@ -67,9 +68,13 @@ async def get_summary(
     db: AsyncSession = Depends(get_db),
 ):
     plan = await _get_active_plan_or_none(db, current_user.id)
+    path = await journey(db, current_user.id)
+    rewards = path.plans.get(plan.id) if plan else None
+    xp_info = dict(course_xp=path.levels, unit_xp=rewards.units if rewards else {},
+                   lesson_stars={k: v["stars"] for k, v in rewards.lessons.items()} if rewards else {})
     if plan is None:
         return ProgressSummary(
-            total_xp=0,
+            total_xp=path.total, **xp_info,
             current_streak=0,
             total_lessons=0,
             total_exercises=0,
@@ -89,7 +94,7 @@ async def get_summary(
 
     if not all_entries:
         return ProgressSummary(
-            total_xp=0,
+            total_xp=path.total, **xp_info,
             current_streak=0,
             total_lessons=0,
             total_exercises=0,
@@ -102,7 +107,7 @@ async def get_summary(
             vocabulary_progress=round(vocabulary_progress, 2),
         )
 
-    total_xp = sum(e.xp_earned for e in all_entries)
+    total_xp = path.total if path.plans else sum(e.xp_earned for e in all_entries)
     total_lessons = sum(e.lessons_completed for e in all_entries)
     total_exercises = sum(e.exercises_total for e in all_entries)
     exercises_correct = sum(e.exercises_correct for e in all_entries)
@@ -111,7 +116,7 @@ async def get_summary(
     latest_skills = all_entries[0].skills if all_entries else {}
 
     return ProgressSummary(
-        total_xp=total_xp,
+        total_xp=total_xp, **xp_info,
         current_streak=all_entries[0].streak_day,
         total_lessons=total_lessons,
         total_exercises=total_exercises,
@@ -143,7 +148,12 @@ async def get_history(
         .limit(90)
     )
     entries = result.scalars().all()
-    return ProgressHistoryResponse(entries=entries)
+    history = ProgressHistoryResponse(entries=entries)
+    rewards = (await journey(db, current_user.id)).plans.get(plan.id)
+    if rewards:
+        for entry in history.entries:
+            entry.xp_earned = rewards.daily.get(entry.date, 0)
+    return history
 
 
 @router.get("/competencies", response_model=list)

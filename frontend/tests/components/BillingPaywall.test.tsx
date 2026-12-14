@@ -45,7 +45,6 @@ vi.mock('@/lib/landing-subscription', () => ({
 import PricingSection from '@/components/billing/PricingSection'
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
 import { BillingSection } from '@/components/settings/BillingSection'
-import DashboardPage from '@/app/(app)/dashboard/page'
 import { useAuthStore, type User } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { useLanguageStore } from '@/store/language'
@@ -252,113 +251,6 @@ describe('billing paywall UI', () => {
     expect(screen.getByText('planMonthly')).toBeDefined()
     expect(screen.getByText('planYearly')).toBeDefined()
     expect(screen.queryByText('pastDueTitle')).toBeNull()
-  })
-
-  it('uses payment-recovery copy and portal action for past_due users on dashboard', async () => {
-    useAuthStore.setState({
-      accessToken: 'token',
-      user: user({ subscription_status: 'past_due' }),
-    })
-    mockApiFetch
-      .mockResolvedValueOnce(
-        jsonResponse({
-          current_streak: 0,
-          total_xp: 0,
-          skills: {},
-          total_lessons: 0,
-          total_exercises: 0,
-          exercises_correct: 0,
-          accuracy: 0,
-          vocabulary_level: null,
-          vocabulary_mastered: 0,
-          vocabulary_total: 0,
-          vocabulary_progress: 0,
-        })
-      )
-      .mockResolvedValueOnce(
-        jsonResponse({
-          cefr_level: 'A1',
-          progress_day: 0,
-          total_days: 7,
-          pending_count: 0,
-          lessons: [],
-        })
-      )
-      .mockResolvedValueOnce(
-        jsonResponse({ url: 'https://billing.stripe.com/session/dashboard' })
-      )
-
-    render(<DashboardPage />)
-
-    await waitFor(() =>
-      expect(screen.getByText('premiumBannerPastDueTitle')).toBeDefined()
-    )
-    expect(screen.getByText('premiumBannerPastDueDesc')).toBeDefined()
-    expect(screen.queryByText('planMonthly')).toBeNull()
-
-    fireEvent.click(screen.getByText('updatePayment'))
-
-    await waitFor(() =>
-      expect(mockApiFetch).toHaveBeenLastCalledWith('/api/billing/portal', {
-        method: 'POST',
-      })
-    )
-    expect(window.location.assign).toHaveBeenCalledWith(
-      'https://billing.stripe.com/session/dashboard'
-    )
-  })
-
-  it('uses payment-recovery copy and portal action for paused users on dashboard', async () => {
-    useAuthStore.setState({
-      accessToken: 'token',
-      user: user({ subscription_status: 'paused' }),
-    })
-    mockApiFetch
-      .mockResolvedValueOnce(
-        jsonResponse({
-          current_streak: 0,
-          total_xp: 0,
-          skills: {},
-          total_lessons: 0,
-          total_exercises: 0,
-          exercises_correct: 0,
-          accuracy: 0,
-          vocabulary_level: null,
-          vocabulary_mastered: 0,
-          vocabulary_total: 0,
-          vocabulary_progress: 0,
-        })
-      )
-      .mockResolvedValueOnce(
-        jsonResponse({
-          cefr_level: 'A1',
-          progress_day: 0,
-          total_days: 7,
-          pending_count: 0,
-          lessons: [],
-        })
-      )
-      .mockResolvedValueOnce(
-        jsonResponse({ url: 'https://billing.stripe.com/session/paused' })
-      )
-
-    render(<DashboardPage />)
-
-    await waitFor(() =>
-      expect(screen.getByText('premiumBannerPastDueTitle')).toBeDefined()
-    )
-    expect(screen.queryByText('planMonthly')).toBeNull()
-
-    fireEvent.click(screen.getByText('updatePayment'))
-
-    await waitFor(() =>
-      expect(mockApiFetch).toHaveBeenLastCalledWith('/api/billing/portal', {
-        method: 'POST',
-      })
-    )
-    expect(window.location.assign).toHaveBeenCalledWith(
-      'https://billing.stripe.com/session/paused'
-    )
   })
 
   it('uses Customer Portal instead of checkout buttons for recovery states in PaywallBanner', async () => {

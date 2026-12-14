@@ -77,7 +77,7 @@ function VocabularySetDetail({ params }: PageProps) {
         if (!r.ok) throw new Error('not found')
         return r.json()
       })
-      .then((d: { set: VocabularySet }) => setVocabSet(d.set))
+      .then((d: { set: VocabularySet }) => setVocabSet(d.set.id.startsWith("empower_a1_")?d.set:null))
       .catch(() => setVocabSet(null))
       .finally(() => setLoading(false))
   }, [setId, activeLanguage?.code])
@@ -199,7 +199,7 @@ function VocabularySetDetail({ params }: PageProps) {
               {vocabSet.level}
             </span>
             <span className="border-fl-border text-sm text-fl-muted-3 border px-2 py-0.5 font-sans rounded-md">
-              {vocabSet.unit_ref}
+              Unit {vocabSet.unit_ref.split('-').pop()}
             </span>
           </div>
           <h1 className="text-fl-fg font-sans text-xl font-semibold tracking-tight">

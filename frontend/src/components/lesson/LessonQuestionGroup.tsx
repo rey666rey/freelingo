@@ -29,6 +29,7 @@ interface GroupQuestion {
 }
 
 interface Props {
+  xpValues?: Record<number,number>
   activity?: LessonActivity
   questions: GroupQuestion[]
   categories: string[]
@@ -53,6 +54,7 @@ const primaryButton =
   'bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg px-5 py-2.5 font-sans text-sm font-medium transition-colors disabled:opacity-50'
 
 export function LessonQuestionGroup({
+  xpValues,
   activity,
   questions,
   categories,
@@ -122,7 +124,8 @@ export function LessonQuestionGroup({
   }
 
   return (
-    <section className="border-fl-border bg-fl-surface space-y-5 rounded-xl border p-5 sm:p-6">
+    <section className={activity&&!spellingGrid?'task splitTask':'task'}>
+      <div className="material space-y-4">
       <header className="space-y-1">
         {categories.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
@@ -181,6 +184,8 @@ export function LessonQuestionGroup({
         </p>
       )}
 
+      </div>
+      <div className="questions space-y-5">
       <ol className={spellingGrid ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'space-y-5'}>
         {questions.map((question, index) => {
           const evaluated = showResults && question.score != null
@@ -299,9 +304,9 @@ export function LessonQuestionGroup({
                       {question.feedback || tLesson(correct ? 'correct' : 'incorrect')}
                     </p>
                   )}
-                  {!review && (
-                    <p className="text-fl-success text-xs font-medium">
-                      {tLesson('xpEarned', { xp: correct ? 5 : 1 })}
+                  {!review && xpValues?.[question.id] && (
+                    <p className="earnedXp">
+                      {tLesson('xpEarned', { xp: xpValues[question.id] })}
                     </p>
                   )}
                   {canDiscuss && (
@@ -364,6 +369,7 @@ export function LessonQuestionGroup({
                 : tListening('submit')}
         </button>
       )}
+      </div>
     </section>
   )
 }

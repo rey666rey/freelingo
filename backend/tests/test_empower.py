@@ -118,3 +118,28 @@ async def test_video_playback_grant_supports_ranges_and_requires_a_live_session(
     assert (await client.get(url, headers={"Range": "bytes=0-1"})).content == b"01"
     await mock_redis.delete(f"empower:video:{ticket}")
     assert (await client.get(url)).status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_empower_progress_from_saved_answers(client, test_user, db_session, course_bundle):
+    from datetime import UTC, datetime
+
+    user, headers = test_user
+    await ensure_user_language(db_session, user.id, "en-GB")
+    await db_session.commit()
+    enrolled = await client.post("/api/empower/enroll", headers=headers)
+    plan_id = enrolled.json()["plan_id"]
+    lesson = await db_session.scalar(select(Lesson).where(Lesson.study_plan_id == plan_id))
+    row = await db_session.scalar(select(Exercise).where(Exercise.lesson_id == lesson.id))
+    complete = f"/api/lessons/{lesson.id}/complete"
+    denied = await client.post(complete, headers=headers)
+    assert denied.status_code == 409
+    row.answered_at = datetime.now(UTC).replace(tzinfo=None)
+    row.score = 1.0
+    await db_session.commit()
+    finished = await client.post(complete, headers=headers)
+    assert finished.status_code == 200
+    assert finished.json()["content"]["rewards"]["total"] == 12_000
+    summary = await client.get("/api/progress/summary", headers=headers)
+    assert summary.json()["course_xp"] == {"A1": 12_000}
+    assert summary.json()["lesson_stars"] == {str(lesson.id): 3}

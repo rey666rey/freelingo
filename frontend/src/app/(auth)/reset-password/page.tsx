@@ -4,7 +4,6 @@ import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Loader2 } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 
 function ResetPasswordContent() {
@@ -50,80 +49,67 @@ function ResetPasswordContent() {
   }
 
   return (
-    <div className="bg-fl-bg flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-10 flex flex-col items-center">
-          <h1 className="text-fl-fg font-code text-xl font-bold tracking-widest uppercase">
-            FreeLingo
-          </h1>
-        </div>
-
-        <div className="border-fl-border bg-fl-surface space-y-6 border p-8 rounded-xl">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-fl-muted-2">●</span>
-            <span className="text-sm text-fl-muted-2 font-sans">
-              {t('title')}
-            </span>
-          </div>
-
+    <div className="welcome sky">
+      <div className="wrap">
+        <header>
+          <Link href="/">
+            <img src="/linger/logo.png" alt="Linger" />
+          </Link>
+          <Link href="/login">← {t('backToLogin')}</Link>
+        </header>
+        <div className="sheet">
+          <h1>{t('title')}</h1>
           {done ? (
-            <p className="text-fl-muted-1 font-sans text-sm leading-relaxed">
-              {t('success')}
-            </p>
+            <p>{t('success')}</p>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit}>
               {!token && (
-                <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-sans text-sm rounded-xl">
+                <p role="alert" className="error">
                   {t('missingToken')}
-                </div>
+                </p>
               )}
+              <label>
+                {t('newPassword')}
+                <input
+                  type="password"
+                  placeholder={t('newPassword')}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+              </label>
+              <label>
+                {t('confirmPassword')}
+                <input
+                  type="password"
+                  placeholder={t('confirmPassword')}
+                  required
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  autoComplete="new-password"
+                />
+              </label>
               {error && (
-                <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-sans text-sm rounded-xl">
-                  ✕ {error}
-                </div>
+                <p role="alert" className="error">
+                  {error}
+                </p>
               )}
-              <input
-                type="password"
-                placeholder={t('newPassword')}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
-                className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 w-full border px-4 py-3 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
-              />
-              <input
-                type="password"
-                placeholder={t('confirmPassword')}
-                required
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                autoComplete="new-password"
-                className="bg-fl-bg border-fl-border text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 w-full border px-4 py-3 font-sans text-sm transition-colors focus:outline-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background min-w-0"
-              />
               <button
                 type="submit"
                 disabled={loading || !token}
-                className="w-full py-3 font-sans text-sm font-bold transition-colors disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground active:bg-primary-hover active:text-primary-hover-foreground rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="btn primary"
               >
-                {loading ? (
-                  <>
-                    <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />
-                    {t('saving')}
-                  </>
-                ) : (
-                  t('submit')
-                )}
+                {loading ? t('saving') : t('submit')}
               </button>
-              <Link
-                href="/login"
-                className="text-fl-muted-2 hover:text-fl-muted-2 block text-center font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
+              <Link href="/login" className="switch">
                 {t('backToLogin')}
               </Link>
             </form>
           )}
         </div>
       </div>
+      <img className="clouds" src="/linger/clouds.svg" alt="" />
     </div>
   )
 }

@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.empower_xp import journey
 from app.models.competency import UserCompetency
 from app.models.progress import Progress
 
@@ -75,6 +76,12 @@ async def update_daily_progress(
 
     if xp > 0:
         entry.xp_earned += xp
+
+    if study_plan_id and (lesson_completed or exercise_correct is not None or flashcard_reviewed or xp):
+        await db.flush()
+        rewards = (await journey(db, user_id)).plans.get(study_plan_id)
+        if rewards:
+            entry.xp_earned = rewards.daily.get(today, 0)
 
     if skill and skill_score is not None:
         skills = dict(entry.skills or {})

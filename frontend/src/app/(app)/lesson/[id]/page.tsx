@@ -1,5 +1,7 @@
 'use client'
 
+import {RewardCard} from '@/linger/Growth'
+import type {Rewards} from '@/linger/rank'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -9,7 +11,6 @@ import { apiFetch } from '@/lib/api'
 import { useProgressStore } from '@/store/progress'
 import { useLanguageStore } from '@/store/language'
 import { useAuthStore, isSubscribed, isFreemiumTrialActive } from '@/store/auth'
-import { getGrammarTopics, type GrammarTopic } from '@/data/grammar'
 import { AudioPlayer } from '@/components/ui/AudioPlayer'
 import { DialogueAudioPlayer } from '@/components/ui/dialogue-audio-player'
 import { VoiceRecorder } from '@/components/ui/VoiceRecorder'
@@ -144,11 +145,12 @@ function getActivityBlocks(
           exercise.exercise_type === 'fill_blank' &&
           exercise.question.includes('___')
         )) ||
-      (!activity && lesson?.lesson_type !== 'listening')
+      (!activity && !multipleChoice && lesson?.lesson_type !== 'listening')
     ) {
       break
     }
     const last = blocks.at(-1)
+    if (last && (last.activity !== activity || (!activity && last.questions.length >= 4))) break
     if (last && last.activity === activity) {
       last.questions.push(exercise)
     } else {
@@ -195,12 +197,13 @@ function LessonSession({ id }: { id: string }) {
   const [currentExercise, setCurrentExercise] = useState(0)
   const [answer, setAnswer] = useState('')
   const [evaluating, setEvaluating] = useState(false)
+  const rewards = lesson?.content?.rewards as Rewards | undefined
+  const [receipt, setReceipt] = useState<Rewards>()
   const [completed, setCompleted] = useState(false)
   const [dayComplete, setDayComplete] = useState(false)
   const [reviewPromptOpen, setReviewPromptOpen] = useState(false)
   const [progressDayAtStart, setProgressDayAtStart] = useState(-1)
   const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(null)
-  const [grammarTopics, setGrammarTopics] = useState<GrammarTopic[]>([])
   const [remediationCorrectionIndex, setRemediationCorrectionIndex] = useState<
     number | null
   >(null)
@@ -209,12 +212,6 @@ function LessonSession({ id }: { id: string }) {
     useState<RemediationResult | null>(null)
   const [remediationLoading, setRemediationLoading] = useState(false)
   const [remediationError, setRemediationError] = useState(false)
-
-  useEffect(() => {
-    getGrammarTopics(activeLanguage?.code ?? 'en-GB')
-      .then(setGrammarTopics)
-      .catch(() => setGrammarTopics([]))
-  }, [activeLanguage?.code])
 
   useEffect(() => {
     if (stripeEnabled && !isSubscribed(user, stripeEnabled)) {
@@ -268,6 +265,18 @@ function LessonSession({ id }: { id: string }) {
       const data = await res.json()
       setLesson(data.lesson)
       setExercises(data.exercises)
+      // Reopen the first unfinished activity with its original material and numbering.
+      let cursor = 0
+      if (!data.lesson.is_completed) {
+        while (cursor < data.exercises.length) {
+          const group = getActivityBlocks(data.lesson, data.exercises, cursor)
+          const end = Math.max(cursor + 1, group.next)
+          if (end === data.exercises.length ||
+            data.exercises.slice(cursor, end).some((q: ExerciseItem) => q.score == null)) break
+          cursor = end
+        }
+      }
+      setCurrentExercise(cursor)
       setNativeExplanationOpen(
         data.lesson?.cefr_level === 'A1' || data.lesson?.cefr_level === 'A2'
       )
@@ -567,6 +576,7 @@ function LessonSession({ id }: { id: string }) {
   function nextExercise() {
     if (currentExercise < exercises.length - 1) {
       setCurrentExercise(currentExercise + 1)
+      window.scrollTo(0,0)
     }
   }
 
@@ -581,6 +591,8 @@ function LessonSession({ id }: { id: string }) {
         method: 'POST',
       })
       if (!res.ok) return
+      const saved = await res.json()
+      setReceipt(saved?.content?.rewards)
       if (
         !isSubscribed(user, stripeEnabled) &&
         !isFreemiumTrialActive(user, stripeEnabled)
@@ -664,9 +676,7 @@ function LessonSession({ id }: { id: string }) {
             <p className="text-fl-muted-1 mt-3 font-sans text-sm">
               {lesson?.title}
             </p>
-            <p className="text-fl-success mt-4 font-sans text-sm font-medium">
-              {t('xpEarned', { xp: 20 })}
-            </p>
+            {receipt && <RewardCard result={receipt} initial={rewards?.total ?? receipt.total}/>}
             {exercises.length > 0 && (
               <p className="text-fl-caption text-fl-muted-1 mt-4 font-sans">
                 {t('exerciseSummary', {
@@ -857,9 +867,6 @@ function LessonSession({ id }: { id: string }) {
     isEvaluated &&
     (exercise.score ?? 0) >= 0.5
 
-  const lessonCategories = [
-    ...new Set(exercises.flatMap(({ category }) => (category ? [category] : []))),
-  ]
   const categoryLabel = (category: ExerciseCategory) =>
     tPlan(`lessonTypes.${category}`)
 
@@ -870,63 +877,16 @@ function LessonSession({ id }: { id: string }) {
         className="lesson-translation-scope mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-8 sm:py-8"
       >
         {!isReview && <FreemiumQuotaBanner feature="lessons" />}
-        {/* Lesson header */}
-        <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
-          <div className="border-fl-border flex items-center justify-between border-b px-6 py-4">
-            <div className="flex items-center gap-2">
-              <span className="text-fl-label text-fl-muted-2">●</span>
-              <span className="text-fl-label text-fl-muted-2 font-sans">
-                {t('label')}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans">
-                {lesson?.cefr_level}
-              </span>
-              {lessonCategories.length > 0 ? (
-                <div className="flex flex-wrap justify-end gap-1.5">
-                  {lessonCategories.map((category) => (
-                    <span
-                      key={category}
-                      className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans"
-                    >
-                      {categoryLabel(category)}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <span className="text-fl-hint text-fl-muted-2 border-fl-border rounded-md border px-2 py-1 font-sans">
-                  {lesson?.lesson_type
-                    ? ((
-                        {
-                          grammar: tPlan('lessonTypes.grammar'),
-                          vocabulary: tPlan('lessonTypes.vocabulary'),
-                          reading: tPlan('lessonTypes.reading'),
-                          writing: tPlan('lessonTypes.writing'),
-                          listening: tPlan('lessonTypes.listening'),
-                          review: tPlan('lessonTypes.review'),
-                          level_test: tPlan('lessonTypes.level_test'),
-                        } as Record<string, string>
-                      )[lesson.lesson_type] ?? lesson.lesson_type)
-                    : ''}
-                </span>
-              )}
-              <button
-                onClick={() =>
-                  isReview ? router.push('/plan') : setShowExitConfirm(true)
-                }
-                className="text-fl-muted-3 hover:text-fl-fg ml-1 font-sans text-lg leading-none transition-colors"
-                aria-label={t('exit')}
-              >
-                ✕
-              </button>
-            </div>
+        <div className="lessonHead">
+          <div className="lessonTop">
+            <button type="button" aria-label={t('exit')} onClick={()=>isReview?router.push('/plan'):setShowExitConfirm(true)}>✕</button>
+            <div className="questionMeter" aria-label="Прогресс урока">{exercises.map((q,i)=><span key={q.id} className={q.score!=null?'answered':i>=currentExercise&&i<Math.max(grouped.next,currentExercise+1)?'activeQ':''}/>)}</div>
+            <b>{exercises.filter(q=>q.score!=null).length} / {exercises.length}</b>
+            <img width="42" src="/linger/cat1.svg" alt="Тигрокот"/>
           </div>
-          <div className="px-6 py-5">
+          <div className="introLesson">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-fl-fg font-sans text-base font-medium tracking-wide">
-                {lesson?.title}
-              </p>
+              <h1><span>{lesson?.title.split(' · ')[0]}</span>{lesson?.title.split(' · ').slice(1).join(' · ')}</h1>
               {isReview && nextLessonHref && (
                 <Link
                   href={nextLessonHref}
@@ -1248,6 +1208,7 @@ function LessonSession({ id }: { id: string }) {
             {grouped.blocks.map(({ activity, questions }) => (
               <LessonQuestionGroup
                 key={questions[0].id}
+                xpValues={rewards?.values}
                 activity={activity}
                 questions={questions}
                 categories={[...new Set(questions.flatMap(({ category }) =>
@@ -1278,7 +1239,7 @@ function LessonSession({ id }: { id: string }) {
                 {grouped.next < exercises.length ? (
                   <button
                     type="button"
-                    onClick={() => setCurrentExercise(grouped.next)}
+                    onClick={() => {setCurrentExercise(grouped.next);window.scrollTo(0,0)}}
                     className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 rounded-lg border px-6 py-2 font-sans text-sm"
                   >
                     {tCommon('next')} →
@@ -1915,10 +1876,10 @@ function LessonSession({ id }: { id: string }) {
                           : 'N/A'}
                       </span>
                     </div>
-                    {!isReview && (
-                      <span className="text-fl-success font-sans text-xs font-medium">
+                    {!isReview && rewards?.values[exercise.id] && (
+                      <span className="earnedXp">
                         {t('xpEarned', {
-                          xp: originalExerciseScore >= 0.5 ? 5 : 1,
+                          xp: rewards.values[exercise.id],
                         })}
                       </span>
                     )}
@@ -2029,33 +1990,6 @@ function LessonSession({ id }: { id: string }) {
           )
         })()}
 
-        {/* Related Grammar */}
-        {(() => {
-          const grammarRefs = (lesson?.content?.grammar_refs ?? []) as string[]
-          if (!grammarRefs.length) return null
-          return (
-            <div className="border-fl-border bg-fl-surface rounded-xl border p-5">
-              <p className="text-fl-label text-fl-muted-2 mb-3 font-sans">
-                {t('relatedGrammar')}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {grammarRefs.map((slug) => {
-                  const topic = grammarTopics.find((t) => t.slug === slug)
-                  if (!topic) return null
-                  return (
-                    <Link
-                      key={slug}
-                      href={`/grammar/${slug}`}
-                      className="border-fl-border text-fl-label text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg rounded-md border px-3 py-1.5 font-sans transition-colors"
-                    >
-                      ● {topic.title}
-                    </Link>
-                  )
-                })}
-              </div>
-            </div>
-          )
-        })()}
       </div>
 
       <ConfirmDialog
@@ -2064,7 +1998,7 @@ function LessonSession({ id }: { id: string }) {
         message={t('exitConfirmMessage')}
         confirmLabel={t('exit')}
         danger
-        onConfirm={() => router.push('/dashboard')}
+        onConfirm={() => router.push('/plan')}
         onCancel={() => setShowExitConfirm(false)}
       />
 

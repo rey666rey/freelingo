@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.empower_xp import journey
 from app.core.app_logger import get_logger
 from app.core.database import get_db
 from app.core.deps import get_current_user
@@ -95,7 +96,8 @@ async def _build_progress_info(
     )
     entries = entries_res.scalars().all()
 
-    total_xp = sum(e.xp_earned for e in entries)
+    path = await journey(db, user_id)
+    total_xp = path.total if plan_id in path.plans else sum(e.xp_earned for e in entries)
     current_streak = entries[0].streak_day if entries else 0
     lessons_completed = sum(e.lessons_completed for e in entries)
 

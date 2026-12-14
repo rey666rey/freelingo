@@ -1,16 +1,12 @@
 import { useTranslations } from 'next-intl'
 
-// This file is used by Next.js App Router as the Suspense fallback for the
-// entire (app) route group. It is shown on hard navigations before the client
-// bundle hydrates and the layout's own initializing state takes over.
 export default function AppLoading() {
   const t = useTranslations('common')
 
   return (
-    <div className="bg-fl-bg flex min-h-screen items-center justify-center">
-      <span className="text-fl-muted-2 animate-pulse font-sans text-xs">
-        ● {t('loading')}
-      </span>
+    <div className="waiting">
+      <img width="125" src="/linger/cat1.svg" alt="" />
+      <span>{t('loading')}</span>
     </div>
   )
 }

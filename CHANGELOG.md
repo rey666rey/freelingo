@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Linger brings the Empower dashboard, lesson map, progress and vocabulary together in a Russian interface.
+- Tigrocat grows with the learner. Earn XP from saved answers, completed lessons and completed units.
+- Private installations offer sign-in only when registration is disabled.
+
 ## [1.11.1] - 2026-12-06
 
 ### Fixed

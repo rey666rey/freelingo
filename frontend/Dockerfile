@@ -33,4 +33,5 @@ USER nextjs
 EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+ENV MASCOT_DIR=/app/assets/MP4
 CMD ["node", "frontend/server.js"]

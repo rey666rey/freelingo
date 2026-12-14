@@ -11,6 +11,8 @@
 # Local development files
 /data/
 /server-data/
+/work/
+/empower/
 
 # OS
 .DS_Store
@@ -25,3 +27,6 @@ dist/
 .coverage.*
 coverage.xml
 htmlcov/
+
+/assets/MP4/
+/chrome-extension/

@@ -165,3 +165,16 @@ recognition-language, and provider HTTP contracts belong to `services.instructio
 - `speech-services.instructions.md`: provider contracts.
 - `subscriptions-freemium.instructions.md`: billing/access configuration.
 - `testing.instructions.md`: CI and local validation workflows.
+
+## Linger production profile
+
+The server Compose file enables EMPOWER_ONLY for the backend. The legacy API groups and
+general English vocabulary catalogs remain available to deployments without this flag.
+The frontend reads ALLOW_REGISTRATION at runtime and defaults to closed registration in
+server Compose. The backend enforces registration policy.
+
+Keep the ten mascot videos in server-data/mascot, named 01-*.mp4 through 10-*.mp4.
+Mount them read-only at /app/assets/MP4 for the frontend. The /mascot route reads
+the authenticated progress summary and returns only the current level with private,
+no-store caching. Keep videos, course bundles, backups and local browser extension
+data outside the build context and Git.

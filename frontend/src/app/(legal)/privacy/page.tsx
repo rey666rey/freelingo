@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
 
@@ -13,13 +12,7 @@ export default function PrivacyPage() {
   const isFromSettings = from === 'settings'
   const isFromRegister = from === 'register'
   const isFromLanding = from === 'landing'
-  const backHref = isFromSettings
-    ? '/settings'
-    : isFromRegister
-      ? '/register'
-      : isFromLanding
-        ? '/'
-        : '/'
+  const backHref = isFromSettings ? '/settings' : isFromRegister ? '/register' : '/'
   const backLabel = isFromSettings
     ? t('linkBackSettings')
     : isFromRegister
@@ -53,122 +46,77 @@ export default function PrivacyPage() {
     t('s3i6'),
   ]
 
+  const headingStyle = {
+    fontSize: '18px',
+    fontWeight: 700,
+    textAlign: 'left' as const,
+    margin: '24px 0 8px',
+    lineHeight: 1.3,
+  }
+  const bodyStyle = { fontSize: '15px', lineHeight: 1.6, margin: '8px 0' }
+
   return (
     <div>
-      <div className="mb-10 flex flex-col items-center">
-        <Link href="/">
-          <Image
-            src="/logo.png"
-            alt="FreeLingo"
-            width={48}
-            height={48}
-            className="mb-3"
-          />
-        </Link>
-        <h1 className="text-fl-fg font-code text-xl font-bold tracking-widest uppercase">
-          FreeLingo
-        </h1>
-        <p className="text-sm text-fl-muted-2 mt-1 font-sans">
-          {tCommon('tagline')}
-        </p>
-      </div>
+      <h1 style={{ fontSize: '28px', marginBottom: '6px' }}>{t('pageTitle')}</h1>
+      <p style={{ fontSize: '14px', opacity: 0.75, marginBottom: '20px' }}>{t('updated')}</p>
 
-      <div className="border-fl-border bg-fl-surface space-y-8 border p-8 rounded-xl">
-        <div className="border-fl-border flex items-center gap-2 border-b pb-4">
-          <span className="text-sm text-fl-muted-2">●</span>
-          <span className="text-fl-muted-2 font-sans text-xs">
-            {t('pageTitle')}
-          </span>
-        </div>
+      <section>
+        <h2 style={headingStyle}>{t('s1Title')}</h2>
+        <p style={bodyStyle}>{t('s1Body')}</p>
+      </section>
 
-        <p className="text-sm text-fl-muted-2 font-sans">
-          {t('updated')}
-        </p>
+      <section>
+        <h2 style={headingStyle}>{t('s2Title')}</h2>
+        <p style={bodyStyle}>{t('s2Intro')}</p>
+        <ul style={{ paddingLeft: '18px', margin: '8px 0' }}>
+          {s2Items.map((item) => (
+            <li key={item} style={bodyStyle}>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <section className="space-y-3">
-          <h2 className="text-fl-fg font-sans text-lg font-semibold tracking-tight">
-            {t('s1Title')}
-          </h2>
-          <p className="text-fl-fg-2 font-sans text-sm leading-relaxed">
-            {t('s1Body')}
-          </p>
+      <section>
+        <h2 style={headingStyle}>{t('s3Title')}</h2>
+        <p style={bodyStyle}>{t('s3Intro')}</p>
+        <ul style={{ paddingLeft: '18px', margin: '8px 0' }}>
+          {s3Items.map((item) => (
+            <li key={item} style={bodyStyle}>
+              {item}
+            </li>
+          ))}
+        </ul>
+        <p style={bodyStyle}>{t('s3Footer')}</p>
+      </section>
+
+      {[
+        { title: t('s4Title'), body: t('s4Body') },
+        { title: t('s5Title'), body: t('s5Body') },
+        { title: t('s6Title'), body: t('s6Body') },
+        { title: t('s7Title'), body: t('s7Body') },
+        { title: t('s8Title'), body: t('s8Body') },
+        { title: t('s9Title'), body: t('s9Body') },
+      ].map((section) => (
+        <section key={section.title}>
+          <h2 style={headingStyle}>{section.title}</h2>
+          <p style={bodyStyle}>{section.body}</p>
         </section>
+      ))}
 
-        <section className="space-y-3">
-          <h2 className="text-fl-fg font-sans text-lg font-semibold tracking-tight">
-            {t('s2Title')}
-          </h2>
-          <p className="text-fl-fg-2 font-sans text-sm leading-relaxed">
-            {t('s2Intro')}
-          </p>
-          <ul className="space-y-1 pl-4">
-            {s2Items.map((item) => (
-              <li
-                key={item}
-                className="text-fl-fg-2 flex gap-2 font-sans text-sm leading-relaxed"
-              >
-                <span className="text-fl-muted-2 flex-shrink-0">—</span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-fl-fg font-sans text-lg font-semibold tracking-tight">
-            {t('s3Title')}
-          </h2>
-          <p className="text-fl-fg-2 font-sans text-sm leading-relaxed">
-            {t('s3Intro')}
-          </p>
-          <ul className="space-y-1 pl-4">
-            {s3Items.map((item) => (
-              <li
-                key={item}
-                className="text-fl-fg-2 flex gap-2 font-sans text-sm leading-relaxed"
-              >
-                <span className="text-fl-muted-2 flex-shrink-0">—</span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-fl-fg-2 font-sans text-sm leading-relaxed">
-            {t('s3Footer')}
-          </p>
-        </section>
-
-        {[
-          { title: t('s4Title'), body: t('s4Body') },
-          { title: t('s5Title'), body: t('s5Body') },
-          { title: t('s6Title'), body: t('s6Body') },
-          { title: t('s7Title'), body: t('s7Body') },
-          { title: t('s8Title'), body: t('s8Body') },
-          { title: t('s9Title'), body: t('s9Body') },
-        ].map((section) => (
-          <section key={section.title} className="space-y-3">
-            <h2 className="text-fl-fg font-sans text-lg font-semibold tracking-tight">
-              {section.title}
-            </h2>
-            <p className="text-fl-fg-2 font-sans text-sm leading-relaxed">
-              {section.body}
-            </p>
-          </section>
-        ))}
-
-        <div className="border-fl-border flex gap-6 border-t pt-4">
-          <Link
-            href={termsHref}
-            className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            {t('linkTerms')}
-          </Link>
-          <Link
-            href={backHref}
-            className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            {backLabel}
-          </Link>
-        </div>
+      <div
+        style={{
+          display: 'flex',
+          gap: '20px',
+          borderTop: '2px solid #f2d9d3',
+          paddingTop: '18px',
+          marginTop: '28px',
+          fontSize: '15px',
+          fontWeight: 600,
+        }}
+      >
+        <Link href={termsHref}>{t('linkTerms')}</Link>
+        <Link href={backHref}>{backLabel}</Link>
       </div>
     </div>
   )

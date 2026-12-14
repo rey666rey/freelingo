@@ -5,8 +5,9 @@ import type { NextConfig } from 'next'
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 
 const nextConfig: NextConfig = {
-  poweredByHeader: false,
-  output: 'standalone',
+  distDir: process.env.LINGER_DIST || '.next',
+  poweredByHeader: false, devIndicators: false,
+  output: process.env.LINGER_LOCAL ? undefined : 'standalone',
   turbopack: {
     root: path.resolve(process.cwd(), '..'),
   },

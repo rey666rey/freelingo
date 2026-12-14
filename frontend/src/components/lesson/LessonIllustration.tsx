@@ -16,6 +16,7 @@ export function LessonIllustration({
   const image = (
     <Image
       {...imageProps}
+      alt={imageProps.alt}
       src={url}
       lang={language}
       unoptimized

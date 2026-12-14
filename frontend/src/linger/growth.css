@@ -1,0 +1,340 @@
+.sparkScene {
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  margin: auto;
+  overflow: hidden;
+}
+.sparkScene .film {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/2;
+  object-fit: contain;
+}
+.magic,
+.magic:before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.magic i {
+  position: absolute;
+  display: block;
+  width: 6%;
+  aspect-ratio: 1;
+  left: 13%;
+  top: 24%;
+  filter: drop-shadow(0 1px 0 #b7563a) drop-shadow(0 0 7px #ffcb45);
+  animation: shine 2.4s alternate ease-in-out infinite;
+}
+.magic i:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    50% 0,
+    62% 35%,
+    100% 50%,
+    62% 64%,
+    50% 100%,
+    37% 64%,
+    0 50%,
+    37% 35%
+  );
+  background: radial-gradient(#fffde6 10%, #ffbf2f 44%, #ff7849);
+}
+.magic i:nth-child(2) {
+  left: 22%;
+  top: 13%;
+  width: 3%;
+  animation-delay: -0.7s;
+}
+.magic i:nth-child(3) {
+  left: 78%;
+  top: 21%;
+  width: 5%;
+  animation-delay: -1.7s;
+}
+.magic i:nth-child(4) {
+  left: 85%;
+  top: 56%;
+  width: 4%;
+  animation-delay: -1.2s;
+}
+.magic i:nth-child(5) {
+  left: 18%;
+  top: 74%;
+  width: 4%;
+  animation-delay: -2s;
+}
+.sparkScene[data-stage='0'] .magic,
+.sparkScene:not([data-stage='3']) .magic i:nth-child(n + 6) {
+  display: none;
+}
+.sparkScene:is([data-stage='2'], [data-stage='3']) .magic:before {
+  content: '';
+  background: radial-gradient(
+    ellipse at center,
+    transparent 35%,
+    #ffd26855 65%,
+    #ffeddd00 82%
+  );
+  animation: aura 2s infinite alternate;
+}
+.magic i:nth-child(n + 6) {
+  width: 8%;
+  aspect-ratio: 64/72;
+  left: 8%;
+  top: 63%;
+  animation: ember 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 9px #ffb34e);
+}
+.magic i:nth-child(n + 6):before {
+  clip-path: none;
+  background: url(/linger/fire.svg) center/contain no-repeat;
+}
+.magic i:nth-child(7) {
+  left: 82%;
+  top: 43%;
+  width: 7%;
+  animation-delay: -1.8s;
+}
+.magic i:nth-child(8) {
+  left: 72%;
+  top: 81%;
+  width: 5.5%;
+  animation-delay: -0.8s;
+}
+.sparkScene[data-playing='false'] .magic *,
+.sparkScene[data-playing='false'] .magic:before {
+  animation-play-state: paused;
+}
+@keyframes shine {
+  0% {
+    opacity: 0.42;
+    transform: scale(0.62) rotate(-16deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.14) rotate(14deg);
+  }
+}
+@keyframes aura {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes ember {
+  0%,
+  100% {
+    transform: translateY(12%) rotate(-12deg);
+  }
+  50% {
+    transform: translateY(-46%) rotate(9deg);
+  }
+}
+.petWords {
+  position: relative;
+  margin: 10px auto 16px;
+  max-width: 90%;
+  padding: 7px 15px;
+  border-radius: 20px;
+  background: #fffaf4;
+  color: #772945;
+  font-size: 14px;
+  font-weight: 550;
+  text-align: center;
+}
+.petWords:before {
+  content: '';
+  position: absolute;
+  background: inherit;
+  width: 12px;
+  height: 12px;
+  top: -5px;
+  left: 48%;
+  transform: rotate(45deg);
+}
+.xpLine,
+.xpLine b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.xpLine {
+  justify-content: space-between;
+  font-size: 15px;
+}
+.xpLine strong {
+  color: #934063;
+  font-size: 14px;
+}
+.growthTrack {
+  position: relative;
+  overflow: hidden;
+  height: 19px;
+  border: 2px solid #662039;
+  border-radius: 24px;
+  background: #fff1dd;
+  margin: 10px 0;
+}
+.growthTrack div {
+  height: 100%;
+  background: linear-gradient(90deg, #ffb54d, #ff788a);
+  box-shadow: inset 0 3px #ffffff5e;
+  border-radius: 20px;
+  animation: charge 0.6s ease-out;
+  transform-origin: left;
+}
+.growthTrack i {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  bottom: 0;
+  background: #66203952;
+}
+.petMeter p {
+  font-size: 14px;
+  color: #865266;
+  text-align: left;
+}
+.rewardCard {
+  max-width: 360px;
+  margin: 12px auto;
+  text-align: left;
+}
+.rewardStars {
+  text-align: center;
+  font-size: 36px;
+  letter-spacing: 5px;
+  -webkit-text-stroke: 1.6px #662039;
+  filter: drop-shadow(0 2px #662039);
+  margin-bottom: 14px;
+}
+.earnedStars {
+  color: #ffbd27;
+  -webkit-text-stroke: 0.6px #843034;
+}
+.rewardCard > .xpLine {
+  padding: 4px 0;
+}
+.rewardCard > .rewardTotal {
+  padding: 12px 0;
+  margin: 6px 0 20px;
+  border-block: 2px dashed #f2d6c6;
+  font-size: 18px;
+}
+.rewardCard .petMeter {
+  margin-top: 10px;
+}
+.earnedXp {
+  display: inline-block;
+  background: #fff1c6;
+  border-radius: 14px;
+  font-weight: 650;
+  font-size: 13px;
+  color: #802d3d;
+  padding: 4px 10px;
+  animation: appearXP 0.42s ease-out;
+}
+@keyframes charge {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes appearXP {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+dialog.rise {
+  width: min(430px, 94vw);
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 30px;
+  background: #fffaf4;
+  color: #662039;
+  margin: auto;
+  animation: appearXP 0.45s;
+}
+.rise::backdrop {
+  background: #461025a8;
+  backdrop-filter: blur(7px);
+}
+.rise .cabinet {
+  min-height: 0;
+  padding: 20px;
+  text-align: center;
+}
+.rise .buddy {
+  margin: 16px 0 20px;
+  text-align: left;
+}
+.rise .film {
+  max-height: 30dvh;
+}
+.rise .btn {
+  width: 100%;
+}
+.rise .sparkScene:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#fff9dc, #ffe2a6, transparent);
+  animation: revealPet 1.3s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes revealPet {
+  0%,
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.cabinet .journey {
+  margin: 24px 0;
+  background: #fff3dd;
+}
+.cabinet .journey p {
+  margin: 10px 0;
+  max-width: 72ch;
+}
+.journeyLevels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+.journeyLevels > div {
+  border: 2px solid #f1d9d3;
+  border-radius: 18px;
+  background: white;
+  padding: 14px;
+}
+.journeyLevels small {
+  display: block;
+}
+.cabinet .journey .meter {
+  margin: 9px 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .magic i,
+  .magic:before,
+  .rise .sparkScene:after,
+  .growthTrack div,
+  .earnedXp,
+  dialog.rise {
+    animation: none !important;
+  }
+  .rise .sparkScene:after {
+    display: none;
+  }
+}

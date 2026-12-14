@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 600 788" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#fff5ce"/><stop offset=".45" stop-color="#ffd6bc"/><stop offset="1" stop-color="#f6c6d9"/></linearGradient>
+<g id="cloudlet" fill="#fffcf0"><path d="M0 33Q-1 17 20 18C18 -3 52 -7 59 12Q86 5 88 25Q105 25 103 36Z"/></g>
+<g id="gem" stroke="#ad5260" stroke-width="2.5" stroke-linejoin="round"><path fill="#ffc34c" d="M12 0Q14 13 24 15Q14 17 12 30Q10 17 0 15Q10 13 12 0Z"/></g>
+<g id="plant" stroke="#ac5263" stroke-width="2.7" stroke-linejoin="round"><path d="M22 51V24" fill="none"/><path d="M22 38Q-9 12 17 1Q36 -6 33 21Q31 31 22 38Z" fill="#ff9297"/><path d="M23 51Q2 54 1 36Q16 32 23 51Q27 29 44 31Q45 50 23 51" fill="#abdfad"/><path d="M15 14L18 10" stroke="#fff4e5" stroke-width="5" stroke-linecap="round"/></g>
+<g id="peak" stroke="#b65c75" stroke-width="3" stroke-linejoin="round"><path d="M0 80L40 11Q46 1 52 11L93 80" fill="#d2a4e2"/><path d="M22 42L40 11Q46 1 52 11L67 36L48 30L41 40L33 33Z" fill="#fff5ef"/></g>
+</defs>
+<rect width="600" height="610" fill="url(#sky)"/>
+<use href="#cloudlet" x="-14" y="12"/><use href="#cloudlet" x="202" y="34"/><use href="#cloudlet" x="529" y="117"/>
+<path fill="#ffe5ab" d="M0 150Q130 90 256 147Q463 220 600 140V300H0Z"/><path fill="#f3dbb1" d="M0 190Q140 225 282 177Q455 122 600 215V300H0Z"/>
+<path fill="#c4e6c6" d="M0 222Q147 145 280 202T600 204V400H0Z"/><path fill="#d9efce" d="M0 235Q146 286 320 217T600 248V420H0Z"/>
+<path fill="#acdbd7" d="M0 360Q105 275 282 335T600 303V449H0Z"/><path fill="#c5e8e1" d="M0 362Q110 314 240 363T600 348V440H0Z"/>
+<use href="#peak" x="-32" y="340"/><use href="#peak" x="18" y="367"/><use href="#peak" x="530" y="350"/>
+<path fill="#dcc5f6" d="M0 408Q100 373 282 411T600 386V610H0Z"/>
+<path fill="#ecd7fc" d="M0 429Q180 464 361 410T600 424V610H0Z"/>
+<use href="#plant" x="18" y="155"/><use href="#plant" x="544" y="235"/><use href="#plant" transform="translate(386 203) scale(.67)"/>
+<use href="#cloudlet" x="138" y="388" opacity=".8"/><use href="#cloudlet" x="449" y="376" opacity=".8"/>
+<path d="M0 533Q40 505 91 568Q142 541 197 583Q288 554 377 586Q453 538 512 561Q568 509 600 525V788H0Z" fill="#ffdfdc"/>
+<use href="#gem" x="170" y="55"/><use href="#gem" x="551" y="49"/><use href="#gem" x="195" y="233"/><use href="#gem" x="407" y="370"/><use href="#gem" x="42" y="477"/>
+<use href="#cloudlet" x="30" y="574"/><use href="#cloudlet" x="324" y="546"/><use href="#gem" x="205" y="607"/><use href="#gem" x="545" y="713"/><path fill="#fffaf4" d="M0 700Q25 676 40 732Q127 715 186 753Q251 718 312 759Q430 717 475 748Q574 720 600 744V788H0Z"/><path id="trail" d="M105 88Q197 51 300 88T495 88C630 76 619 304 495 287Q402 244 300 287T105 287C-12 256 -13 491 105 481Q202 449 300 481T495 481C626 477 610 681 495 672Q388 709 300 672T105 672" fill="none" stroke="#c8878b" stroke-width="28" opacity=".42"/>
+<use href="#trail" stroke="#fff9ee" style="opacity:1"/><path d="M105 88Q197 51 300 88T495 88C630 76 619 304 495 287Q402 244 300 287T105 287C-12 256 -13 491 105 481Q202 449 300 481T495 481C626 477 610 681 495 672Q388 709 300 672T105 672" fill="none" stroke="#fffaf0" stroke-width="21"/>
+<path d="M495 88C630 76 619 304 495 287Q402 244 300 287T105 287C-12 256 -13 491 105 481Q202 449 300 481T495 481C626 477 610 681 495 672Q388 709 300 672T105 672" fill="none" stroke="#d7a09c" stroke-dasharray="4 14" stroke-width="5" stroke-linecap="round"/>
+<path d="M105 88Q197 51 300 88T495 88" fill="none" stroke="#ff9d87" stroke-width="12"/>
+</svg>

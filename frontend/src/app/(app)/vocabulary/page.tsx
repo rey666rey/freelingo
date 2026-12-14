@@ -2,59 +2,73 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
+import {
+  CheckCircle2,
+  ArrowRight,
+  RotateCcw,
+  CircleDashed,
+  Clock3,
+} from 'lucide-react'
+import { useLanguageStore } from '@/store/language'
+import { useAuthStore } from '@/store/auth'
+import {
+  practiceKey,
+  readResults,
+  topicProgress,
+  type Results,
+} from '@/linger/vocabularyProgress'
 import { apiFetch } from '@/lib/api'
 import type { VocabularySet } from '@/data/types'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
-import { buttonVariants } from '@/components/ui/button'
-
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-// ── Set card ──────────────────────────────────────────────────────────────────
 
 function SetCard({
   set,
-  wordsLabel,
-  practiceLabel,
-  language,
+  progress,
 }: {
   set: VocabularySet
-  wordsLabel: string
-  practiceLabel: string
-  language: string
+  progress: ReturnType<typeof topicProgress>
 }) {
-  const href = `/vocabulary/${encodeURIComponent(set.id)}`
-  const hasPractice = set.words.length > 0
-
+  const href = '/vocabulary/' + encodeURIComponent(set.id)
+  const { known, done, attempted } = progress
+  const total = set.words.length
+  const action = done ? 'Повторить' : attempted ? 'Продолжить' : 'Тренировать'
+  const Icon = done ? CheckCircle2 : attempted ? Clock3 : CircleDashed
+  const ActionIcon = done ? RotateCcw : ArrowRight
   return (
-    <div className="border-fl-border bg-fl-surface hover:border-fl-border-2 hover:bg-fl-surface-2 flex h-full flex-col rounded-lg border transition-colors">
-      <Link
-        href={href}
-        className="group focus-visible:ring-ring focus-visible:ring-offset-background block grow space-y-2 rounded-lg px-4 py-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-      >
+    <article
+      className="lexCard"
+      data-state={done ? 'done' : attempted ? 'active' : 'new'}
+    >
+      <Link href={href} className="lexInfo">
+        <span className="lexState">
+          <Icon size={16} aria-hidden />
+          {done ? 'Пройдено' : attempted ? 'В процессе' : 'Не начато'}
+        </span>
         <TargetLanguageText
-          as="p"
-          languageCode={language}
-          className="text-fl-fg group-hover:text-fl-fg-bright text-sm font-medium"
+          as="strong"
+          languageCode="en-GB"
+          className="lexTitle"
         >
           {set.topic}
         </TargetLanguageText>
-        <p className="text-fl-muted-2 text-sm">
-          {set.words.length} {wordsLabel}
-        </p>
+        <span className="lexCount">
+          Знаю {known} из {total}
+        </span>
+        <span className="lexTrack" aria-hidden>
+          <span style={{ width: (total ? (100 * known) / total : 0) + '%' }} />
+        </span>
       </Link>
-      {hasPractice && (
-        <div className="px-4 pb-4">
-          <Link
-            href={`${href}?practice=1`}
-            aria-label={`${practiceLabel} · ${set.topic}`}
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          >
-            {practiceLabel}
-          </Link>
-        </div>
+      {total > 0 && (
+        <Link
+          href={href + '?practice=1' + (attempted && !done ? '&resume=1' : '')}
+          aria-label={action + ' · ' + set.topic}
+          className="lexAction"
+        >
+          {action}
+          <ActionIcon size={16} aria-hidden />
+        </Link>
       )}
-    </div>
+    </article>
   )
 }
 
@@ -73,7 +87,26 @@ function groupByUnit(sets: VocabularySet[]) {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function VocabularyIndexPage() {
-  const t = useTranslations('vocabulary')
+  const userId = useAuthStore((s) => s.user?.id)
+  const planId = useLanguageStore(
+    (s) => s.userLanguages.find((l) => l.target_language === 'en-GB')?.plan?.id
+  )
+  const key = practiceKey(JSON.stringify([userId, 'en-GB', planId]))
+  const [saved, save] = useState<{ key: string; results: Results }>()
+  useEffect(() => {
+    if (userId == null) return
+    const load = () => save({ key, results: readResults(key) })
+    function sync(event: StorageEvent) {
+      if (event.key === key || event.key === null) load()
+    }
+    load()
+    window.addEventListener('storage', sync)
+    window.addEventListener('pageshow', load)
+    return () => {
+      window.removeEventListener('storage', sync)
+      window.removeEventListener('pageshow', load)
+    }
+  }, [key, userId])
   const [search, setSearch] = useState('')
   const [sets, setSets] = useState<VocabularySet[]>([])
   const [status, setStatus] = useState('Загружаем слова…')
@@ -94,6 +127,16 @@ export default function VocabularyIndexPage() {
       })
     return () => controller.abort()
   }, [])
+  const progress = useMemo(
+    () =>
+      Object.fromEntries(
+        sets.map((set) => [
+          set.id,
+          topicProgress(set.words, saved?.key === key ? saved.results : {}),
+        ])
+      ),
+    [sets, saved, key]
+  )
   const units = useMemo(() => {
     const q = search.toLowerCase().trim()
     return groupByUnit(
@@ -114,6 +157,7 @@ export default function VocabularyIndexPage() {
       <div className="between">
         <strong>Слова из уроков</strong>
         <small>
+          Пройдено {sets.filter((s) => progress[s.id].done).length} из{' '}
           {sets.length} тем · {sets.reduce((n, s) => n + s.words.length, 0)}{' '}
           слов и фраз
         </small>
@@ -136,13 +180,7 @@ export default function VocabularyIndexPage() {
             </h3>
             <div className="topics">
               {items.map((set) => (
-                <SetCard
-                  key={set.id}
-                  set={set}
-                  wordsLabel={t('words')}
-                  practiceLabel={t('practice.title')}
-                  language="en-GB"
-                />
+                <SetCard key={set.id} set={set} progress={progress[set.id]} />
               ))}
             </div>
           </section>

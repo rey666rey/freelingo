@@ -10,60 +10,15 @@ import { Input } from '@/components/ui/input'
 import type { VocabularyEntry } from '@/data/types'
 import { VocabularyFlashcard } from './VocabularyFlashcard'
 
-type Mode = 'cards' | 'write'
-type Direction = 'toMeaning' | 'fromMeaning'
-type Result = 'known' | 'repeat'
-type Results = Record<string, Result>
+import { normalise, meaningOf, wordKey, readResults, topicProgress, type Mode, type Direction, type Result } from '@/linger/vocabularyProgress'
 
 interface Props {
   topic: string
   words: VocabularyEntry[]
   language: string
   storageKey: string
+  resume?: boolean
   onClose: () => void
-}
-
-function normalise(value: string) {
-  return value
-    .normalize('NFKC')
-    .trim()
-    .toLowerCase()
-    .replaceAll('ё', 'е')
-    .replace(/[‘’]/g, "'")
-    .replace(/[‐‑–]/g, '-')
-    .replace(/[.!?]+$/u, '')
-    .trimEnd()
-    .replace(/\s+/gu, ' ')
-}
-
-function meaningOf(word: VocabularyEntry, useRussian: boolean) {
-  return (useRussian ? word.translation_ru?.trim() : undefined) || word.definition
-}
-
-function wordKey(word: VocabularyEntry, mode: Mode, direction: Direction, useRussian: boolean) {
-  // Keep existing Russian practice results under their original direction keys.
-  const directionKey = useRussian
-    ? direction === 'fromMeaning' ? 'fromRussian' : 'toRussian'
-    : direction
-  return JSON.stringify([
-    mode,
-    directionKey,
-    normalise(word.word),
-    word.pos,
-    normalise(meaningOf(word, useRussian)),
-  ])
-}
-
-function readResults(storageKey: string): Results {
-  try {
-    const data: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
-    if (typeof data !== 'object' || data === null || Array.isArray(data)) return {}
-    return Object.fromEntries(
-      Object.entries(data).filter(([, result]) => result === 'known' || result === 'repeat')
-    )
-  } catch {
-    return {}
-  }
 }
 
 function acceptableAnswers(
@@ -99,6 +54,7 @@ export function VocabularyPractice({
   words,
   language,
   storageKey,
+  resume = false,
   onClose,
 }: Props) {
   const t = useTranslations('vocabulary.practice')
@@ -106,11 +62,15 @@ export function VocabularyPractice({
   const inputId = useId()
   const useRussian = words.every((word) => Boolean(word.translation_ru?.trim()))
   const meaningLanguage = useRussian ? 'ru' : language
-  const [mode, setMode] = useState<Mode>('cards')
-  const [direction, setDirection] = useState<Direction>('fromMeaning')
   const [results, setResults] = useState(() => readResults(storageKey))
+  const [initial] = useState(() => resume ? topicProgress(words, results) : null)
+  const [mode, setMode] = useState<Mode>(initial?.mode ?? 'cards')
+  const [direction, setDirection] = useState<Direction>(initial?.direction ?? 'fromMeaning')
   const [storageFailed, setStorageFailed] = useState(false)
-  const [queue, setQueue] = useState<VocabularyEntry[] | null>(null)
+  const [queue, setQueue] = useState<VocabularyEntry[] | null>(() => {
+    if (!initial?.attempted || initial.done) return null
+    return words.filter(item => results[wordKey(item, mode, direction, useRussian)] !== 'known')
+  })
   const [position, setPosition] = useState(0)
   const [graded, setGraded] = useState<Partial<Record<number, Result>>>({})
   const [round, setRound] = useState(1)

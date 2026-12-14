@@ -467,29 +467,111 @@ a:focus-visible {
 }
 .cabinet .resources .topics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 222px), 1fr));
+  gap: 16px;
 }
-.topics > div {
-  border: 2px solid #efd8d0;
-  border-radius: 20px;
-  overflow: hidden;
+.wordlist > .between {
+  flex-wrap: wrap;
+  gap: 6px;
 }
-.topics > div:hover {
-  border-color: #ff9994;
+.lexCard {
+  --accent: #8a648f;
+  --line: #e4d8ec;
+  --tint: #fbf7ff;
+  --action: #fff;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px;
+  gap: 16px;
+  border: 2px solid var(--line);
+  border-radius: 21px;
+  background: var(--tint);
+  box-shadow: 0 3px var(--line);
 }
-.topics > div:nth-child(3n + 1) {
-  background: #fff3dc;
+.lexCard[data-state='active'] {
+  --accent: #ae4351;
+  --line: #ffc0ac;
+  --tint: #fff4ea;
+  --action: #ffab9d;
 }
-.topics > div:nth-child(3n + 2) {
-  background: #f5edff;
+.lexCard[data-state='done'] {
+  --accent: #206951;
+  --line: #a9dfca;
+  --tint: #edfcf4;
+  --action: #c5f3df;
 }
-.topics > div:nth-child(3n) {
-  background: #e8faf0;
+.cabinet .topics .lexInfo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 9px;
+  color: #662039;
 }
-.cabinet .topics p:first-child {
+.lexState,
+.cabinet .topics .lexAction {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
   font-weight: 650;
-  font-size: 17px;
+}
+.lexState {
+  color: var(--accent);
+  font-size: 13px;
+}
+.lexTitle {
+  font:
+    700 17px/1.26 Rubik,
+    sans-serif;
+  letter-spacing: -0.02em;
+  padding-bottom: 5px;
+}
+.lexInfo:hover .lexTitle {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lexCount {
+  margin-top: auto;
+  color: #794258;
+  font-size: 14px;
+  font-weight: 500;
+}
+.lexTrack {
+  display: block;
+  background: #62204214;
+  border-radius: 10px;
+  height: 7px;
+}
+.lexTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fc9070;
+}
+.lexCard[data-state='done'] .lexTrack span {
+  background: #43b390;
+}
+.cabinet .topics .lexAction {
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  color: #662039;
+  background: var(--action);
+  border: 1.75px solid currentColor;
+  box-shadow: 0 3px currentColor;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.cabinet .topics .lexAction:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px currentColor;
+}
+.cabinet .topics .lexAction:active {
+  transform: translateY(3px);
+  box-shadow: none;
 }
 .cabinet .wordlist h3 {
   margin: 28px 0 12px;

@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { PageLoading } from '@/components/ui/page-loading'
 import { AudioPlayer } from '@/components/ui/AudioPlayer'
 import { Button } from '@/components/ui/button'
+import { practiceKey } from '@/linger/vocabularyProgress'
 import { VocabularyPractice } from '@/components/vocabulary/VocabularyPractice'
 import type { VocabularyNativeHelp, VocabularySet } from '@/data/types'
 import { useLanguageStore } from '@/store/language'
@@ -125,7 +126,8 @@ function VocabularySetDetail({ params }: PageProps) {
         topic={vocabSet.topic}
         words={vocabSet.words}
         language={targetLanguageCode}
-        storageKey={`freelingo:vocabulary-practice:v1:${practiceScope}`}
+        storageKey={practiceKey(practiceScope)}
+        resume={searchParams.get('resume') === '1'}
         onClose={() => router.replace(setPath)}
       />
     )

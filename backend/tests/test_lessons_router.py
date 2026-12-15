@@ -1297,7 +1297,7 @@ async def test_answer_free_write_no_criteria_in_options(client, test_user, db_se
 
 @pytest.mark.asyncio
 async def test_answer_free_write_llm_fallback(client, test_user, db_session):
-    """When LLM fails, free-write fallback returns score 0.5 with placeholder feedback."""
+    """An outage must leave the answer open for resubmission."""
     user, headers = test_user
     lesson, exercise = await _create_lesson_with_exercise(
         db_session,
@@ -1318,11 +1318,9 @@ async def test_answer_free_write_llm_fallback(client, test_user, db_session):
             json={"answer": "My morning routine is simple."},
         )
 
-    assert response.status_code == 200
-    data = response.json()
-    assert data["score"] == 0.5
-    assert "No se pudo evaluar" in data["feedback"]
-    assert data["corrections"] is None
+    assert response.status_code == 503
+    await db_session.refresh(exercise)
+    assert exercise.score is None and exercise.answered_at is None
 
 
 # ── pronunciation exercises (LLM mocked) ────────────────────────────────────
@@ -1550,3 +1548,49 @@ async def test_lifecycle_lesson_with_unit(client, test_user, db_session):
     r_complete = await client.post(f"/api/lessons/{lesson.id}/complete", headers=headers)
     assert r_complete.status_code == 200
     assert r_complete.json()["is_completed"] is True
+
+
+async def test_retry_completed_question_once_per_activity(client, test_user, db_session):
+    user, headers = test_user
+    lesson, exercise = await _create_lesson_with_exercise(db_session, user.id)
+    url = f"/api/lessons/exercises/{exercise.id}/answer"
+    retry = {"answer": "B", "retry": True}
+    assert (await client.post(url, headers=headers, json=retry)).status_code == 422
+    with patch("app.routers.lessons.update_daily_progress", new_callable=AsyncMock) as progress:
+        assert (await client.post(url, headers=headers, json={"answer": "A"})).status_code == 200
+        await db_session.refresh(exercise)
+        first = exercise.answered_at
+        lesson.is_completed = True
+        await db_session.commit()
+        assert (await client.post(url, headers=headers, json={"answer": "B"})).status_code == 409
+        result = await client.post(url, headers=headers, json=retry)
+        assert result.status_code == 200 and result.json()["score"] == 1
+        assert (await client.post(url, headers=headers, json=retry)).status_code == 200
+        progress.assert_awaited_once()
+        await db_session.refresh(exercise)
+        assert exercise.user_answer == "B" and exercise.answered_at == first
+        await db_session.refresh(lesson)
+        assert lesson.is_completed
+
+
+async def test_outage_preserves_previous_answer(client, test_user, db_session):
+    user, headers = test_user
+    lesson, exercise = await _create_lesson_with_exercise(
+        db_session, user.id, exercise_type="free_write", user_answer="Hello",
+        score=1, answered_at=datetime.now(UTC).replace(tzinfo=None),
+    )
+    with patch("app.routers.lessons.evaluate_free_write", side_effect=LLMError("outage")):
+        result = await client.post(
+            f"/api/lessons/exercises/{exercise.id}/answer", headers=headers,
+            json={"answer": "Hello again", "retry": True},
+        )
+    assert result.status_code == 503
+    await db_session.refresh(exercise)
+    assert exercise.user_answer == "Hello" and exercise.score == 1
+
+
+def test_explain_uk():
+    from app.data.en_GB.empower_answer_rules import empower_answer_rule
+
+    rule = empower_answer_rule("Which sentence is correct?", "They’re from the UK.")
+    assert "the United Kingdom" in rule["text"] and "from Italy" in rule["example"]

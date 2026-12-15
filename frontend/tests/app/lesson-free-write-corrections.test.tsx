@@ -53,7 +53,7 @@ vi.mock('@/components/billing/PaywallBanner', () => ({
 vi.mock('@/components/billing/FreemiumQuotaBanner', () => ({
   FreemiumQuotaBanner: () => null,
 }))
-vi.mock('@/components/ui/AudioPlayer', () => ({ AudioPlayer: () => null }))
+vi.mock('@/components/ui/AudioPlayer', () => ({ AudioPlayer: () => <button>generated-audio</button> }))
 vi.mock('@/components/ui/dialogue-audio-player', () => ({
   DialogueAudioPlayer: () => <button>dialogue-audio</button>,
 }))
@@ -454,5 +454,124 @@ describe('LessonPage free-write corrections', () => {
     expect(screen.queryByText('Yes, I do.')).toBeNull()
     expect(screen.queryByText('The dialogue uses present simple.')).toBeNull()
     expect(screen.queryByText('Мия спрашивает Бена о работе.')).toBeNull()
+  })
+})
+
+
+vi.mock('@/components/lesson/useCourseMedia', () => ({
+  useCourseMedia: (url?: string) => ({ url }),
+}))
+
+describe('Empower lesson results and recordings', () => {
+  const hint = 'Listen to the recording again.'
+  const content = { authored: true, explanation: { text: 'Review greetings.' } }
+  const question = {
+    exercise_type: 'multiple_choice',
+    question: 'Are you students? Yes, ___.',
+    options: ['we are', 'we is'],
+    correct_answer: 'we are',
+    explanation: hint,
+    score: 1,
+    user_answer: 'we are',
+    feedback: 'Правильно!',
+  }
+
+  it.each(['review', 'listening'])('skips intro audio and hints for correct unbound questions in %s', async lesson_type => {
+    mockApi(lessonDetail({ isCompleted: true, lesson: { lesson_type, content }, exercise: question }))
+    render(<LessonPage />)
+    expect(await screen.findByText('Правильно!')).toBeInTheDocument()
+    expect(screen.queryByText(hint)).toBeNull()
+    expect(screen.queryByText('generated-audio')).toBeNull()
+  })
+
+  it('retries one saved question without submitting its neighbours', async () => {
+    const detail = lessonDetail({ isCompleted: true, lesson: { content }, exercise: question })
+    detail.exercises.push({ ...detail.exercises[0], id: 11 })
+    mockApi(detail, { score: 0, feedback: 'Try again' })
+    render(<LessonPage />)
+    const buttons = await screen.findAllByText('Решить заново')
+    fireEvent.click(buttons[0])
+    fireEvent.click(screen.getAllByRole('button', { name: 'we is' })[0])
+    fireEvent.click(screen.getByText('submitAnswer'))
+    expect(await screen.findByText(hint)).toBeInTheDocument()
+    expect(screen.getAllByText('Правильно!')).toHaveLength(1)
+    const calls = mocks.apiFetch.mock.calls.filter(([url]) => url.endsWith('/answer'))
+    expect(calls).toHaveLength(1)
+    expect(calls[0][0]).toBe('/api/lessons/exercises/10/answer')
+    expect(JSON.parse(calls[0][1].body)).toEqual({ answer: 'we is', retry: true })
+  })
+
+  it('can cancel a retry after a failed check without losing the saved result', async () => {
+    mockApi(lessonDetail({
+      isCompleted: true, lesson: { content },
+      exercise: { score: 1, feedback: 'Excellent!', user_answer: ANSWER },
+    }))
+    render(<LessonPage />)
+    fireEvent.click(await screen.findByText('Решить заново'))
+    mocks.apiFetch.mockResolvedValueOnce(new Response(null, { status: 503 }))
+    const field = screen.getByPlaceholderText('yourAnswer')
+    fireEvent.change(field, { target: { value: 'New draft' } })
+    fireEvent.click(screen.getByText('submitAnswer'))
+    expect(await screen.findByText(/Сейчас не удалось/)).toBeInTheDocument()
+    expect(field).toHaveValue('New draft')
+    fireEvent.click(screen.getByText('Отменить повтор'))
+    expect(screen.getByText('Excellent!')).toBeInTheDocument()
+  })
+
+  it('returns to an earlier activity and preserves the saved answers', async () => {
+    const detail = lessonDetail({ lesson: { content }, exercise: question })
+    detail.exercises.push({ ...lessonDetail({}).exercises[0], id: 11 })
+    mockApi(detail)
+    render(<LessonPage />)
+    fireEvent.click(await screen.findByText('← Назад'))
+    expect(screen.getByText('Правильно!')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Задание 2' }))
+    expect(screen.getByPlaceholderText('yourAnswer')).toBeInTheDocument()
+  })
+
+  it('opens grammar topics beside the questions without asking Lingu', async () => {
+    const rules = ['Places', 'Possessives'].map(name => ({ name, text: name, example: 'It is.' }))
+    mockApi(lessonDetail({
+      lesson: { content: { authored: true, explanation: { authored_grammar: { title: 'Unit', rules } } } },
+      exercise: { ...question, score: 0, user_answer: 'we is', feedback: null },
+    }))
+    const { container } = render(<LessonPage />)
+    expect(await screen.findByText('Посмотреть правило')).toBeInTheDocument()
+    const topics = container.querySelectorAll('.ruleRail details')
+    expect(topics[0]).toHaveAttribute('open')
+    fireEvent.click(topics[1].querySelector('summary')!)
+    expect(topics[1]).toHaveAttribute('open')
+    expect(topics[0]).not.toHaveAttribute('open')
+    expect(mocks.apiFetch.mock.calls.some(([url]) => url.endsWith('/discussion'))).toBe(false)
+  })
+
+  it('keeps linked audio and shares a hint only among incorrect answers', async () => {
+    const src = '/api/empower/media/01/wb-01-07.mp3'
+    const activities = [{ kind: 'audio', label: 'WB 01.07', src, exercise_ids: [10, 11, 12] }]
+    const detail = lessonDetail({
+      isCompleted: true,
+      lesson: { lesson_type: 'review', content: { ...content, activities } },
+      exercise: { ...question, score: 0, user_answer: 'we is', feedback: null },
+    })
+    detail.exercises.push({ ...detail.exercises[0], id: 11 },
+      { ...lessonDetail({ exercise: question }).exercises[0], id: 12 })
+    mockApi(detail)
+    render(<LessonPage />)
+    expect(await screen.findByLabelText('WB 01.07')).toHaveAttribute('src', src)
+    expect(screen.getAllByText(hint)).toHaveLength(1)
+    expect(screen.getByText('Подсказка к вопросам 1, 2')).toBeInTheDocument()
+  })
+
+  it('omits the listening prompt and hint for a completed writing task', async () => {
+    mockApi(lessonDetail({
+      isCompleted: true,
+      lesson: { lesson_type: 'listening', content },
+      exercise: { score: 1, user_answer: ANSWER, explanation: hint, feedback: 'Excellent!' },
+    }))
+    render(<LessonPage />)
+    expect(await screen.findByText('Excellent!')).toBeInTheDocument()
+    expect(screen.queryByText('tapToListen')).toBeNull()
+    expect(screen.queryByText('generated-audio')).toBeNull()
+    expect(screen.queryByText(hint)).toBeNull()
   })
 })

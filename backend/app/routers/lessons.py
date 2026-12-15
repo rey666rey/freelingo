@@ -436,12 +436,12 @@ async def answer_exercise(
 
     is_word_bank = exercise.exercise_type == "word_bank"
     is_spelling = exercise.exercise_type in {"anagram", "word_completion"}
-    atomic_answer = is_word_bank or is_spelling
+    atomic_answer = is_word_bank or is_spelling or data.retry
     lesson = await _get_lesson_for_user(
         exercise.lesson_id, current_user.id, db, for_update=atomic_answer
     )
     if atomic_answer:
-        if lesson.is_completed:
+        if lesson.is_completed and not data.retry:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Completed lessons are read-only",
@@ -456,7 +456,9 @@ async def answer_exercise(
         )
     target_language = plan.target_language
 
-    if exercise.answered_at is not None:
+    if data.retry and (exercise.answered_at is None or not data.answer.strip()):
+        raise HTTPException(status_code=422, detail="A retry requires a saved and a new answer")
+    if exercise.answered_at is not None and not data.retry:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail="Exercise already answered"
         )
@@ -547,10 +549,7 @@ async def answer_exercise(
                 for item in corr
             ] or None
         except LLMTimeoutError, LLMUnavailableError, LLMError:
-            exercise.score = 0.5
-            exercise.feedback = _answer_feedback(
-                current_user.native_language, "free_write_unavailable"
-            )
+            raise HTTPException(status_code=503, detail="evaluation_unavailable") from None
     elif exercise.exercise_type == "fill_blank":
         try:
             eval_result = await evaluate_fill_blank(
@@ -569,6 +568,8 @@ async def answer_exercise(
             ca = exercise.correct_answer.strip().lower().rstrip(".,!?")
             alternatives = [a.strip().lower() for a in ca.split("/")]
             is_correct = ua == ca or ua in alternatives
+            if not is_correct and lesson.content.get("authored"):
+                raise HTTPException(status_code=503, detail="evaluation_unavailable") from None
             exercise.score = 1.0 if is_correct else 0.0
             exercise.feedback = (
                 _answer_feedback(current_user.native_language, "correct")
@@ -600,6 +601,8 @@ async def answer_exercise(
                 or norm_target in norm_answer
                 or norm_answer in norm_target
             )
+            if not is_close and lesson.content.get("authored"):
+                raise HTTPException(status_code=503, detail="evaluation_unavailable") from None
             exercise.score = 1.0 if is_close else 0.0
             exercise.feedback = (
                 _answer_feedback(current_user.native_language, "good_pronunciation")
@@ -633,20 +636,23 @@ async def answer_exercise(
         )
 
     exercise.user_answer = data.answer
-    exercise.answered_at = datetime.now(UTC).replace(tzinfo=None)
+    # Preserve the original XP date and daily activity on subsequent attempts.
+    if not data.retry:
+        exercise.answered_at = datetime.now(UTC).replace(tzinfo=None)
     if not atomic_answer:
         await db.commit()
         await db.refresh(exercise)
 
-    await update_daily_progress(
-        db,
-        current_user.id,
-        exercise_correct=exercise.score >= 0.5,
-        skill=lesson.lesson_type,
-        skill_score=exercise.score,
-        study_plan_id=lesson.study_plan_id,
-        commit=not atomic_answer,
-    )
+    if not data.retry:
+        await update_daily_progress(
+            db,
+            current_user.id,
+            exercise_correct=exercise.score >= 0.5,
+            skill=lesson.lesson_type,
+            skill_score=exercise.score,
+            study_plan_id=lesson.study_plan_id,
+            commit=not atomic_answer,
+        )
     if atomic_answer:
         await db.commit()
 
@@ -952,7 +958,9 @@ async def discuss_exercise_answer(
                 f"You are Lingu, a language tutor. Teach {target} at {lesson.cefr_level}. "
                 f"Reply in {native}, with short examples in {target}. Explain the exact "
                 "difference between the learner's answer and the expected answer. State the "
-                "relevant rule in plain language. For open-ended work, treat the model answer "
+                "relevant rule in plain language. Identify the exact word or structure that triggers "
+                "it, apply it to this answer and give a contrasting example. Explain fixed names "
+                "and exceptions honestly. Never just repeat the expected answer. For open-ended work, treat the model answer "
                 "as an example, not the only valid response. If the learner's answer is valid "
                 "or the question is ambiguous, acknowledge that and explain why without changing "
                 "the saved grade. Lead with the specific correction and keep the reply brief. "

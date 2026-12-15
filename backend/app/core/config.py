@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""
     OPENAI_LLM_BASE_URL: str | None = None
     OPENAI_MODEL: str = "gpt-4o-mini"
+    OPENAI_FALLBACK_MODELS: str = ""
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
     ANTHROPIC_API_KEY: str = ""

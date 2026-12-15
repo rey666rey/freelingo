@@ -522,6 +522,7 @@ class LLMToolStream(LLMStream):
 class LLMAdapter:
     def __init__(self):
         self.provider = settings.LLM_PROVIDER
+        self.fallback_models: list[str] = []
         self._native_tools_available_logged = False
         if self.provider == "ollama":
             self.client = AsyncOpenAI(
@@ -530,11 +531,16 @@ class LLMAdapter:
             )
             self.model = settings.OLLAMA_MODEL
         elif self.provider == "openai":
+            self.model = settings.OPENAI_MODEL
+            self.fallback_models = list(dict.fromkeys(
+                name.strip() for name in settings.OPENAI_FALLBACK_MODELS.split(",")
+                if name.strip() and name.strip() != self.model
+            ))
             self.client = AsyncOpenAI(
                 api_key=settings.OPENAI_API_KEY,
+                max_retries=0,
                 base_url=settings.OPENAI_LLM_BASE_URL or None,
             )
-            self.model = settings.OPENAI_MODEL
         elif self.provider == "deepseek":
             self.client = AsyncOpenAI(
                 base_url="https://api.deepseek.com/v1",
@@ -553,7 +559,12 @@ class LLMAdapter:
 
     async def _call_with_retry(self, fn, *args, tools_requested: bool = False, **kwargs):
         last_error = None
-        for attempt in range(MAX_RETRIES + 1):
+        # Select a model per call. The adapter is shared by concurrent requests.
+        models = [self.model, *self.fallback_models] if self.fallback_models and fn == self._do_chat else []
+        attempts = len(models) if models else MAX_RETRIES + 1
+        for attempt in range(attempts):
+            if models:
+                kwargs["model"] = models[attempt]
             try:
                 return await fn(*args, **kwargs)
             except LLMError as e:
@@ -580,7 +591,7 @@ class LLMAdapter:
                 else:
                     last_error = LLMError(f"{self.provider} error: {error_msg}")
 
-            if attempt < MAX_RETRIES:
+            if not models and attempt < MAX_RETRIES:
                 await asyncio.sleep(RETRY_DELAY_SECONDS * (attempt + 1))
 
         raise last_error
@@ -664,6 +675,8 @@ class LLMAdapter:
         tools: list[LLMTool] | None = None,
         *,
         reasoning_effort: str | None = None,
+        model: str | None = None,
+        schema: type[BaseModel] | None = None,
     ):
         if self.provider == "anthropic":
             return await self._anthropic_chat(messages, stream, tools)
@@ -690,7 +703,7 @@ class LLMAdapter:
             extra["reasoning_effort"] = reasoning_effort
 
         response = await self.client.chat.completions.create(
-            model=self.model,
+            model=model or self.model,
             messages=messages,
             stream=stream,
             timeout=REQUEST_TIMEOUT,
@@ -702,6 +715,13 @@ class LLMAdapter:
         content = response.choices[0].message.content
         if not content:
             raise LLMResponseError("LLM returned empty response")
+        if schema is not None:
+            try:
+                return schema.model_validate_json(
+                    content.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+                )
+            except ValueError as exc:
+                raise LLMResponseError("Invalid structured response") from exc
         return content
 
     def _log_native_tools_available(self) -> None:
@@ -733,6 +753,10 @@ class LLMAdapter:
             }
         ]
 
+        if self.fallback_models:
+            return await self._call_with_retry(
+                self._do_chat, messages_with_format, False, schema=schema
+            )
         raw = await self._call_with_retry(self._do_chat, messages_with_format, False)
 
         cleaned = raw.strip()

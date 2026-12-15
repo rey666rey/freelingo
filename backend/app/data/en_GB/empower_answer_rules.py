@@ -5,6 +5,16 @@ AFFIRMATIVE_SHORT_ANSWER = {
     "example": "Yes, they are. → Yes, they’re Spanish.\nYes, he is. → Yes, he’s British.",
 }
 
+UK_ARTICLE = {
+    "name": "Почему the UK, но Italy без артикля?",
+    "text": "UK — сокращение от the United Kingdom (Соединённое Королевство). "
+    "Когда в названии страны есть слово, обозначающее тип государства, например "
+    "kingdom (королевство) или states (штаты), обычно ставим the. "
+    "При сокращении артикль сохраняется. Большинство простых названий стран "
+    "употребляем без артикля. После from нужно название места, а British — национальность.",
+    "example": "They’re from the UK. → They’re British.\nThey’re from Italy. → They’re Italian.",
+}
+
 UNIT_1B_GRAMMAR = {
     "title": "Полная форма и сокращение",
     "rules": [
@@ -45,7 +55,11 @@ GREETING_REPLY = {
 def empower_answer_rule(question: str, correct_answer: str) -> dict[str, str] | None:
     prompt = question.strip().casefold()
     answer = correct_answer.strip().rstrip(".").casefold()
-    if prompt.endswith("? yes, ___.") and answer in {"he is", "they are"}:
+    if " the uk " in f" {answer} " or (answer == "the" and "___ uk" in prompt):
+        return UK_ARTICLE
+    if prompt.endswith("? yes, ___.") and answer in {
+        "i am", "you are", "he is", "she is", "it is", "we are", "they are"
+    }:
         return AFFIRMATIVE_SHORT_ANSWER
     if prompt == "which reply means you feel good?" and answer == "i’m fine, thanks":
         return GREETING_REPLY

@@ -47,6 +47,11 @@ interface Props {
   onHint: (id: number) => void
   onExplain: (id: number) => void
   onSubmit: (id: number, answer: string) => Promise<void>
+  ruleStart?: number
+  onRule?: (index: number, open: boolean) => void
+  retryId?: number | null
+  onRetry?: (id: number | null) => void
+  onBusy?: (busy: boolean) => void
   player?: ReactNode
 }
 
@@ -55,6 +60,11 @@ const primaryButton =
 
 export function LessonQuestionGroup({
   xpValues,
+  ruleStart,
+  onRule,
+  retryId,
+  onRetry,
+  onBusy,
   activity,
   questions,
   categories,
@@ -96,6 +106,49 @@ export function LessonQuestionGroup({
     (question, index) => question.exercise_type === 'word_completion' && illustrations[index]
   )
 
+  const hints = new Map<string, number[]>()
+  function hintKey(question: GroupQuestion) {
+    return (question.explanation || question.native_explanation || '').trim().replace(/\s+/g, ' ')
+  }
+  if (authored && showResults) {
+    questions.forEach((question, index) => {
+      if (question.score == null || question.score >= 1) return
+      if (question.user_answer != null && question.review_rule) return
+      const key = hintKey(question)
+      if (key) hints.set(key, [...(hints.get(key) ?? []), index + 1])
+    })
+  }
+
+  function renderExplanation(question: GroupQuestion) {
+    return (
+      <>
+        {question.explanation && (
+          <TargetLanguageText as="p" languageCode={language} className="text-fl-muted-1">
+            {question.explanation}
+          </TargetLanguageText>
+        )}
+        {question.native_explanation && (
+          <p className="text-fl-muted-1">{question.native_explanation}</p>
+        )}
+        {!question.native_explanation &&
+          question.explanation && nativeLanguageName && (
+            <button
+              type="button"
+              className="text-fl-muted-1 hover:text-fl-fg underline disabled:opacity-50"
+              disabled={loadingExplanationId !== null}
+              onClick={() => onExplain(question.id)}
+            >
+              {loadingExplanationId === question.id
+                ? tCommon('checking')
+                : explanationErrorId === question.id
+                  ? tCommon('retry')
+                  : `${tLesson('showNativeExplanation')} ${nativeLanguageName}`}
+            </button>
+          )}
+      </>
+    )
+  }
+
   async function submit() {
     if (
       review ||
@@ -105,6 +158,7 @@ export function LessonQuestionGroup({
       return
     }
     submittingRef.current = true
+    onBusy?.(true)
     setSubmitting(true)
     setSubmitError(false)
     try {
@@ -115,6 +169,7 @@ export function LessonQuestionGroup({
       setSubmitError(true)
     } finally {
       submittingRef.current = false
+      onBusy?.(false)
       setSubmitting(false)
     }
   }
@@ -125,6 +180,9 @@ export function LessonQuestionGroup({
 
   return (
     <section className={activity&&!spellingGrid?'task splitTask':'task'}>
+      {ruleStart != null && !activity && !player ? (
+        <h2 className="ruleQuestions">Вопросы {ruleStart + 1}–{ruleStart + questions.length}</h2>
+      ) : (
       <div className="material space-y-4">
       <header className="space-y-1">
         {categories.length > 0 ? (
@@ -185,13 +243,17 @@ export function LessonQuestionGroup({
       )}
 
       </div>
+      )}
       <div className="questions space-y-5">
       <ol className={spellingGrid ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'space-y-5'}>
         {questions.map((question, index) => {
           const evaluated = showResults && question.score != null
           const correct = (question.score ?? 0) >= 0.5
           const canDiscuss = evaluated && (question.score ?? 0) < 1 && question.user_answer != null
-          const showLanguageHelp = !authored || !correct
+          const related = hints.get(hintKey(question))
+          const showExplanation = authored
+            ? related?.length === 1 && related[0] === index + 1
+            : !(canDiscuss && question.review_rule)
           const selected = question.user_answer ?? answers[question.id] ?? ''
           const disabled = review || submitting || question.score != null
           const promptId = `lesson-question-${question.id}`
@@ -205,7 +267,7 @@ export function LessonQuestionGroup({
             : question.question
           return (
             <li
-              key={question.id}
+              key={question.id + (retryId === question.id ? '-retry' : '')}
               className={cn(
                 'border-fl-border space-y-3',
                 spellingGrid ? 'bg-fl-bg min-w-0 rounded-lg border p-3' : 'border-t pt-4'
@@ -275,7 +337,10 @@ export function LessonQuestionGroup({
                           evaluated && !correct && selected === option && 'border-fl-error text-fl-error'
                         )}
                         onClick={() => {
-                          if (!disabled) selectAnswer(question.id, option)
+                          if (!disabled) {
+                            selectAnswer(question.id, option)
+                            onRule?.(index, false)
+                          }
                         }}
                       >
                         <TargetLanguageText languageCode={language}>{option}</TargetLanguageText>
@@ -296,6 +361,18 @@ export function LessonQuestionGroup({
                   placeholder={tLesson('yourAnswer')}
                   onChange={(event) => selectAnswer(question.id, event.target.value)}
                 />
+              )}
+              {retryId === question.id && (
+                <div className="flex flex-wrap gap-3">
+                  <button type="button" className={primaryButton} onClick={submit}
+                    disabled={submitting || !answers[question.id]?.trim()}>
+                    {submitting ? tCommon('checking') : tLesson('submitAnswer')}
+                  </button>
+                  <button type="button" disabled={submitting} className="lessonRetry"
+                    onClick={() => { setSubmitError(false); onRetry?.(null) }}>
+                    Отменить повтор
+                  </button>
+                </div>
               )}
               {evaluated && (
                 <div className="space-y-2 text-sm">
@@ -318,42 +395,43 @@ export function LessonQuestionGroup({
                       rule={question.review_rule}
                     />
                   )}
-                  {question.explanation && !(canDiscuss && question.review_rule) && (
-                    <TargetLanguageText as="p" languageCode={language} className="text-fl-muted-1">
-                      {question.explanation}
-                    </TargetLanguageText>
+                  {showExplanation && renderExplanation(question)}
+                  {canDiscuss && onRule && (
+                    <button type="button" className="lessonRetry mr-2" onClick={() => onRule(index, true)}>
+                      Посмотреть правило
+                    </button>
                   )}
-                  {showLanguageHelp && !(canDiscuss && question.review_rule) && question.native_explanation && (
-                    <p className="text-fl-muted-1">{question.native_explanation}</p>
+                  {onRetry && (
+                    <button className="lessonRetry" type="button" onClick={() => {
+                      selectAnswer(question.id, '')
+                      onRetry(question.id)
+                    }}>Решить заново</button>
                   )}
-                  {showLanguageHelp && !(canDiscuss && question.review_rule) && !question.native_explanation &&
-                    question.explanation && nativeLanguageName && (
-                      <button
-                        type="button"
-                        className="text-fl-muted-1 hover:text-fl-fg underline disabled:opacity-50"
-                        disabled={loadingExplanationId !== null}
-                        onClick={() => onExplain(question.id)}
-                      >
-                        {loadingExplanationId === question.id
-                          ? tCommon('checking')
-                          : explanationErrorId === question.id
-                            ? tCommon('retry')
-                            : `${tLesson('showNativeExplanation')} ${nativeLanguageName}`}
-                      </button>
-                    )}
                 </div>
               )}
             </li>
           )
         })}
       </ol>
+      {Array.from(hints, ([key, numbers]) => {
+        if (numbers.length < 2) return null
+        const source = numbers.map(number => questions[number - 1])
+          .find(question => question.native_explanation) ?? questions[numbers[0] - 1]
+        return (
+          <aside key={key} className="border-fl-border space-y-2 rounded-lg border p-4">
+            <p className="font-semibold">Подсказка к вопросам {numbers.join(', ')}</p>
+            {renderExplanation(source)}
+          </aside>
+        )
+      })}
 
       {submitError && (
         <p role="alert" className="text-fl-error text-sm">
-          {reading ? tReading('errorSubmit') : tListening('errorSubmit')}
+          {authored ? 'Не удалось проверить ответ. Попробуй ещё раз — ответы остались в форме.'
+            : reading ? tReading('errorSubmit') : tListening('errorSubmit')}
         </p>
       )}
-      {!showResults && (
+      {!showResults && retryId == null && (
         <button
           type="button"
           onClick={submit}

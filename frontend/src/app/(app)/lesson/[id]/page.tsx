@@ -28,6 +28,7 @@ import { WordCompletion } from '@/components/lesson/WordCompletion'
 import {
   AuthoredGrammar,
   getAuthoredGrammar,
+  type RulePanel,
   type GrammarRule,
 } from '@/components/lesson/AuthoredGrammar'
 import { LessonOptionAudio } from '@/components/lesson/LessonOptionAudio'
@@ -190,6 +191,7 @@ function LessonSession({ id }: { id: string }) {
     ? formatLanguageName(tLang(user.native_language), locale)
     : ''
   const langAtLoad = useRef(activeLanguage?.code ?? null)
+  const rulePanel = useRef<RulePanel>(null)
   const lessonTextRef = useRef<HTMLDivElement>(null)
 
   const [lesson, setLesson] = useState<LessonData | null>(null)
@@ -247,7 +249,11 @@ function LessonSession({ id }: { id: string }) {
   >(null)
   const completingLessonRef = useRef(false)
   const [completingLesson, setCompletingLesson] = useState(false)
+  const [retryId, setRetryId] = useState<number | null>(null)
+  const [earnedIds, setEarnedIds] = useState<Set<number>>(new Set())
+  const [groupBusy, setGroupBusy] = useState(false)
   const isReview = lesson?.is_completed ?? false
+  const readOnly = isReview && retryId === null
   const isAuthoredLesson = lesson?.content.authored === true
   const nextLesson =
     lesson && todayPlan && todayPlan.plan_id === lesson.study_plan_id
@@ -429,9 +435,9 @@ function LessonSession({ id }: { id: string }) {
     const res = await apiFetch(`/api/lessons/exercises/${exerciseId}/answer`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ answer: finalAnswer }),
+      body: JSON.stringify({ answer: finalAnswer, ...(retryId === exerciseId && { retry: true }) }),
     })
-    if (res.status === 409) {
+    if (res.status === 409 && retryId !== exerciseId) {
       const detail = await apiFetch(`/api/lessons/${id}`)
       if (!detail.ok) throw new Error('Unable to load the saved answer')
       const data: { exercises: ExerciseItem[] } = await detail.json()
@@ -444,6 +450,13 @@ function LessonSession({ id }: { id: string }) {
     }
     if (!res.ok) throw new Error('Unable to submit the answer')
     const result = await res.json()
+    setRetryId(null)
+    setEarnedIds(prev => {
+      const next = new Set(prev)
+      if (retryId === exerciseId) next.delete(exerciseId)
+      else next.add(exerciseId)
+      return next
+    })
     setExercises((prev) =>
       prev.map((item) =>
         item.id === exerciseId
@@ -460,7 +473,7 @@ function LessonSession({ id }: { id: string }) {
   }
 
   async function submitAnswer(overrideAnswer?: string) {
-    if (isReview) return
+    if (readOnly) return
     const finalAnswer = overrideAnswer ?? answer
     if (!finalAnswer.trim()) return
     const exercise = exercises[currentExercise]
@@ -735,7 +748,11 @@ function LessonSession({ id }: { id: string }) {
     )
   }
 
-  const exercise = exercises[currentExercise]
+  // Keep the persisted answer intact until the replacement has been graded.
+  const visibleExercises = exercises.map(q => q.id === retryId
+    ? { ...q, user_answer: null, feedback: null, corrections: null, score: null }
+    : q)
+  const exercise = visibleExercises[currentExercise]
   const images: unknown = lesson?.content.exercise_images
   const exerciseImages = images && typeof images === 'object'
     ? (images as Record<string, unknown>)
@@ -760,16 +777,6 @@ function LessonSession({ id }: { id: string }) {
   const exerciseCorrections = exerciseCorrectionEntries.map(
     ({ correction }) => correction
   )
-  const remediationRecovery = exerciseCorrections.reduce(
-    (total, correction) => total + (correction.remediation_score_recovery ?? 0),
-    0
-  )
-  const originalExerciseScore = Math.max(
-    0,
-    (exercise?.score ?? 0) - remediationRecovery
-  )
-  // Amber only when the evaluator returned corrections with a partial score.
-  // The LLM-unavailable fallback (score 0.5, no corrections) stays red/✕.
   const isPartiallyCorrect =
     exercise?.exercise_type === 'free_write' &&
     isEvaluated &&
@@ -804,7 +811,31 @@ function LessonSession({ id }: { id: string }) {
     ? undefined
     : (lesson?.content.native_explanation as Record<string, unknown> | undefined)
   const isListeningLesson = lesson?.lesson_type === 'listening'
-  const grouped = getActivityBlocks(lesson, exercises, currentExercise)
+  const grouped = getActivityBlocks(lesson, visibleExercises, currentExercise)
+  const ranges: { start: number; end: number }[] = []
+  for (let start = 0; start < exercises.length;) {
+    const end = Math.max(start + 1, getActivityBlocks(lesson, exercises, start).next)
+    ranges.push({ start, end })
+    start = end
+  }
+  const firstOpen = ranges.find(({ start, end }) =>
+    exercises.slice(start, end).some(q => q.score == null)
+  )?.start ?? exercises.length
+  const busy = evaluating || groupBusy || completingLesson
+  function navigateTo(start: number) {
+    if (busy) return
+    setRetryId(null)
+    setSubmitError(false)
+    setCurrentExercise(start)
+    window.scrollTo(0, 0)
+  }
+  function retryQuestion(id: number | null) {
+    setRetryId(id)
+    setSubmitError(false)
+    setRemediationCorrectionIndex(null)
+    setAnswer(id === null || exercise.exercise_type === 'free_write'
+      ? exercises[currentExercise].user_answer ?? '' : '')
+  }
   const optionAudio = lesson?.content.option_audio
   const optionAudioByExercise =
     optionAudio && typeof optionAudio === 'object'
@@ -827,11 +858,13 @@ function LessonSession({ id }: { id: string }) {
     .map((block) => block.speaker)
   const dialogueTurns = explanation ? getDialogueTurns(explanation) : []
   const generatedListeningPlayer =
-    dialogueTurns.length > 0 ? (
-      <DialogueAudioPlayer turns={dialogueTurns} />
-    ) : explanation?.text != null ? (
-      <AudioPlayer text={String(explanation.text)} size="md" />
-    ) : null
+    !isAuthoredLesson && isListeningLesson && (
+      dialogueTurns.length > 0 ? (
+        <DialogueAudioPlayer turns={dialogueTurns} />
+      ) : typeof explanation?.text === 'string' && explanation.text.trim() ? (
+        <AudioPlayer text={explanation.text} size="md" />
+      ) : null
+    )
   const nativeDisplayBlocks = (() => {
     if (sourceSpeakerLabels.length === 0) return nativeExplanationBlocks
     const result: typeof nativeExplanationBlocks = []
@@ -880,11 +913,33 @@ function LessonSession({ id }: { id: string }) {
         <div className="lessonHead">
           <div className="lessonTop">
             <button type="button" aria-label={t('exit')} onClick={()=>isReview?router.push('/plan'):setShowExitConfirm(true)}>✕</button>
-            <div className="questionMeter" aria-label="Прогресс урока">{exercises.map((q,i)=><span key={q.id} className={q.score!=null?'answered':i>=currentExercise&&i<Math.max(grouped.next,currentExercise+1)?'activeQ':''}/>)}</div>
+            <div className="questionMeter" role="group" aria-label="Прогресс урока">
+              {ranges.map(({ start, end }) => (
+                <button
+                  key={start}
+                  type="button"
+                  style={{ flex: end - start }}
+                  aria-label={end === start + 1 ? 'Задание ' + end : 'Задания ' + (start + 1) + '–' + end}
+                  aria-current={currentExercise === start ? 'step' : undefined}
+                  disabled={busy || (!isReview && start > firstOpen)}
+                  onClick={() => navigateTo(start)}
+                >
+                  {exercises.slice(start, end).map(q => (
+                    <span key={q.id} className={q.score != null ? 'answered' : start === currentExercise ? 'activeQ' : ''} />
+                  ))}
+                </button>
+              ))}
+            </div>
             <b>{exercises.filter(q=>q.score!=null).length} / {exercises.length}</b>
             <img width="42" src="/linger/cat1.svg" alt="Тигрокот"/>
           </div>
-          <div className="introLesson">
+          {currentExercise > 0 && (
+            <button type="button" className="lessonRetry" disabled={busy}
+              onClick={() => navigateTo(ranges.find(r => r.end === currentExercise)!.start)}>
+              ← Назад
+            </button>
+          )}
+          <div className={authoredGrammar ? "introLesson rulesIntro" : "introLesson"}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h1><span>{lesson?.title.split(' · ')[0]}</span>{lesson?.title.split(' · ').slice(1).join(' · ')}</h1>
               {isReview && nextLessonHref && (
@@ -896,9 +951,6 @@ function LessonSession({ id }: { id: string }) {
                 </Link>
               )}
             </div>
-            {authoredGrammar && (
-              <AuthoredGrammar {...authoredGrammar} language={targetLanguageCode} />
-            )}
             {explanation && !authoredGrammar && (
               <div className="mx-auto mt-4 w-full max-w-[70ch] space-y-3">
                 {!isListeningLesson &&
@@ -958,7 +1010,7 @@ function LessonSession({ id }: { id: string }) {
                       ))}
                     </div>
                   )}
-                {isListeningLesson && grouped.blocks.length === 0 && (
+                {generatedListeningPlayer && grouped.blocks.length === 0 && (
                   <div className="space-y-3">
                     <p className="text-fl-muted-1 text-base leading-relaxed">
                       {t('tapToListen')}
@@ -1202,13 +1254,21 @@ function LessonSession({ id }: { id: string }) {
           </div>
         </div>
 
+        <div className={authoredGrammar ? 'ruleLayout' : 'contents'}>
+        <div className={authoredGrammar ? 'ruleTasks' : 'contents'}>
         {/* Exercise */}
         {grouped.blocks.length > 0 && (
           <>
             {grouped.blocks.map(({ activity, questions }) => (
               <LessonQuestionGroup
                 key={questions[0].id}
-                xpValues={rewards?.values}
+                ruleStart={authoredGrammar ? currentExercise : undefined}
+                onRule={authoredGrammar ? (index, open) => rulePanel.current?.reveal(currentExercise + index, open) : undefined}
+                retryId={retryId}
+                onRetry={retryQuestion}
+                onBusy={setGroupBusy}
+                xpValues={Object.fromEntries(questions.filter(q => earnedIds.has(q.id))
+                  .map(q => [q.id, rewards?.values[q.id] ?? 0]))}
                 activity={activity}
                 questions={questions}
                 categories={[...new Set(questions.flatMap(({ category }) =>
@@ -1218,7 +1278,7 @@ function LessonSession({ id }: { id: string }) {
                 optionAudio={optionAudioByExercise}
                 exerciseImages={exerciseImages}
                 authored={isAuthoredLesson}
-                review={isReview}
+                review={readOnly}
                 nativeLanguageName={nativeLanguageName}
                 loadingExplanationId={loadingExerciseNativeExplanationId}
                 explanationErrorId={exerciseNativeExplanationErrorId}
@@ -1231,7 +1291,7 @@ function LessonSession({ id }: { id: string }) {
                 player={activity ? undefined : generatedListeningPlayer}
               />
             ))}
-            {(isReview ||
+            {(readOnly ||
               grouped.blocks.every(({ questions }) =>
                 questions.every((question) => question.score != null)
               )) && (
@@ -1263,7 +1323,7 @@ function LessonSession({ id }: { id: string }) {
           </>
         )}
         {exercise && grouped.blocks.length === 0 && (
-          <div className="border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
+          <div className="singleExercise border-fl-border bg-fl-surface overflow-hidden rounded-xl border">
             <div className="border-fl-border flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
               <div className="flex items-center gap-2">
                 <span className="text-fl-label text-fl-muted-2">●</span>
@@ -1289,7 +1349,7 @@ function LessonSession({ id }: { id: string }) {
                     } as Record<string, string>
                   )[exercise.exercise_type] ?? exercise.exercise_type}
                 </span>
-                {!isAuthoredLesson && !isEvaluated && !isReview &&
+                {!isAuthoredLesson && !isEvaluated && !readOnly &&
                   !isWordBank && !exerciseIllustration && (
                   <button
                     type="button"
@@ -1393,7 +1453,7 @@ function LessonSession({ id }: { id: string }) {
                   answer={answer}
                   correctAnswer={exercise.correct_answer}
                   language={targetLanguageCode}
-                  disabled={isEvaluated || isReview || evaluating}
+                  disabled={isEvaluated || readOnly || evaluating}
                   evaluated={isEvaluated}
                   onChange={setAnswer}
                 />
@@ -1403,7 +1463,7 @@ function LessonSession({ id }: { id: string }) {
                   pattern={exercise.question}
                   savedAnswer={exercise.user_answer}
                   language={targetLanguageCode}
-                  disabled={isEvaluated || isReview || evaluating}
+                  disabled={isEvaluated || readOnly || evaluating}
                   onChange={setAnswer}
                 />
               ) : hasMultipleChoiceOptions ? (
@@ -1418,10 +1478,10 @@ function LessonSession({ id }: { id: string }) {
                       <div key={opt} className="flex gap-2">
                         <button
                           type="button"
-                          aria-disabled={isEvaluated || isReview}
-                          tabIndex={isEvaluated || isReview ? -1 : undefined}
+                          aria-disabled={isEvaluated || readOnly}
+                          tabIndex={isEvaluated || readOnly ? -1 : undefined}
                           onClick={() => {
-                            if (!isEvaluated && !isReview) setAnswer(opt)
+                            if (!isEvaluated && !readOnly) setAnswer(opt)
                           }}
                           className={`flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors disabled:opacity-100 ${
                             isCorrect
@@ -1508,7 +1568,7 @@ function LessonSession({ id }: { id: string }) {
                       {exercise.options[0]}
                     </TargetLanguageText>
                   )}
-                  {!isEvaluated && !isReview && lesson && (
+                  {!isEvaluated && !readOnly && lesson && (
                     <VoiceRecorder
                       studyPlanId={lesson.study_plan_id}
                       onTranscription={(text) => submitAnswer(text)}
@@ -1569,7 +1629,7 @@ function LessonSession({ id }: { id: string }) {
                       placeholder={t('yourAnswer')}
                       value={answer}
                       onChange={(e) => setAnswer(e.target.value)}
-                      disabled={isEvaluated || isReview}
+                      disabled={isEvaluated || readOnly}
                     />
                   )}
                   {isEvaluated && (
@@ -1602,7 +1662,11 @@ function LessonSession({ id }: { id: string }) {
                 </div>
               )}
 
-              {!isEvaluated && !isReview ? (
+              {retryId === exercise.id && (
+                <button type="button" className="lessonRetry" disabled={evaluating}
+                  onClick={() => retryQuestion(null)}>Отменить повтор</button>
+              )}
+              {!isEvaluated && !readOnly ? (
                 exercise.exercise_type !== 'pronunciation' ? (
                   <>
                     <button
@@ -1623,7 +1687,7 @@ function LessonSession({ id }: { id: string }) {
                     </button>
                     {submitError && (
                       <p className="text-fl-error font-sans text-xs">
-                        {tError('title')}
+                        Сейчас не удалось проверить ответ. Текст остался в поле. Попробуй ещё раз.
                       </p>
                     )}
                   </>
@@ -1711,7 +1775,7 @@ function LessonSession({ id }: { id: string }) {
                                   </p>
                                 </div>
                               ) : correction.severity !== 'style' &&
-                                !isReview ? (
+                                !readOnly ? (
                                 remediationCorrectionIndex ===
                                 correctionIndex ? (
                                   <div className="border-fl-border bg-fl-bg mt-3 space-y-3 rounded-lg border p-3">
@@ -1811,6 +1875,11 @@ function LessonSession({ id }: { id: string }) {
                       </ul>
                     </div>
                   )}
+                  {canDiscussAnswer && authoredGrammar && (
+                    <button className="lessonRetry" type="button" onClick={() => rulePanel.current?.reveal(currentExercise, true)}>
+                      Посмотреть правило
+                    </button>
+                  )}
                   {canDiscussAnswer && (
                     <ExerciseAnswerReview
                       key={exercise.id}
@@ -1821,7 +1890,7 @@ function LessonSession({ id }: { id: string }) {
                       rule={exercise.review_rule}
                     />
                   )}
-                  {exercise.explanation && !(canDiscussAnswer && exercise.review_rule) && (
+                  {exercise.explanation && (!isAuthoredLesson || !isAnswerCorrect) && !(canDiscussAnswer && exercise.review_rule) && (
                     <div className="border-fl-border rounded-lg border px-4 py-4">
                       <p className="text-fl-label text-fl-muted-2 mb-2 font-sans">
                         {t('explanation')}
@@ -1865,7 +1934,9 @@ function LessonSession({ id }: { id: string }) {
                       )}
                     </div>
                   )}
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <button className="lessonRetry" type="button" disabled={busy}
+                      onClick={() => retryQuestion(exercise.id)}>Решить заново</button>
                     <div className="border-fl-border rounded-lg border px-4 py-2">
                       <span className="text-fl-label text-fl-muted-2 font-sans">
                         {tCommon('score')}{' '}
@@ -1876,7 +1947,7 @@ function LessonSession({ id }: { id: string }) {
                           : 'N/A'}
                       </span>
                     </div>
-                    {!isReview && rewards?.values[exercise.id] && (
+                    {!isReview && earnedIds.has(exercise.id) && rewards?.values[exercise.id] && (
                       <span className="earnedXp">
                         {t('xpEarned', {
                           xp: rewards.values[exercise.id],
@@ -1915,6 +1986,13 @@ function LessonSession({ id }: { id: string }) {
           </div>
         )}
 
+        </div>
+        {authoredGrammar && (
+          <AuthoredGrammar key={currentExercise} ref={rulePanel} {...authoredGrammar}
+            lessonTitle={lesson?.title ?? ''} language={targetLanguageCode}
+            start={currentExercise} count={exercises.length} />
+        )}
+        </div>
         {/* Vocabulary */}
         {(() => {
           const vocabItems = (lesson?.content?.vocabulary ??

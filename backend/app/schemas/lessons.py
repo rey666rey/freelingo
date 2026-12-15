@@ -235,6 +235,7 @@ class LessonDetailResponse(BaseModel):
 
 class ExerciseAnswerRequest(BaseModel):
     answer: str
+    retry: bool = False
 
 
 class FreeWriteCorrection(BaseModel):

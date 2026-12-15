@@ -1893,3 +1893,29 @@ class TestNativeToolStreaming:
         assert stream.tools_unsupported is False
         assert len(create.call_args_list) == 3
         assert create.call_args_list[2].kwargs["messages"] == fallback_messages
+
+
+async def test_ordered_fallback_validation_and_recovery(monkeypatch):
+    from app.core.config import settings
+    from app.services.llm_adapter import LLMAdapter
+
+    class Result(BaseModel):
+        score: int
+
+    monkeypatch.setattr(settings, "LLM_PROVIDER", "openai")
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "test")
+    monkeypatch.setattr(settings, "OPENAI_MODEL", "primary")
+    monkeypatch.setattr(settings, "OPENAI_FALLBACK_MODELS", "second, second,primary, third")
+    adapter = LLMAdapter()
+
+    def reply(content):
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))])
+
+    good = reply('{"score":1}')
+    create = AsyncMock(side_effect=[TimeoutError(), reply("unsupported"), good, good])
+    monkeypatch.setattr(adapter.client.chat.completions, "create", create)
+    for _ in range(2):
+        assert (await adapter.structured_output([], Result)).score == 1
+    assert [call.kwargs["model"] for call in create.await_args_list] == [
+        "primary", "second", "third", "primary"
+    ]

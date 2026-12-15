@@ -1,0 +1,297 @@
+.cabinet .phoneNav {
+  display: none;
+}
+@media (max-width: 760px) {
+  html {
+    scroll-padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .cabinet > main {
+    padding: 16px 12px calc(102px + env(safe-area-inset-bottom));
+    min-width: 0;
+  }
+  .cabinet .phoneNav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 3;
+    background: #fffefd;
+    border-top: 2px solid #f1d9d3;
+    box-shadow: 0 -6px 24px #6620390c;
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+  }
+  .cabinet .phoneNav a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    border-radius: 15px;
+    min-height: 54px;
+    font-size: clamp(10px, 2.85vw, 13px);
+    line-height: 1.1;
+    font-weight: 600;
+    color: #845063;
+  }
+  .cabinet .phoneNav a[aria-current] {
+    background: #ffdfd9;
+    color: #662039;
+    box-shadow: inset 0 0 0 1.5px #ffaba2;
+    font-weight: 700;
+  }
+  .cabinet .phoneNav a[aria-current] svg {
+    stroke-width: 2.5;
+  }
+  .cabinet aside {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  .cabinet header .row,
+  .cabinet header .row > div,
+  .cabinet .lesson > div,
+  .cabinet .fold > div,
+  .cabinet .layout > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .cabinet header .mobile,
+  .cabinet header .avatar,
+  .cabinet .player {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
+  .cabinet header .mobile {
+    border: 2px solid #f1d9d3;
+    border-radius: 15px;
+    background: white;
+  }
+  .cabinet header .sub {
+    font-size: 11px !important;
+    line-height: 1.35;
+  }
+  .cabinet header h1 {
+    font-size: clamp(19px, 5vw, 25px);
+  }
+  .cabinet .container > header {
+    margin-bottom: 15px;
+  }
+  .cabinet .board {
+    gap: 16px;
+  }
+  .cabinet .board .hero {
+    padding: 19px 16px 24px;
+    min-height: 0;
+  }
+  .cabinet .board .hero .copy {
+    width: 69%;
+    overflow-wrap: anywhere;
+  }
+  .cabinet .hero .btn,
+  .cabinet .detail .btn,
+  .cabinet .profile button,
+  .cabinet .modes button,
+  .cabinet .toolbar .link {
+    min-height: 44px;
+  }
+  .cabinet .hero .btn {
+    white-space: normal;
+    text-align: center;
+    padding: 11px 12px;
+    font-size: 15px;
+  }
+  .cabinet .hero .breakfast {
+    width: 29%;
+    right: 2%;
+  }
+  .cabinet .board .buddy .film {
+    height: clamp(155px, 49vw, 235px);
+    object-fit: contain;
+  }
+  .cabinet .petHeader {
+    padding: 14px 16px 0;
+  }
+  .cabinet .petFoot {
+    padding: 14px 16px 18px;
+  }
+  .cabinet .journeyLevels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .cabinet .journeyLevels > div {
+    padding: 10px;
+    overflow-wrap: anywhere;
+  }
+  .cabinet .journey {
+    padding: 16px;
+  }
+  .cabinet .xpLine,
+  .cabinet .toolbar,
+  .cabinet .course,
+  .cabinet .detail .between {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .cabinet .toolbar {
+    justify-content: space-between;
+  }
+  .cabinet .toolbar .link {
+    font-size: 14px;
+  }
+  .cabinet .layout .detail {
+    padding: 14px 11px;
+  }
+  .cabinet .detail .fold {
+    gap: 8px;
+    padding: 13px 10px;
+  }
+  .cabinet .lesson,
+  .cabinet .fold {
+    overflow-wrap: anywhere;
+  }
+  .cabinet .resources .topics {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 213px), 1fr));
+    gap: 14px;
+  }
+  .cabinet .resources .lexCard {
+    padding: 14px;
+    gap: 14px;
+  }
+  .cabinet .resources .lexAction {
+    min-height: 46px;
+  }
+  .cabinet .resources :is(.max-w-4xl, .max-w-6xl) {
+    padding-inline: 0;
+    min-width: 0;
+  }
+  .cabinet .resources :is(button, a[role='button']) {
+    min-height: 42px;
+    white-space: normal;
+  }
+  .cabinet .profile label,
+  .cabinet .profile input,
+  .cabinet .profile button {
+    width: 100%;
+    min-width: 0;
+  }
+  .cabinet .profile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .welcome .sheet {
+    margin: 4vh auto 40px;
+    padding: 24px 17px;
+  }
+  .welcome .sheet h1 {
+    font-size: 26px;
+  }
+  .welcome input,
+  .cabinet :is(input, textarea, select),
+  .study :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .study .lesson-translation-scope {
+    padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+    overflow-wrap: anywhere;
+  }
+  .study .lessonTop {
+    gap: 8px;
+  }
+  .study .lessonTop button {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .study .lessonTop b {
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  .study .questionMeter,
+  .study .questionMeter span,
+  .study .task > *,
+  .study .splitTask > * {
+    min-width: 0;
+  }
+  .study .questionMeter {
+    gap: 2px;
+  }
+  .study .questionMeter span {
+    height: 10px;
+    border: 0;
+  }
+  .study .task,
+  .study .splitTask {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study .task button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .study .task button:not([aria-label]) {
+    min-height: 44px;
+  }
+  .study :is(video, audio, img) {
+    max-width: 100%;
+  }
+  .study table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .study .rewardCard {
+    max-width: 100%;
+  }
+  .study .introLesson h1 {
+    font-size: 24px;
+  }
+}
+@media (max-width: 370px) {
+  .cabinet .hero .btn {
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  .cabinet .hero .copy .tag {
+    font-size: 11px;
+  }
+  .cabinet .resources.panel {
+    padding: 10px;
+  }
+  .study .lessonTop img {
+    display: none;
+  }
+}
+/* The auth page uses the sky as its root, unlike the landing hero. */
+.welcome.sky {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 100dvh;
+  background: linear-gradient(175deg, #fff8ee 12%, #ffe8d9 55%, #ffb3af 97%);
+}
+@media (max-width: 760px) {
+  .welcome.sky .clouds {
+    left: 0;
+    width: 100%;
+    height: 18%;
+  }
+  .cabinet .board .hero .copy .tag {
+    width: fit-content;
+    max-width: 100%;
+    white-space: nowrap;
+    padding-inline: 9px;
+  }
+  .cabinet .board .hero .copy .btn {
+    width: fit-content;
+    max-width: 100%;
+  }
+  .cabinet .profile p {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .cabinet .units {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

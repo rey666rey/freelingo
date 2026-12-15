@@ -90,14 +90,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     )
   }
 
-  if (path.startsWith('/lesson/')) return <div className="study">{children}</div>
+  if (path.startsWith('/lesson/'))
+    return <div className="study">{children}</div>
 
   const home = path === '/dashboard'
   const resource = /^\/(dictionary|vocabulary)/.test(path)
 
   return (
     <div className="cabinet">
-      <aside className={open ? 'open' : ''}>
+      <aside id="cabinet-menu" className={open ? 'open' : ''}>
         <Link href="/">
           <img className="brand" src="/linger/logo.png" alt="Linger" />
         </Link>
@@ -121,12 +122,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </aside>
-      <button id="shade" aria-label="Закрыть меню" onClick={() => menu(false)} />
+      <button
+        id="shade"
+        aria-label="Закрыть меню"
+        onClick={() => menu(false)}
+      />
       <main>
         <div className="container">
           <header>
             <div className="row">
-              <button className="mobile" onClick={() => menu(true)} aria-label="Меню">
+              <button
+                className="mobile"
+                onClick={() => menu(true)}
+                aria-label="Меню"
+                aria-controls="cabinet-menu"
+                aria-expanded={open}
+              >
                 <Menu />
               </button>
               <div>
@@ -135,16 +146,40 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     ? 'Привет, ' + user?.displayName + '!'
                     : links.find((l) => path.startsWith(l[0]))?.[1]}
                 </h1>
-                <p className="sub">Empower A1 Starter · Британский английский</p>
+                <p className="sub">
+                  Empower A1 Starter · Британский английский
+                </p>
               </div>
             </div>
-            <Link href="/settings" className="circle avatar">
+            <Link
+              href="/settings"
+              className="circle avatar"
+              aria-label="Настройки"
+            >
               {user?.displayName?.[0]?.toUpperCase()}
             </Link>
           </header>
-          {resource ? <div className="resources panel">{children}</div> : children}
+          {resource ? (
+            <div className="resources panel">{children}</div>
+          ) : (
+            children
+          )}
         </div>
       </main>
+      <nav className="phoneNav" aria-label="Быстрый доступ">
+        {links.slice(0, 5).map(([href, title, Icon], index) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={path.startsWith(href) ? 'page' : undefined}
+            onClick={() => menu(false)}
+          >
+            <Icon size={21} aria-hidden />
+            {['Главная', 'План', 'Прогресс', 'Словарь', 'Лексика'][index] ??
+              title}
+          </Link>
+        ))}
+      </nav>
     </div>
   )
 }

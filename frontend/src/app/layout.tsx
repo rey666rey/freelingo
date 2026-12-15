@@ -1,11 +1,18 @@
 import { Suspense } from 'react'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import '../linger/design.css'
 import '../linger/theme.css'
 import '../linger/growth.css'
+import '../linger/landing.css'
+import '../linger/mobile.css'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages } from 'next-intl/server'
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+}
 export const metadata: Metadata = {
   title: 'Linger · Empower A1 Starter',
   description:

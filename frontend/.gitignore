@@ -42,3 +42,6 @@ next-env.d.ts
 /.next-linger/
 
 /.next-production/
+
+# Landing assets are mounted from server-data/landing in production.
+/public/downloads/

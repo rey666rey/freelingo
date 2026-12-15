@@ -25,9 +25,20 @@ describe('Landing Home', () => {
   it('only offers login on a private installation', async () => {
     vi.stubEnv('ALLOW_REGISTRATION', 'false')
     const { container } = render(await Landing())
+    expect(container.querySelector('video')).toHaveAttribute(
+      'src',
+      '/downloads/Hello.mp4'
+    )
+    expect(screen.getByRole('link', { name: 'Расширение' })).toHaveAttribute(
+      'href',
+      '#extension'
+    )
+    expect(screen.queryByText('Урок в кафе')).toBeNull()
     expect(container.querySelector('a[href="/register"]')).toBeNull()
     expect(screen.queryByText(/Войти как гость/)).toBeNull()
-    expect(screen.getAllByText('Войти в кабинет')[0].closest('a')).toHaveAttribute('href', '/login')
+    expect(
+      screen.getAllByText('Войти в кабинет')[0].closest('a')
+    ).toHaveAttribute('href', '/login')
   })
   it('shows Linger hero, guest CTAs, and FAQ for anonymous visitors', async () => {
     render(await Landing())
@@ -36,10 +47,9 @@ describe('Landing Home', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       /Английский.*с огоньком!/
     )
-    expect(screen.getAllByRole('link', { name: /Начать учиться/ })[0]).toHaveAttribute(
-      'href',
-      '/register'
-    )
+    expect(
+      screen.getAllByRole('link', { name: /Начать учиться/ })[0]
+    ).toHaveAttribute('href', '/register')
     expect(screen.getByRole('link', { name: 'Войти' })).toHaveAttribute(
       'href',
       '/login'
@@ -48,7 +58,7 @@ describe('Landing Home', () => {
       screen.getByRole('button', { name: /Войти как гость/ })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: /Попробовать урок 3C/ })
+      screen.getByRole('button', { name: /Как установить/ })
     ).toBeInTheDocument()
     expect(screen.getByText('Можно начать с нуля?')).toBeInTheDocument()
   })
@@ -59,10 +69,9 @@ describe('Landing Home', () => {
     render(await Landing())
 
     expect(mockHas).toHaveBeenCalledWith('refresh_token')
-    expect(screen.getAllByRole('link', { name: /Продолжить/ })[0]).toHaveAttribute(
-      'href',
-      '/dashboard'
-    )
+    expect(
+      screen.getAllByRole('link', { name: /Продолжить/ })[0]
+    ).toHaveAttribute('href', '/dashboard')
     expect(screen.getByRole('link', { name: 'Мой кабинет' })).toHaveAttribute(
       'href',
       '/dashboard'
@@ -72,8 +81,8 @@ describe('Landing Home', () => {
       '/plan'
     )
     expect(
-      screen.getByRole('link', { name: 'Перейти к уроку 3C' })
-    ).toHaveAttribute('href', '/plan?unit=3&block=3c')
+      screen.getByRole('link', { name: 'Скачать расширение' })
+    ).toHaveAttribute('href', '/downloads/Linger-Chrome.zip')
     expect(screen.queryByRole('button', { name: /Войти как гость/ })).toBeNull()
   })
 })

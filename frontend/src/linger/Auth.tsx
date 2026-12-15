@@ -33,7 +33,7 @@ async function sign(
   window.location.assign(next)
 }
 
-export function Guest({ cafe = false }: { cafe?: boolean }) {
+export function Guest() {
   const [state, set] = useState('')
 
   async function run() {
@@ -50,7 +50,7 @@ export function Guest({ cafe = false }: { cafe?: boolean }) {
           target_language: 'en-GB',
           display_name: 'Гость',
         },
-        cafe ? '/plan?unit=3&block=3c&start=1' : '/dashboard'
+        '/dashboard'
       )
     } catch (e) {
       set((e as Error).message)
@@ -60,11 +60,11 @@ export function Guest({ cafe = false }: { cafe?: boolean }) {
   return (
     <div>
       <button
-        className={cafe ? 'btn primary' : 'softLink'}
+        className="softLink"
         disabled={!!state && state === 'Открываем…'}
         onClick={run}
       >
-        {cafe ? 'Попробовать урок 3C' : 'Войти как гость'}{' '}
+        Войти как гость{' '}
         <ArrowRight size={18} />
       </button>
       {state && <div role="status">{state}</div>}

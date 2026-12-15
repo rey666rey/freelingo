@@ -1,16 +1,21 @@
 import { cookies } from 'next/headers'
 import { ArrowRight, Map, MessagesSquare, Headphones } from 'lucide-react'
+import { Greeting, ExtensionBanner } from '@/linger/LandingExtras'
 import { Guest } from '@/linger/Auth'
 export default async function Landing() {
   const signed = (await cookies()).has('refresh_token')
   const closed = process.env.ALLOW_REGISTRATION === 'false'
   const start = (
-    <a className="btn primary" href={signed ? '/dashboard' : closed ? '/login' : '/register'}>
-      {signed ? 'Продолжить' : closed ? 'Войти в кабинет' : 'Начать учиться'} <ArrowRight size={21} />
+    <a
+      className="btn primary"
+      href={signed ? '/dashboard' : closed ? '/login' : '/register'}
+    >
+      {signed ? 'Продолжить' : closed ? 'Войти в кабинет' : 'Начать учиться'}{' '}
+      <ArrowRight size={21} />
     </a>
   )
   return (
-    <div className="welcome" id="top">
+    <div className="welcome landing" id="top">
       <div className="sky">
         <header className="wrap">
           <a href="#top">
@@ -18,7 +23,7 @@ export default async function Landing() {
           </a>
           <nav>
             <a href="#course">О курсе</a>
-            <a href="#practice">Урок в кафе</a>
+            <a href="#extension">Расширение</a>
             <a href="#faq">Вопросы</a>
           </nav>
           <a className="btn compact" href={signed ? '/dashboard' : '/login'}>
@@ -33,8 +38,8 @@ export default async function Landing() {
               <span>с огоньком!</span>
             </h1>
             <p>
-              Пройди 12 юнитов Empower A1 Starter вместе с Тигрокотом. Слушай
-              диалоги, тренируй речь и разбирай ошибки с Lingu.
+              Тигрокот на связи! Заключи контракт с Тигрокотом, чтобы без труда
+              выучить английский с нуля до B2!
             </p>
             <div className="actions">
               {start}
@@ -42,18 +47,14 @@ export default async function Landing() {
                 <a href="/plan">
                   Карта курса <ArrowRight size={18} />
                 </a>
+              ) : closed ? (
+                <span>Доступ по приглашению</span>
               ) : (
-                closed ? <span>Доступ по приглашению</span> : <Guest />
+                <Guest />
               )}
             </div>
           </div>
-          <div className="scene">
-            <div className="speech">Hello!</div>
-            <div className="pet">
-              <img src="/linger/cat1.svg" alt="Тигрокот" />
-              <span className="stars">✦</span>
-            </div>
-          </div>
+          <Greeting />
         </main>
         <img src="/linger/clouds.svg" className="clouds" alt="" />
       </div>
@@ -86,24 +87,7 @@ export default async function Landing() {
           </div>
         </div>
       </section>
-      <section className="wrap finish" id="practice">
-        <div>
-          <img src="/linger/breakfast.svg" alt="" />
-        </div>
-        <div>
-          <b>Unit 3 · Food and drink</b>
-          <h2>Закажем завтрак?</h2>
-          <p>Изучи меню кафе и послушай, что заказали Меган и София.</p>
-          <br />
-          {signed ? (
-            <a href="/plan?unit=3&block=3c" className="btn primary">
-              Перейти к уроку 3C
-            </a>
-          ) : (
-            closed ? start : <Guest cafe />
-          )}
-        </div>
-      </section>
+      <ExtensionBanner />
       <section className="wrap faq section" id="faq">
         <h2>Частые вопросы</h2>
         {[

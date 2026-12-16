@@ -1,4 +1,4 @@
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings
 
 
@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     LLM_PROVIDER: str = "ollama"
     OLLAMA_BASE_URL: str = "http://host.docker.internal:11434"
     OLLAMA_MODEL: str = "gemma4:e4b"
+    DEEPL_API_KEY: SecretStr = SecretStr("")
     OPENAI_API_KEY: str = ""
     OPENAI_LLM_BASE_URL: str | None = None
     OPENAI_MODEL: str = "gpt-4o-mini"

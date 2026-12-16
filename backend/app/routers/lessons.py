@@ -10,6 +10,7 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.deepl import translate_selection
 from app.services.empower_xp import journey
 from app.core.database import get_db
 from app.core.deps import (
@@ -1086,8 +1087,14 @@ async def translate_lesson_selection(
 ) -> SelectionTranslationResponse:
     lesson = await _get_lesson_for_user(lesson_id, current_user.id, db)
     plan = await db.get(StudyPlan, lesson.study_plan_id)
-    source_language = get_language_name(plan.target_language if plan else "en-GB")
+    language = plan.target_language if plan else "en-GB"
     await db.rollback()
+    if language.lower().split("-")[0] == "en":
+        translation = await translate_selection(body.text, body.context)
+        if translation:
+            return SelectionTranslationResponse(translation=translation)
+
+    source_language = get_language_name(language)
     prompt = (
         f"Translate the selected {source_language} text into natural Russian. "
         "Use the optional context only to disambiguate the selected text. "

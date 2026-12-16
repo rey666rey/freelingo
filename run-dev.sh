@@ -24,4 +24,6 @@ if [ "$missing" = true ]; then
   exit 1
 fi
 
-docker compose -f docker-compose.dev.yml --env-file .env.dev up -d
+DEEPL_ENV_FILE=()
+if [[ -f .env ]]; then DEEPL_ENV_FILE=(--env-file .env); fi
+docker compose -f docker-compose.dev.yml "${DEEPL_ENV_FILE[@]}" --env-file .env.dev up -d

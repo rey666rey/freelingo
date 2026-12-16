@@ -1,132 +1,116 @@
-# FreeLingo — personal fork
+<p align="center">
+  <img src="frontend/public/linger/logo.png" width="228" alt="Linger">
+</p>
 
-![Version 1.11.1](https://img.shields.io/badge/version-1.11.1-blue)
+<h1 align="center">Linger · Английский с огоньком</h1>
 
-This repository contains a personal, independently maintained derivative of
-[FreeLingo](https://github.com/artcc/freelingo). It is used to experiment with the product,
-adapt it for a private deployment, and develop features that may differ from the upstream project.
+<p align="center">
+  Британский английский для русскоязычных учеников.<br>
+  Проходи уроки Empower, разбирай ошибки с Lingu и расти вместе с Тигрокотом.
+</p>
 
-This repository is not the official FreeLingo project and is not affiliated with or endorsed by its
-maintainers. The original project was created by
-[Arturo Carretero Calvo](https://github.com/artcc).
+<p align="center">
+  <a href="https://lang.reyrey.space"><strong>Открыть Linger</strong></a> ·
+  <a href="https://lang.reyrey.space/plan">Мой план</a> ·
+  <a href="https://lang.reyrey.space/downloads/Linger-Chrome.zip">Расширение для Chrome ↓</a>
+</p>
 
-## What it is
+---
 
-FreeLingo is a self-hosted language-learning application. This fork focuses on British English as
-the default learning language and keeps study plans and progress separate for each language.
-FreeLingo also supports generated lessons, reading and listening exercises, and text or voice
-practice with the Lingu AI tutor. The fork has its own hosted installation.
-[Open the fork's deployment](https://lang.reyrey.space)
+**Сейчас доступен Empower A1 Starter** — 12 юнитов, 109 уроков и 1 168 заданий в опубликованной версии курса. Система опыта рассчитана на путь от A1 до B2. Курсы A2, B1 и B2 пока не опубликованы.
 
-- **My Plan** groups lessons by unit and shows their completion status. On installations with the
-  optional Empower bundle, signed-in learners can start the 12-unit Empower A1 Starter course and
-  switch back to their previous British English plan with their progress preserved.
-- **Lesson review** shows Russian grammar rules with English examples where the course provides them.
-  Learners can discuss a graded mistake with Lingu and ask follow-up questions inside the lesson.
-- **Vocabulary** groups curriculum words by level, unit and topic. Sets offer flashcards and
-  typed-answer practice. Entries with Russian glosses and pronunciation clips show them on the word
-  cards.
-- **My Dictionary** holds words saved to the active study plan. Add a word or phrase to look up its
-  translation and an example. In a lesson, select a word or sentence for a Russian translation.
-  An individual word can also be saved from the translation popover.
+[Возможности](#features) · [С чего начать анализ](#start) · [Карта кода](#code) · [Локальный запуск](#local) · [Выкладка](#release)
 
-The application is a monorepo:
+<a id="features"></a>
+## Как устроено обучение
 
-- `backend/` — FastAPI on Python 3.14
-- `frontend/` — Next.js 16 App Router
-- PostgreSQL 16 — persistent application data
-- Redis 7 — caching, sessions, and transient state
-- `specs/` — authoritative behavior and architecture specifications
+<img align="right" src="frontend/public/linger/cat1.svg" alt="Тигрокот" width="128">
 
-The backend owns business logic and access control and proxies all LLM, TTS, and STT integrations.
+1. **Главная** показывает текущий урок, уровень Тигрокота и сколько XP осталось до следующего уровня.
+2. **Мой план** объединяет уроки по юнитам. Можно продолжить с первого незавершённого блока или вернуться к пройденному.
+3. **Урок** сочетает грамматику, чтение, аудио, видео и письменную практику. В уроках с правилами они открываются справа, на телефоне — по кнопке «Правила».
+4. **Разбор ошибки** показывает ответ ученика и, где применимо, верный вариант и правило. Нажатие на Lingu запускает персональный разбор. Можно задать уточняющий вопрос и решить задание заново.
+5. **Прогресс** показывает результаты и рост Тигрокота. У него 10 уровней и промежуточные стадии. В кабинете видна анимация текущего уровня.
 
-## Start here when opening the project
+### От выделенного слова до своей карточки
 
-- [AGENTS.md](AGENTS.md) has the repository rules and a map from product areas to the relevant code
-  and specifications.
-- [DEVELOPMENT.md](DEVELOPMENT.md) covers the macOS development environment and where the optional
-  Empower files live.
-- [Study plan and lessons](specs/study-plan.instructions.md) covers course enrollment, lesson formats
-  and progress. [Learning resources](specs/learning-resources.instructions.md) covers Vocabulary
-  and My Dictionary.
-- [Docker runtime](specs/docker.instructions.md) covers deployment and the course bundle.
-  [CHANGELOG.md](CHANGELOG.md) records released changes.
+Выдели в уроке слово или предложение, чтобы получить русский перевод. Для слова важен контекст. Например, в *open a bank account* слово **bank** означает «банк», а в *sit on the river bank* — «берег».
 
-## Repository layout
+| Раздел | Что в нём хранится |
+| --- | --- |
+| [Лексика](https://lang.reyrey.space/vocabulary) | Тематические наборы курса. Можно повторять карточки и вводить ответы с клавиатуры. Прогресс тренировок сохраняется в браузере. |
+| [Мой словарь](https://lang.reyrey.space/dictionary) | Личные слова и фразы активного учебного плана. Сюда попадают слова из уроков и расширения. |
+| [Linger для Chrome](https://lang.reyrey.space/#extension) | Позволяет добавить выделение с сайта, указать или запросить перевод и настроить напоминания о занятиях. |
 
-```text
-freelingo/
-├── backend/                   FastAPI application and backend tests
-├── frontend/                  Next.js application and frontend tests
-├── messages/                  Interface translations
-├── specs/                     Product and engineering specifications
-├── deploy/                    Reverse-proxy configuration for the private deployment
-├── UI_KIT_MIGRATION.md        Phased interface modernization plan
-├── docker-compose.yml         General self-hosted stack
-├── docker-compose.dev.yml     Development stack
-└── docker-compose.server.yml  Private server stack
-```
+<a id="start"></a>
+## С чего начать анализ проекта
 
-## Configuration
+> **Для нового чата с Codex.** Продукт называется **Linger**. Имя `freelingo` сохранилось в адресе репозитория и инфраструктуре. В продакшене включён `EMPOWER_ONLY=true`. В коде есть и другие языки, генераторы и режимы исходного проекта. Проверяй, доступны ли они из текущего интерфейса.
 
-Copy the example environment file and supply your own credentials:
+1. Прочитай [AGENTS.md](AGENTS.md) и [DEVELOPMENT.md](DEVELOPMENT.md). Проверь ветку, последний коммит и локальные изменения через `git status -sb` и `git log -1 --oneline`.
+2. Найди экран в таблице ниже. Проследи действие от компонента через [клиент API](frontend/src/lib/api.ts) до обработчика FastAPI и источника данных.
+3. Для ошибки в уроке уточни юнит, название, тип задания и текст вопроса. `/lesson/42` указывает на запись конкретного плана. У другого ученика тот же урок может иметь другой ID.
+4. Сверь [спецификацию уроков](specs/study-plan.instructions.md) и [учебных ресурсов](specs/learning-resources.instructions.md) с текущим кодом и конфигурацией. Отдельно проверь наличие материалов, которые не входят в Git.
+
+<a id="code"></a>
+## Карта кода
+
+Фронтенд — Next.js 16 App Router, React и TypeScript. Бэкенд — FastAPI на Python 3.14. PostgreSQL 16 хранит планы, ответы и карточки. Redis 7 используется для кеша и временных данных. Доступ к внешним провайдерам проходит через бэкенд.
+
+| Что меняем | С чего начать |
+| --- | --- |
+| Лендинг, приветствие, баннер расширения | [Главная страница](frontend/src/app/page.tsx) · [LandingExtras](frontend/src/linger/LandingExtras.tsx) |
+| Навигация, кабинет, карта, прогресс | [Экраны приложения](frontend/src/app/%28app%29) · [Board](frontend/src/linger/Board.tsx) · [Данные курса](frontend/src/linger/course.ts) |
+| Стиль Linger и мобильная вёрстка | [theme.css](frontend/src/linger/theme.css) · [mobile.css](frontend/src/linger/mobile.css) · [Брендовые материалы](frontend/public/linger) |
+| Подключение Empower, загрузка медиа | [empower.py](backend/app/routers/empower.py) · [План](frontend/src/app/%28app%29/plan) |
+| Навигация по уроку, повторные попытки, проверка | [Страница урока](frontend/src/app/%28app%29/lesson/%5Bid%5D/page.tsx) · [Группы вопросов](frontend/src/components/lesson/LessonQuestionGroup.tsx) · [lessons.py](backend/app/routers/lessons.py) |
+| Правила и разбор ошибок | [Панель правил](frontend/src/components/lesson/AuthoredGrammar.tsx) · [Правила для ответов](backend/app/data/en_GB/empower_answer_rules.py) · [Диалог с Lingu](frontend/src/components/lesson/ExerciseAnswerReview.tsx) |
+| Перевод выделения | [Всплывающее окно](frontend/src/components/lesson/LessonSelectionTranslation.tsx) · [DeepL](backend/app/services/deepl.py) · [Адаптер LLM](backend/app/services/llm_adapter.py) |
+| Словарь и лексика | [Карточки](backend/app/routers/flashcards.py) · [Наборы курса](backend/app/routers/vocabulary.py) · [Прогресс тренировок](frontend/src/linger/vocabularyProgress.ts) |
+| XP, уровни и эффекты | [Расчёт наград](backend/app/services/empower_xp.py) · [Пороги уровней](frontend/src/linger/rank.ts) · [Тигрокот](frontend/src/linger/Growth.tsx) |
+| Русские тексты | [messages/ru.json](messages/ru.json) и сами [компоненты Linger](frontend/src/linger) |
+
+### Что важно сохранить при изменениях
+
+- **Опыт.** На каждый уровень английского заложено 12 000 XP. Примерно половина приходится на задания, 30% на завершение уроков, остаток на закрытие юнитов. Повтор обновляет ответ и оценку, сохраняя дату первой попытки. Дополнительный XP за тот же вопрос не начисляется.
+- **Проверка.** Если сервис не смог оценить письменный ответ, ученик может отправить его снова. При повторном решении прежний результат сохраняется до успешной проверки.
+- **Перевод.** Сайт и Chrome используют `POST /api/lessons/{lesson_id}/selection-translation`. Для английского DeepL получает выделение и контекст отдельно. Если ключа нет, сервис недоступен или пропуски в упражнении изменились, запрос обрабатывает LLM. Создание словарной карточки через `/api/flashcards/from-word` — отдельная операция.
+- **Материалы.** Порядок вопросов влияет на выбор темы в панели правил. При изменении курса проверь соответствия в `AuthoredGrammar.tsx`, привязки аудио и видео и уже созданные учебные планы.
+
+<a id="local"></a>
+## Локальный запуск
+
+> [docker-compose.yml](docker-compose.yml) использует опубликованные образы исходного проекта. Для работы с кодом **Linger** используй [docker-compose.dev.yml](docker-compose.dev.yml).
+
+На macOS установи Docker с Compose, настрой ключи в Keychain по [инструкции разработки](DEVELOPMENT.md) и выполни в корне репозитория следующую команду.
 
 ```bash
-cp .env.example .env
+./run-dev.sh
 ```
 
-At minimum, review the database and Redis credentials, `SECRET_KEY`, registration settings, and the
-selected LLM, TTS, and STT providers. Never commit `.env`; it is intentionally ignored by Git.
+Открой [localhost:3000](http://localhost:3000). Скрипт читает настройки из `.env.dev` и подключает корневой `.env`, если он есть. Имена переменных приведены в [.env.example](.env.example). Для DeepL используется `DEEPL_API_KEY`, для модели Lingu через OpenAI-совместимый API — `OPENAI_LLM_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL` и необязательный список `OPENAI_FALLBACK_MODELS` через запятую.
 
-For the fork's source-based development setup, follow [DEVELOPMENT.md](DEVELOPMENT.md).
-The generic `docker-compose.yml` uses published upstream FreeLingo images and starts with:
+### Что отсутствует в чистом клоне
 
-```bash
-docker compose up -d
-```
+| Материалы | Где их ожидает продакшен |
+| --- | --- |
+| Экспорт курса и медиа | `server-data/empower/` → `/data/empower` в бэкенде. Точка входа — `course.json`. |
+| Анимации Тигрокота | `server-data/mascot/` → `/app/assets/MP4` во фронтенде |
+| Приветствие и ZIP расширения | `server-data/landing/` → `/app/frontend/public/downloads` во фронтенде |
 
-The app is available on `http://localhost:3000` unless the deployment configuration or reverse proxy
-uses a different address. Voice conversation requires HTTPS outside localhost and a reverse proxy
-that forwards WebSocket requests under `/ws/` to the backend.
+Локальный Compose по умолчанию не подключает эти каталоги. Для полного воспроизведения урока нужны доступные тебе материалы и соответствующие подключения томов по образцу [серверной конфигурации](docker-compose.server.yml). Рабочие каталоги `empower/` и `chrome-extension/` также исключены из Git. Обновление архива расширения выполняется отдельно от сборки приложения.
 
-The planned interface modernization is tracked in [UI_KIT_MIGRATION.md](UI_KIT_MIGRATION.md).
+Ключи, данные учеников и материалы издателя хранятся вне репозитория. Подробности — в [описании Docker-окружения](specs/docker.instructions.md).
 
-## Automatic production deployment
+<a id="release"></a>
+## Проверки и выкладка
 
-Pushes to `main` that contain non-documentation changes run the backend test suite plus frontend lint,
-type checking, and unit tests in GitHub Actions. After both CI jobs pass, GitHub Actions builds Linux
-`amd64` backend and frontend images, publishes them privately to GHCR under immutable full-commit
-tags, and begins production deployment only after both image builds succeed. Documentation-only
-changes to Markdown or `specs/` stay in GitHub and do not run tests, build images, or deploy.
+[Тесты бэкенда](backend/tests) запускаются через `pytest` из `backend/`. Для [фронтенда](frontend/tests) из `frontend/` используются `npm run lint`, `npx tsc --noEmit` и `npm run test:run`. Версии инструментов и подготовка окружения описаны в [руководстве по тестированию](specs/testing.instructions.md).
 
-The deploy job connects with a repository-specific SSH key restricted to
-`deploy/github-actions-deploy.sh`. The script advances the server checkout to the requested
-`main` commit, pulls its prebuilt images, starts `docker-compose.server.yml` with local builds
-disabled, and checks backend and frontend health. GHCR access uses the workflow's short-lived
-`GITHUB_TOKEN`, delivered through SSH stdin and kept in a temporary Docker configuration.
+Изменения приложения в `main` запускают [GitHub Actions](.github/workflows/ci-deploy.yml). После проверок собираются образы с меткой коммита, а [скрипт деплоя](deploy/github-actions-deploy.sh) загружает их из GHCR и проверяет доступность обоих сервисов. **Изменения только в Markdown или `specs/` пропускают этот процесс.**
 
-The workflow requires repository secrets named `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, and
-`DEPLOY_KNOWN_HOSTS`; no persistent registry token is required. Runtime credentials remain only in the
-server's ignored `.env` file.
+## Происхождение и лицензия
 
-## Keeping the upstream connection
+Linger — независимая модификация [FreeLingo](https://github.com/artcc/freelingo). Автор исходного проекта — [Arturo Carretero Calvo](https://github.com/artcc). Разработка Linger ведётся отдельно, без официальной связи с авторами исходного проекта.
 
-The intended remotes are:
-
-```text
-origin    https://github.com/rey666rey/freelingo.git
-upstream  https://github.com/artcc/freelingo.git
-```
-
-Upstream changes can be reviewed and integrated deliberately rather than treating this repository as
-an official GitHub fork.
-
-## License and attribution
-
-This derivative remains licensed under the
-[GNU Affero General Public License v3.0](LICENSE), following the original project. Retain the license,
-copyright notices, source history, and attribution when redistributing or operating a modified public
-network service.
-
-Original project: [artcc/freelingo](https://github.com/artcc/freelingo)  
-Original author: [Arturo Carretero Calvo](https://github.com/artcc)
+Код распространяется под [GNU AGPL v3.0](LICENSE). При распространении и сетевом использовании изменённой версии сохраняйте авторство, уведомления о правах и доступ к соответствующему исходному коду согласно лицензии.
